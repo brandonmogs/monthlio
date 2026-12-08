@@ -26,7 +26,7 @@ struct ExpenseRow: View {
                             .background(.quaternary, in: Capsule())
                     }
                 }
-                Text(detail)
+                Text(ExpenseRowDetail.text(for: expense, showsCategory: showsCategory))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -59,25 +59,6 @@ struct ExpenseRow: View {
         }
         .opacity(expense.isActive ? 1 : 0.55)
         .accessibilityElement(children: .combine)
-    }
-
-    private var detail: String {
-        var parts: [String] = []
-        if showsCategory { parts.append(expense.category.title) }
-        if let oneTimeDate = expense.oneTimeDate {
-            parts.append(oneTimeDate.formatted(.dateTime.month(.abbreviated).day().year()))
-        } else if expense.cadence == .monthly, let dueDay = expense.dueDay {
-            parts.append(String(localized: "Due on the \(OrdinalFormat.string(dueDay))"))
-        } else if expense.cadence != .monthly {
-            parts.append(expense.cadence.title)
-            if let next = UpcomingChargeCalculator.nextCharge(for: expense) {
-                parts.append(String(localized: "Next \(next.formatted(.dateTime.month(.abbreviated).day()))"))
-            }
-        }
-        if let notifies = NotificationScheduler.reminderOccurrences(for: expense, limit: 1).first {
-            parts.append(String(localized: "Notifies \(notifies.formatted(.dateTime.month(.abbreviated).day()))"))
-        }
-        return parts.joined(separator: " · ")
     }
 }
 

@@ -67,12 +67,6 @@ enum UpcomingChargeCalculator {
         occurrences(cadence: expense.cadence, dueDay: expense.dueDay, anchor: scheduleAnchor(for: expense), from: start, days: days, calendar: calendar)
     }
 
-    /// Monthly occurrences of a day of month. Kept for callers that only
-    /// know a day; the other cadences need a charge date and produce nothing.
-    static func occurrences(dueDay: Int, cadence: Cadence, from start: Date, days: Int = windowDays, calendar: Calendar = .gregorianLocal) -> [Date] {
-        occurrences(cadence: cadence, dueDay: dueDay, anchor: nil, from: start, days: days, calendar: calendar)
-    }
-
     /// The single date a one-time charge hits, if it falls in the window.
     static func oneTimeOccurrence(chargeDate: Date, from start: Date, days: Int = windowDays, calendar: Calendar = .gregorianLocal) -> [Date] {
         let startDay = calendar.startOfDay(for: start)

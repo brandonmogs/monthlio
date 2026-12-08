@@ -21,29 +21,29 @@ final class UpcomingChargeCalculatorTests: XCTestCase {
     }
 
     func testMonthlyChargeLaterThisMonthAppearsOnce() {
-        let dates = UpcomingChargeCalculator.occurrences(dueDay: 20, cadence: .monthly, from: date(2026, 9, 7), calendar: calendar)
+        let dates = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 20, anchor: nil, from: date(2026, 9, 7), calendar: calendar)
         XCTAssertEqual(dates, [date(2026, 9, 20)])
     }
 
     func testMonthlyChargeAlreadyPassedRollsToNextMonth() {
-        let dates = UpcomingChargeCalculator.occurrences(dueDay: 3, cadence: .monthly, from: date(2026, 9, 7), calendar: calendar)
+        let dates = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 3, anchor: nil, from: date(2026, 9, 7), calendar: calendar)
         XCTAssertEqual(dates, [date(2026, 10, 3)])
     }
 
     func testTodayCountsAsUpcoming() {
-        let dates = UpcomingChargeCalculator.occurrences(dueDay: 7, cadence: .monthly, from: date(2026, 9, 7), calendar: calendar)
+        let dates = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 7, anchor: nil, from: date(2026, 9, 7), calendar: calendar)
         XCTAssertEqual(dates, [date(2026, 9, 7)])
     }
 
     func testDayThirtyOneClampsToShortMonth() {
         // Window from Sep 15 covers Sep 30 (clamped from 31) and not Oct 31.
-        let dates = UpcomingChargeCalculator.occurrences(dueDay: 31, cadence: .monthly, from: date(2026, 9, 15), calendar: calendar)
+        let dates = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 31, anchor: nil, from: date(2026, 9, 15), calendar: calendar)
         XCTAssertEqual(dates, [date(2026, 9, 30)])
     }
 
     func testWindowEndIsExclusive() {
         // 30 days from Sep 1 is Oct 1; a charge on Oct 1 is outside the window.
-        let dates = UpcomingChargeCalculator.occurrences(dueDay: 1, cadence: .monthly, from: date(2026, 9, 1), calendar: calendar)
+        let dates = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 1, anchor: nil, from: date(2026, 9, 1), calendar: calendar)
         XCTAssertEqual(dates, [date(2026, 9, 1)])
     }
 
@@ -66,7 +66,7 @@ final class UpcomingChargeCalculatorTests: XCTestCase {
 
     func testCadencesWithoutAChargeDateProduceNothing() {
         for cadence in [Cadence.weekly, .biweekly, .quarterly, .yearly, .oneTime] {
-            let dates = UpcomingChargeCalculator.occurrences(dueDay: 10, cadence: cadence, from: date(2026, 9, 1), calendar: calendar)
+            let dates = UpcomingChargeCalculator.occurrences(cadence: cadence, dueDay: 10, anchor: nil, from: date(2026, 9, 1), calendar: calendar)
             XCTAssertTrue(dates.isEmpty, "\(cadence) needs a charge date to step from")
         }
     }
@@ -114,7 +114,7 @@ final class UpcomingChargeCalculatorTests: XCTestCase {
         let opened = try XCTUnwrap(santiago.date(from: DateComponents(year: 2026, month: 9, day: 6, hour: 9, minute: 15)))
         try XCTSkipUnless(santiago.component(.hour, from: santiago.startOfDay(for: opened)) == 1, "needs the Chilean DST rule")
 
-        let monthly = UpcomingChargeCalculator.occurrences(dueDay: 6, cadence: .monthly, from: opened, calendar: santiago)
+        let monthly = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 6, anchor: nil, from: opened, calendar: santiago)
         XCTAssertEqual(monthly.map { santiago.component(.day, from: $0) }, [6], "October 6 is the 31st day and stays out")
         XCTAssertEqual(monthly.map { santiago.component(.month, from: $0) }, [9])
 
@@ -163,8 +163,8 @@ final class UpcomingChargeCalculatorTests: XCTestCase {
     }
 
     func testInvalidDueDayProducesNothing() {
-        XCTAssertTrue(UpcomingChargeCalculator.occurrences(dueDay: 0, cadence: .monthly, from: date(2026, 9, 1), calendar: calendar).isEmpty)
-        XCTAssertTrue(UpcomingChargeCalculator.occurrences(dueDay: 32, cadence: .monthly, from: date(2026, 9, 1), calendar: calendar).isEmpty)
+        XCTAssertTrue(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 0, anchor: nil, from: date(2026, 9, 1), calendar: calendar).isEmpty)
+        XCTAssertTrue(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 32, anchor: nil, from: date(2026, 9, 1), calendar: calendar).isEmpty)
     }
 
     func testChargesSkipInactiveAndUndatedAndSortByDate() {

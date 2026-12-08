@@ -116,7 +116,7 @@ struct CloudRestoreCard: View {
     @State private var showingPaywall = false
 
     static var isRelevant: Bool {
-        FileManager.default.ubiquityIdentityToken != nil && !SyncPreference.isEnabled()
+        ICloudAccount.shared.isSignedIn && !SyncPreference.isEnabled()
     }
 
     var body: some View {

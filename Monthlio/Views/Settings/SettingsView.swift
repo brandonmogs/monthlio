@@ -278,7 +278,7 @@ struct SettingsView: View {
     /// container's CloudKit option is fixed at launch, so changes apply on
     /// the next launch and the footer says so.
     private var syncSection: some View {
-        let signedIn = FileManager.default.ubiquityIdentityToken != nil
+        let signedIn = ICloudAccount.shared.isSignedIn
         let canSync = pro.canSync
         return Section {
             if canSync {

@@ -17,7 +17,6 @@ struct ExpenseFormView: View {
     @State private var didSave = false
     /// The system refused notifications when the toggle went on.
     @State private var notificationsDenied = false
-    private let scheduler = NotificationScheduler.shared
     /// The store refused a save or a delete.
     @State private var storeNotice: DataNotice?
     @FocusState private var focusedField: Field?
@@ -60,9 +59,7 @@ struct ExpenseFormView: View {
                 guard enabled else { notificationsDenied = false; return }
                 Task { notificationsDenied = !(await NotificationScheduler.shared.requestAuthorization()) }
             }
-            .onChange(of: scheduler.authorization) { _, status in
-                if status != .denied { notificationsDenied = false }
-            }
+            .clearsNotificationsDenied($notificationsDenied)
             .sheet(isPresented: $showingPaywall) {
                 PaywallView()
             }
@@ -188,15 +185,7 @@ struct ExpenseFormView: View {
                 .accessibilityIdentifier("expense-reminder-date")
             }
             if notificationsDenied {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Notifications are turned off for Monthlio, so this can't be delivered.")
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                    Button("Open Settings") {
-                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-                    }
-                    .font(.footnote.weight(.semibold))
-                }
+                NotificationsDeniedFooter(message: "Notifications are turned off for Monthlio, so this can't be delivered.")
             }
         } header: {
             Text("Notification")

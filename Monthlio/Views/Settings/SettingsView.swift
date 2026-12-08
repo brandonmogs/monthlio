@@ -30,7 +30,6 @@ struct SettingsView: View {
     @State private var income: Decimal?
     @FocusState private var incomeFocused: Bool
     @State private var notificationsDenied = false
-    private let scheduler = NotificationScheduler.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
     @AppStorage(DeviceSettings.lockGraceKey, store: SyncPreference.standard) private var lockGraceSeconds = DeviceSettings.LockGrace.default.rawValue
@@ -108,11 +107,7 @@ struct SettingsView: View {
                 income = (current?.hasIncome ?? false) ? current?.monthlyIncome : nil
             }
             .task { await NotificationScheduler.shared.refreshAuthorization() }
-            // Coming back from iOS Settings refreshes the permission; the
-            // red notice must go with it, not wait for the toggle.
-            .onChange(of: scheduler.authorization) { _, status in
-                if status != .denied { notificationsDenied = false }
-            }
+            .clearsNotificationsDenied($notificationsDenied)
         }
         .presentationDragIndicator(.visible)
     }
@@ -269,15 +264,7 @@ struct SettingsView: View {
                 }
             }
             if remindersDenied {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Notifications are turned off for Monthlio, so reminders can't be delivered.")
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                    Button("Open Settings") {
-                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-                    }
-                    .font(.footnote.weight(.semibold))
-                }
+                NotificationsDeniedFooter(message: "Notifications are turned off for Monthlio, so reminders can't be delivered.")
             }
         } header: {
             Text("Reminders")

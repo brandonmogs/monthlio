@@ -19,30 +19,29 @@ final class DeviceSettingsTests: XCTestCase {
     func testDefaults() {
         XCTAssertFalse(DeviceSettings.isLockEnabled(defaults))
         XCTAssertEqual(DeviceSettings.lockGrace(defaults), .oneMinute)
-        XCTAssertFalse(DeviceSettings.remindersEnabled(defaults))
+        XCTAssertFalse(defaults.bool(forKey: DeviceSettings.remindersEnabledKey))
         XCTAssertEqual(DeviceSettings.reminderHour(defaults), 9)
     }
 
-    func testSettersRoundTrip() {
-        DeviceSettings.setLockEnabled(true, defaults)
-        DeviceSettings.setLockGrace(.fiveMinutes, defaults)
-        DeviceSettings.setRemindersEnabled(true, defaults)
-        DeviceSettings.setReminderHour(18, defaults)
-
-        XCTAssertTrue(DeviceSettings.isLockEnabled(defaults))
+    func testReadersFollowWhatTheViewsStore() {
+        // The views write these keys through @AppStorage; the readers the
+        // app needs at launch see the same values and tolerate junk.
+        defaults.set(DeviceSettings.LockGrace.fiveMinutes.rawValue, forKey: DeviceSettings.lockGraceKey)
+        defaults.set(18, forKey: DeviceSettings.reminderHourKey)
         XCTAssertEqual(DeviceSettings.lockGrace(defaults), .fiveMinutes)
-        XCTAssertTrue(DeviceSettings.remindersEnabled(defaults))
         XCTAssertEqual(DeviceSettings.reminderHour(defaults), 18)
 
-        DeviceSettings.setReminderHour(99, defaults)
+        defaults.set(99, forKey: DeviceSettings.reminderHourKey)
         XCTAssertEqual(DeviceSettings.reminderHour(defaults), 9, "an impossible hour falls back")
+        defaults.set(42, forKey: DeviceSettings.lockGraceKey)
+        XCTAssertEqual(DeviceSettings.lockGrace(defaults), .oneMinute, "an unknown grace falls back")
     }
 
     func testMigrationAdoptsTheLockOnlyWhereThisDeviceCanOpenIt() {
         DeviceSettings.migrateIfNeeded(lockWasEnabled: true, remindersWereEnabled: true, canAuthenticate: false, defaults)
 
         XCTAssertFalse(DeviceSettings.isLockEnabled(defaults), "a synced lock must not lock out a device without a passcode")
-        XCTAssertTrue(DeviceSettings.remindersEnabled(defaults))
+        XCTAssertTrue(defaults.bool(forKey: DeviceSettings.remindersEnabledKey))
 
         DeviceSettings.migrateIfNeeded(lockWasEnabled: true, remindersWereEnabled: true, canAuthenticate: true, defaults)
         XCTAssertFalse(DeviceSettings.isLockEnabled(defaults), "migration runs once")
@@ -51,7 +50,7 @@ final class DeviceSettingsTests: XCTestCase {
     func testMigrationAdoptsTheLockWhenAuthenticationIsAvailable() {
         DeviceSettings.migrateIfNeeded(lockWasEnabled: true, remindersWereEnabled: false, canAuthenticate: true, defaults)
         XCTAssertTrue(DeviceSettings.isLockEnabled(defaults))
-        XCTAssertFalse(DeviceSettings.remindersEnabled(defaults))
+        XCTAssertFalse(defaults.bool(forKey: DeviceSettings.remindersEnabledKey))
     }
 
     func testALockWithoutAPasscodeIsTurnedOffAndReported() {

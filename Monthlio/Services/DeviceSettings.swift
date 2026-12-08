@@ -5,6 +5,11 @@ import Foundation
 /// notifications, one set per device. Both used to live on the synced
 /// `AppSettings` row, which could lock a passcode-less iPad out of the app
 /// or turn reminders on where they were never allowed.
+///
+/// The views write these keys through `@AppStorage(…, store:
+/// SyncPreference.standard)`, so this type holds the keys, the readers the
+/// app needs at launch, and the one-time migration. The lock switch is the
+/// exception: `resolveLock` has to turn it off, so it keeps a setter.
 enum DeviceSettings {
     /// Same store as `SyncPreference`, so UI tests get a throwaway suite.
     static var standard: UserDefaults { SyncPreference.standard }
@@ -70,19 +75,7 @@ enum DeviceSettings {
         return LockGrace(rawValue: defaults.integer(forKey: lockGraceKey)) ?? .default
     }
 
-    static func setLockGrace(_ grace: LockGrace, _ defaults: UserDefaults = standard) {
-        defaults.set(grace.rawValue, forKey: lockGraceKey)
-    }
-
     // MARK: Reminders
-
-    static func remindersEnabled(_ defaults: UserDefaults = standard) -> Bool {
-        defaults.bool(forKey: remindersEnabledKey)
-    }
-
-    static func setRemindersEnabled(_ enabled: Bool, _ defaults: UserDefaults = standard) {
-        defaults.set(enabled, forKey: remindersEnabledKey)
-    }
 
     static func reminderHour(_ defaults: UserDefaults = standard) -> Int {
         guard defaults.object(forKey: reminderHourKey) != nil else { return defaultReminderHour }
@@ -92,10 +85,6 @@ enum DeviceSettings {
     /// Views read the hour through `@AppStorage`, which skips the check above.
     static func validReminderHour(_ hour: Int) -> Int {
         (0...23).contains(hour) ? hour : defaultReminderHour
-    }
-
-    static func setReminderHour(_ hour: Int, _ defaults: UserDefaults = standard) {
-        defaults.set(hour, forKey: reminderHourKey)
     }
 
     /// "9:00 AM" or "09:00", following the locale.

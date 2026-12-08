@@ -240,11 +240,4 @@ final class ExpenseFormViewModel {
         Haptics.success()
         return true
     }
-
-    func delete(in context: ModelContext) throws {
-        guard let existing else { return }
-        context.delete(existing)
-        if let error = context.saveReporting("the expense deletion") { throw error }
-        Haptics.impact()
-    }
 }

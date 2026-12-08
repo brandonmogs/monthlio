@@ -73,15 +73,9 @@ struct ExpenseFormView: View {
                 titleVisibility: .visible
             ) {
                 Button("Delete", role: .destructive) {
-                    if let existing = viewModel.existing { deleted.remember(existing) }
-                    do {
-                        try viewModel.delete(in: modelContext)
-                        dismiss()
-                    } catch {
-                        deleted.dismiss()
-                        Haptics.warning()
-                        storeNotice = DataNotice(title: String(localized: "Couldn't delete"), message: Text(error.localizedDescription))
-                    }
+                    guard let existing = viewModel.existing else { dismiss(); return }
+                    storeNotice = ExpenseDeletion.perform(existing, in: modelContext, buffer: deleted)
+                    if storeNotice == nil { dismiss() }
                 }
             }
         }

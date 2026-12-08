@@ -82,17 +82,9 @@ struct DashboardView: View {
     }
 
     private func delete(_ expense: Expense) {
-        deleted.remember(expense)
         withAnimation(Motion.animation()) {
-            modelContext.delete(expense)
+            storeNotice = ExpenseDeletion.perform(expense, in: modelContext, buffer: deleted)
         }
-        if let error = modelContext.saveReporting("the expense deletion") {
-            deleted.dismiss()
-            Haptics.warning()
-            storeNotice = DataNotice(title: String(localized: "Couldn't delete"), message: Text(error.localizedDescription))
-            return
-        }
-        Haptics.impact()
     }
 }
 

@@ -301,25 +301,10 @@ struct SettingsView: View {
                         Haptics.selection()
                     }
             } else {
-                Button {
+                ProLockedRow(title: "iCloud sync", systemImage: "icloud") {
                     paywallPurpose = .sync
                     showingPaywall = true
-                } label: {
-                    HStack {
-                        Label("iCloud sync", systemImage: "icloud")
-                        Spacer()
-                        Text("Pro")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color.accentColor.opacity(0.15), in: Capsule())
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
                 }
-                .tint(.primary)
                 .accessibilityIdentifier("sync-unlock")
             }
         } header: {

@@ -25,10 +25,20 @@ extension Authenticating {
 
 /// Face ID / Touch ID with device passcode fallback.
 struct DeviceAuthenticator: Authenticating {
-    var biometryName: String {
+    /// Read once: the lock screen and Settings read the name and symbol in
+    /// their bodies, and each read ran a policy evaluation. The biometric
+    /// hardware does not change while the app runs; whether a passcode is
+    /// set can, so `canAuthenticate` still asks every time.
+    private let biometryType: LABiometryType
+
+    init() {
         let context = LAContext()
         _ = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
-        switch context.biometryType {
+        biometryType = context.biometryType
+    }
+
+    var biometryName: String {
+        switch biometryType {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
         case .opticID: return "Optic ID"
@@ -37,9 +47,7 @@ struct DeviceAuthenticator: Authenticating {
     }
 
     var biometrySymbol: String {
-        let context = LAContext()
-        _ = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
-        switch context.biometryType {
+        switch biometryType {
         case .touchID: return "touchid"
         case .opticID: return "opticid"
         case .faceID: return "faceid"

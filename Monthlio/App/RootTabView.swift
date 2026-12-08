@@ -147,7 +147,7 @@ struct RootTabView: View {
     }
 
     private var rowCounts: String {
-        "\(expenses.count)|\(settingsRows.count)|\(budgets.count)|\(snapshots.count)"
+        "\(expenses.count)|\(settingsRows.count)|\(budgets.count)|\(snapshots.count)|\(rates.count)"
     }
 
     private var currencyFingerprint: String {
@@ -190,6 +190,7 @@ struct RootTabView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     RootTabView()
         .modelContainer(PreviewContainer.shared)
@@ -198,3 +199,4 @@ struct RootTabView: View {
         .environment(AppLockService(isEnabled: false))
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
 }
+#endif

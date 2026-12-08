@@ -26,9 +26,10 @@ enum StoreMaintenance {
         var budgetsRemoved = 0
         var snapshotsRemoved = 0
         var settingsRemoved = 0
+        var ratesRemoved = 0
 
         var isEmpty: Bool {
-            expensesRemoved == 0 && budgetsRemoved == 0 && snapshotsRemoved == 0 && settingsRemoved == 0
+            expensesRemoved == 0 && budgetsRemoved == 0 && snapshotsRemoved == 0 && settingsRemoved == 0 && ratesRemoved == 0
         }
     }
 
@@ -40,7 +41,7 @@ enum StoreMaintenance {
         // stays and copies created clearly later go.
         if let expenses = try? context.fetch(FetchDescriptor<Expense>()) {
             for rows in Dictionary(grouping: expenses, by: \.id).values where rows.count > 1 {
-                let oldest = rows.map(\.createdAt).min()!
+                guard let oldest = rows.map(\.createdAt).min() else { continue }
                 for row in rows where row.createdAt.timeIntervalSince(oldest) > timestampTolerance {
                     context.delete(row)
                     report.expensesRemoved += 1
@@ -52,7 +53,7 @@ enum StoreMaintenance {
         // shows; strictly smaller caps go.
         if let budgets = try? context.fetch(FetchDescriptor<CategoryBudget>()) {
             for rows in Dictionary(grouping: budgets, by: \.categoryRaw).values where rows.count > 1 {
-                let largest = rows.map(\.cap).max()!
+                guard let largest = rows.map(\.cap).max() else { continue }
                 for row in rows where row.cap < largest {
                     context.delete(row)
                     report.budgetsRemoved += 1
@@ -67,10 +68,23 @@ enum StoreMaintenance {
         // near-identical timestamps a tie.
         if let snapshots = try? context.fetch(FetchDescriptor<MonthSnapshot>()) {
             for rows in Dictionary(grouping: snapshots, by: \.key).values where rows.count > 1 {
-                let best = rows.max { ($0.total, $0.updatedAt) < ($1.total, $1.updatedAt) }!
+                guard let best = rows.max(by: { ($0.total, $0.updatedAt) < ($1.total, $1.updatedAt) }) else { continue }
                 for row in rows where row.total < best.total || (row.total == best.total && best.updatedAt.timeIntervalSince(row.updatedAt) > timestampTolerance) {
                     context.delete(row)
                     report.snapshotsRemoved += 1
+                }
+            }
+        }
+
+        // Rates: one row per code and base, keeping the most recent edit,
+        // which is the row the converter uses (`CurrencyStore.update`);
+        // rows edited clearly earlier go, near-identical timestamps a tie.
+        if let rates = try? context.fetch(FetchDescriptor<ExchangeRate>()) {
+            for rows in Dictionary(grouping: rates, by: { "\($0.code)|\($0.baseCode)" }).values where rows.count > 1 {
+                guard let newest = rows.newest else { continue }
+                for row in rows where newest.updatedAt.timeIntervalSince(row.updatedAt) > timestampTolerance {
+                    context.delete(row)
+                    report.ratesRemoved += 1
                 }
             }
         }

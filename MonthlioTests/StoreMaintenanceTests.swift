@@ -69,12 +69,34 @@ final class StoreMaintenanceTests: XCTestCase {
         context.insert(CategoryBudget(category: .food, cap: 500))
         context.insert(MonthSnapshot(year: 2026, month: 9, total: 3000, updatedAt: created))
         context.insert(MonthSnapshot(year: 2026, month: 9, total: 3000, updatedAt: created))
+        context.insert(ExchangeRate(code: "EUR", rateToBase: Decimal(string: "1.08")!, baseCode: "USD", updatedAt: created))
+        context.insert(ExchangeRate(code: "EUR", rateToBase: Decimal(string: "1.08")!, baseCode: "USD", updatedAt: created))
         try context.save()
 
         XCTAssertTrue(StoreMaintenance.deduplicate(in: context).isEmpty)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Expense>()), 2)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<CategoryBudget>()), 2)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<MonthSnapshot>()), 2)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ExchangeRate>()), 2)
+    }
+
+    func testDuplicateRatesCollapseToTheNewestEdit() throws {
+        // CurrencyStore converts with the most recently edited row, so that
+        // is the one that stays; a rate for another base is its own identity.
+        let context = try makeContext()
+        context.insert(ExchangeRate(code: "EUR", rateToBase: 1, baseCode: "USD", updatedAt: Date(timeIntervalSince1970: 1_000)))
+        context.insert(ExchangeRate(code: "EUR", rateToBase: Decimal(string: "1.08")!, baseCode: "USD", updatedAt: Date(timeIntervalSince1970: 2_000)))
+        context.insert(ExchangeRate(code: "EUR", rateToBase: Decimal(string: "0.85")!, baseCode: "GBP", updatedAt: Date(timeIntervalSince1970: 500)))
+        try context.save()
+
+        let report = StoreMaintenance.deduplicate(in: context)
+
+        XCTAssertEqual(report.ratesRemoved, 1)
+        XCTAssertFalse(report.isEmpty)
+        let rates = try context.fetch(FetchDescriptor<ExchangeRate>())
+        XCTAssertEqual(rates.count, 2)
+        XCTAssertEqual(rates.first { $0.applies(to: "USD") }?.rateToBase, Decimal(string: "1.08"), "the edit the converter uses survives")
+        XCTAssertEqual(rates.first { $0.applies(to: "GBP") }?.rateToBase, Decimal(string: "0.85"), "another base is left alone")
     }
 
     func testARestoredCopyNeverOustsTheLiveRow() throws {

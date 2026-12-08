@@ -50,6 +50,10 @@ struct CategoryDonutChart: View {
             } else {
                 Text(slices.count, format: .number)
                     .font(.title2.weight(.semibold))
+                // Two whole words, not ^[…](inflect: true): the String Catalog
+                // compiler rejects a plural variant that leaves the number out,
+                // and the count is its own Text above. Commit f1df9fa reverted
+                // the inflected form for that reason.
                 (slices.count == 1 ? Text("category") : Text("categories"))
                     .font(.caption)
                     .foregroundStyle(.secondary)

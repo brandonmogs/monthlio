@@ -164,12 +164,29 @@ struct RootTabView: View {
 
     /// Changes whenever anything that affects snapshots or reminders changes.
     /// Reading these properties in the body also subscribes to their updates.
-    private var syncFingerprint: String {
-        let expensePart = expenses.map {
-            "\($0.id.uuidString)|\($0.amount)|\($0.currencyCode)|\($0.cadenceRaw)|\($0.dueDay ?? 0)|\($0.chargeDate?.timeIntervalSince1970 ?? 0)|\($0.categoryRaw)|\($0.isActive)|\($0.name)|\($0.colorHex ?? "")|\($0.reminderDate?.timeIntervalSince1970 ?? 0)"
+    /// A hash rather than a string: a few hundred expenses would otherwise
+    /// build tens of kilobytes of text on every evaluation of this body.
+    private var syncFingerprint: Int {
+        var hasher = Hasher()
+        hasher.combine(remindersEnabled)
+        hasher.combine(reminderHour)
+        hasher.combine(lock.isEnabled)
+        hasher.combine(currencyFingerprint)
+        hasher.combine(expenses.count)
+        for expense in expenses {
+            hasher.combine(expense.id)
+            hasher.combine(expense.amount)
+            hasher.combine(expense.currencyCode)
+            hasher.combine(expense.cadenceRaw)
+            hasher.combine(expense.dueDay)
+            hasher.combine(expense.chargeDate)
+            hasher.combine(expense.categoryRaw)
+            hasher.combine(expense.isActive)
+            hasher.combine(expense.name)
+            hasher.combine(expense.colorHex)
+            hasher.combine(expense.reminderDate)
         }
-        .joined(separator: ";")
-        return "\(remindersEnabled)|\(reminderHour)|\(lock.isEnabled)#\(currencyFingerprint)#\(expensePart)"
+        return hasher.finalize()
     }
 
     /// Records this month's total, refreshes local reminders and hands the

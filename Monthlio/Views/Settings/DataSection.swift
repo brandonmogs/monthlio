@@ -261,6 +261,7 @@ struct BackupFileDocument: FileDocument {
     }
 }
 
+#if DEBUG
 #Preview {
     Form {
         DataSection(notice: .constant(nil))
@@ -268,3 +269,4 @@ struct BackupFileDocument: FileDocument {
     .modelContainer(PreviewContainer.shared)
     .environment(CurrencyStore())
 }
+#endif

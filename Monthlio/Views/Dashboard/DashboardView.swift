@@ -96,16 +96,20 @@ struct DashboardView: View {
     }
 }
 
+#if DEBUG
 #Preview("With data") {
     DashboardView()
         .modelContainer(PreviewContainer.shared)
         .environment(CurrencyStore())
         .environment(DeletedExpenseBuffer())
 }
+#endif
 
+#if DEBUG
 #Preview("Empty") {
     DashboardView()
         .modelContainer(PreviewContainer.empty)
         .environment(CurrencyStore())
         .environment(DeletedExpenseBuffer())
 }
+#endif

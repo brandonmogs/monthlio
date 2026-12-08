@@ -134,9 +134,11 @@ private struct CategorySectionHeader: View {
     }
 }
 
+#if DEBUG
 #Preview {
     ExpenseListView()
         .modelContainer(PreviewContainer.shared)
         .environment(CurrencyStore())
         .environment(DeletedExpenseBuffer())
 }
+#endif

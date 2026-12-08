@@ -153,8 +153,10 @@ private struct UpcomingChargeRow: View {
     }
 }
 
+#if DEBUG
 #Preview {
     UpcomingView()
         .modelContainer(PreviewContainer.shared)
         .environment(CurrencyStore())
 }
+#endif

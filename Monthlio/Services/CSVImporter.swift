@@ -256,8 +256,8 @@ enum CSVImporter {
 
         let dots = digits.filter { $0 == "." }.count
         let commas = digits.filter { $0 == "," }.count
-        if dots > 0, commas > 0 {
-            if digits.lastIndex(of: ".")! > digits.lastIndex(of: ",")! {
+        if let lastDot = digits.lastIndex(of: "."), let lastComma = digits.lastIndex(of: ",") {
+            if lastDot > lastComma {
                 digits.removeAll { $0 == "," }
             } else {
                 digits.removeAll { $0 == "." }

@@ -157,6 +157,7 @@ private struct RateRow: View {
     }
 }
 
+#if DEBUG
 #Preview {
     NavigationStack {
         CurrencySettingsView()
@@ -164,3 +165,4 @@ private struct RateRow: View {
     .modelContainer(PreviewContainer.shared)
     .environment(CurrencyStore())
 }
+#endif

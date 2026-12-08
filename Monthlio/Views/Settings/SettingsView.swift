@@ -431,6 +431,7 @@ struct SettingsView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     SettingsView()
         .modelContainer(PreviewContainer.shared)
@@ -438,3 +439,4 @@ struct SettingsView: View {
         .environment(AppLockService(isEnabled: false))
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
 }
+#endif

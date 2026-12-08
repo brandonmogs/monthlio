@@ -295,6 +295,7 @@ struct ExpenseFormView: View {
     }
 }
 
+#if DEBUG
 #Preview("New") {
     ExpenseFormView()
         .modelContainer(PreviewContainer.empty)
@@ -302,7 +303,9 @@ struct ExpenseFormView: View {
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(DeletedExpenseBuffer())
 }
+#endif
 
+#if DEBUG
 #Preview("Edit") {
     ExpenseFormView(expense: SampleData.starterExpenses()[2])
         .modelContainer(PreviewContainer.shared)
@@ -310,3 +313,4 @@ struct ExpenseFormView: View {
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(DeletedExpenseBuffer())
 }
+#endif

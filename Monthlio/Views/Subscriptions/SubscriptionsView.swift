@@ -82,8 +82,10 @@ struct SubscriptionsView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     SubscriptionsView()
         .modelContainer(PreviewContainer.shared)
         .environment(CurrencyStore())
 }
+#endif

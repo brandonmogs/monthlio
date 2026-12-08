@@ -166,6 +166,7 @@ struct CloudRestoreCard: View {
     }
 }
 
+#if DEBUG
 #Preview {
     NavigationStack {
         EmptyStateView()
@@ -174,3 +175,4 @@ struct CloudRestoreCard: View {
     .modelContainer(PreviewContainer.empty)
         .environment(CurrencyStore())
 }
+#endif

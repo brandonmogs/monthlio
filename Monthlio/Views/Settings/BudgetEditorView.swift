@@ -115,6 +115,7 @@ private struct BudgetRow: View {
     }
 }
 
+#if DEBUG
 #Preview {
     NavigationStack {
         BudgetEditorView()
@@ -122,3 +123,4 @@ private struct BudgetRow: View {
     .modelContainer(PreviewContainer.shared)
         .environment(CurrencyStore())
 }
+#endif

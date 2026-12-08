@@ -11,7 +11,9 @@ final class MonthlioUITests: XCTestCase {
 
     private func launch(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-MonthlioInMemory"] + arguments
+        // The figures asserted below are formatted for en_US; pinning the
+        // locale keeps a runner set to another region from failing the suite.
+        app.launchArguments = ["-MonthlioInMemory", "-AppleLocale", "en_US", "-AppleLanguages", "(en)"] + arguments
         app.launch()
         return app
     }
@@ -29,6 +31,9 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testDashboardShowsTheSeededTotal() {
+        // SampleDataTests asserts that the DEBUG seed adds up to these
+        // figures, so a changed sample row fails both suites, with the
+        // arithmetic over there.
         let app = launch()
         XCTAssertTrue(app.staticTexts["$3,459.29"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["13 active expenses"].exists)

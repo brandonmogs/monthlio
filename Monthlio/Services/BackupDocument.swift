@@ -20,6 +20,8 @@ struct BackupDocument: Codable, Equatable {
     struct SettingsRecord: Codable, Equatable {
         var monthlyIncome: String
         var baseCurrencyCode: String
+        /// Legacy flags (device settings since 1.4), still written so a
+        /// backup restores on 1.3 and carried over on a restore here.
         var notificationsEnabled: Bool
         var requireAuthentication: Bool
     }

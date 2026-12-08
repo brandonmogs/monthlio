@@ -169,6 +169,14 @@ Things App Store Connect needs that the code can't do for you:
   overdue, not routine. `Scripts/cloudkit-schema.sh` exports both
   environments with `cktool` and diffs them, so the deploy can be checked
   from the terminal.
+- **Legacy settings flags**: `AppSettings.notificationsEnabled` and
+  `requireAuthentication` were written by 1.3 and earlier; since 1.4 the
+  lock and reminders are device settings, and the flags are read once per
+  install by `DeviceSettings.migrateIfNeeded` and otherwise only carried in
+  backups. One release after 1.5 has reached every active device (App
+  Store Connect shows the version split), delete that adoption in
+  `MonthlioApp.init`, `mergedLegacyFlags` and `migrateIfNeeded`. The fields
+  stay: CloudKit never drops one, and `MonthlioSchemaTests` freezes V1.
 - **iPad**: the app now targets iPad, so the listing needs iPad screenshots.
 
 ## Layout

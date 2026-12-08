@@ -8,14 +8,22 @@ extension MonthlioSchemaV1 {
     @Model
     final class AppSettings {
         var monthlyIncome: Decimal = 0
-        /// Legacy: reminders are a device setting since 1.4 (`DeviceSettings`).
-        /// Kept for the CloudKit schema; read once to migrate, never written.
+        /// Legacy, written by 1.3 and earlier: reminders are a device setting
+        /// since 1.4 (`DeviceSettings`). The field stays because CloudKit never
+        /// drops one and the V1 schema is frozen; `DeviceSettings.migrateIfNeeded`
+        /// reads it once per install, backups still carry it so an older
+        /// version can restore them, and no setting writes it anymore (the
+        /// row merge and a restore only carry it over). README's shipping
+        /// checklist says when the migration can go.
         var notificationsEnabled: Bool = false
         var createdAt: Date = Date.now
         /// Empty means "use the device locale's currency".
         var baseCurrencyCode: String = ""
-        /// Legacy: the lock is a device setting since 1.4 (`DeviceSettings`).
-        /// A lock synced from another device could lock out one without a passcode.
+        /// Legacy, written by 1.3 and earlier: the lock is a device setting
+        /// since 1.4 (`DeviceSettings`), because a lock synced from another
+        /// device could lock out one without a passcode. Kept for the same
+        /// reasons as `notificationsEnabled`; the migration adopts it only
+        /// where this device can authenticate.
         var requireAuthentication: Bool = false
 
         init(

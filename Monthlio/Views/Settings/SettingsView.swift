@@ -194,6 +194,9 @@ struct SettingsView: View {
     private var aboutSection: some View {
         Section {
             LabeledContent("Version", value: SupportLinks.versionText)
+            if WidgetSnapshotWriter.writeFailures > 0 {
+                LabeledContent("Widget updates that failed", value: WidgetSnapshotWriter.writeFailures.formatted())
+            }
             Link(destination: SupportLinks.privacyPolicy) {
                 Label("Privacy Policy", systemImage: "hand.raised")
             }

@@ -1,5 +1,8 @@
 import Foundation
 import WidgetKit
+import os
+
+private let log = Logger(subsystem: "com.monthlio.app", category: "widget")
 
 /// Builds the widget snapshot from live data and hands it to the extension.
 ///
@@ -16,6 +19,9 @@ enum WidgetSnapshotWriter {
     static var storeURL: URL? = WidgetSnapshotStore.fileURL
     /// Files actually written, for tests.
     private(set) static var writes = 0
+    /// Writes that failed, for the About screen and tests. A failed write
+    /// leaves the widget on its empty state, so it must not pass unseen.
+    private(set) static var writeFailures = 0
 
     private static var pending: (snapshot: WidgetSnapshot, task: Task<Void, Never>)?
 
@@ -88,8 +94,12 @@ enum WidgetSnapshotWriter {
             writes += 1
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
-            // No App Group container (e.g. a build without the entitlement); the
-            // widget shows its empty state and the app carries on.
+            // No App Group container (e.g. a build without the entitlement), a
+            // full disk or a sandbox change: the widget shows its empty state
+            // and the app carries on, but the cause is logged and counted
+            // instead of lost.
+            writeFailures += 1
+            log.error("Couldn't write the widget snapshot: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

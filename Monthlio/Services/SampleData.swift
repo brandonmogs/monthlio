@@ -17,12 +17,10 @@ enum SampleData {
     }
 
     #if DEBUG
-    static let skipSeedArgument = "-MonthlioSkipSeed"
-
     /// Seeds a realistic set of expenses on first launch of a DEBUG build.
     /// Pass `-MonthlioSkipSeed` as a launch argument to see the empty state.
     static func seedIfNeeded(in context: ModelContext) {
-        guard !ProcessInfo.processInfo.arguments.contains(skipSeedArgument) else { return }
+        guard !LaunchOptions.current.skipSeed else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Expense>())) ?? 0
         guard existing == 0 else { return }
 

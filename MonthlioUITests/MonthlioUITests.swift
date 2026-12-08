@@ -13,7 +13,7 @@ final class MonthlioUITests: XCTestCase {
         let app = XCUIApplication()
         // The figures asserted below are formatted for en_US; pinning the
         // locale keeps a runner set to another region from failing the suite.
-        app.launchArguments = ["-MonthlioInMemory", "-AppleLocale", "en_US", "-AppleLanguages", "(en)"] + arguments
+        app.launchArguments = [LaunchArgument.inMemory, "-AppleLocale", "en_US", "-AppleLanguages", "(en)"] + arguments
         app.launch()
         return app
     }
@@ -41,7 +41,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testAddingAnExpenseUpdatesTheTotal() {
-        let app = launch(["-MonthlioSkipSeed"])
+        let app = launch([LaunchArgument.skipSeed])
         let addButton = app.buttons["Add an expense"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 15))
         addButton.tap()
@@ -61,7 +61,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testSettingsOffersBackupRestoreAndImport() {
-        let app = launch(["-MonthlioSettings"])
+        let app = launch([LaunchArgument.settings])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         let form = app.collectionViews.firstMatch
         let importButton = app.buttons["data-import"]
@@ -75,7 +75,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testCSVExportIsAProFeature() {
-        let app = launch(["-MonthlioSettings", "-MonthlioFreshInstall"])
+        let app = launch([LaunchArgument.settings, LaunchArgument.freshInstall])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         let form = app.collectionViews.firstMatch
         let export = app.buttons["data-export"]
@@ -92,7 +92,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testSettingsOffersTheProPageWithEveryBenefit() {
-        let app = launch(["-MonthlioSettings", "-MonthlioFreshInstall"])
+        let app = launch([LaunchArgument.settings, LaunchArgument.freshInstall])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         let upgrade = app.buttons["pro-upgrade"]
         XCTAssertTrue(upgrade.waitForExistence(timeout: 5), "free users get a Pro entry at the top of Settings")
@@ -109,7 +109,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testFreshInstallOffersProForSyncAndLoadsThePrice() {
-        let app = launch(["-MonthlioSettings", "-MonthlioFreshInstall"])
+        let app = launch([LaunchArgument.settings, LaunchArgument.freshInstall])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         let form = app.collectionViews.firstMatch
         let unlock = app.buttons["sync-unlock"]
@@ -134,7 +134,7 @@ final class MonthlioUITests: XCTestCase {
     func testColorRowOpensTheProPageAndItStaysOpenForAnEarlySupporter() {
         // The 1.4 paywall closed itself for anyone whose iCloud sync was
         // already free, so the Color row flashed the Pro page and lost it.
-        let app = launch(["-MonthlioSkipSeed", "-MonthlioFreshInstall", "-MonthlioGrandfathered"])
+        let app = launch([LaunchArgument.skipSeed, LaunchArgument.freshInstall, LaunchArgument.grandfathered])
         let addButton = app.buttons["Add an expense"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 15))
         addButton.tap()
@@ -163,7 +163,7 @@ final class MonthlioUITests: XCTestCase {
     func testUnlockingProFromTheColorRowTurnsSyncOn() {
         // Every way into the Pro page must leave the same state behind;
         // buying from the expense form used to leave iCloud sync off.
-        let app = launch(["-MonthlioSkipSeed", "-MonthlioFreshInstall"])
+        let app = launch([LaunchArgument.skipSeed, LaunchArgument.freshInstall])
         let addButton = app.buttons["Add an expense"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 15))
         addButton.tap()
@@ -202,7 +202,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testACodeUnlocksMonthlioPro() {
-        let app = launch(["-MonthlioSettings", "-MonthlioFreshInstall"])
+        let app = launch([LaunchArgument.settings, LaunchArgument.freshInstall])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         let upgrade = app.buttons["pro-upgrade"]
         XCTAssertTrue(upgrade.waitForExistence(timeout: 5))
@@ -234,7 +234,7 @@ final class MonthlioUITests: XCTestCase {
     func testAnExpenseCanNotifyOnItsOwnDate() {
         // Through the add flow: XCUITest taps on plain-style list row buttons
         // don't open the editor on the simulator, though fingers do.
-        let app = launch(["-MonthlioSkipSeed"])
+        let app = launch([LaunchArgument.skipSeed])
         let addButton = app.buttons["Add an expense"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 15))
         addButton.tap()
@@ -275,7 +275,7 @@ final class MonthlioUITests: XCTestCase {
         // Plain-style row buttons used to hit-test only their text, so a tap
         // in the gap between a short name and its amount did nothing. XCUITest
         // taps the element centre, which is exactly that gap.
-        let app = launch(["-MonthlioTab", "expenses"])
+        let app = launch([LaunchArgument.tab, "expenses"])
         XCTAssertTrue(app.navigationBars["Expenses"].waitForExistence(timeout: 15))
         // Transport sits well below the fold; rows off screen don't exist yet.
         let gas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Gas'")).firstMatch
@@ -302,7 +302,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testSwipeToDeleteCanBeUndone() {
-        let app = launch(["-MonthlioTab", "expenses"])
+        let app = launch([LaunchArgument.tab, "expenses"])
         // Rows are single accessibility elements labelled "Rent, Due on the
         // 1st, $1,850.00/mo"; Rent heads the list, so it is always on screen.
         let rentRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Rent'"))
@@ -322,7 +322,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testLockedLaunchShowsTheLockScreenAndHidesAmounts() {
-        let app = launch(["-MonthlioLocked"])
+        let app = launch([LaunchArgument.locked])
         XCTAssertTrue(app.staticTexts["Monthlio is locked"].waitForExistence(timeout: 15))
         // XCUITest still lists accessibility-hidden elements, so check that
         // the amount can't be reached: covered by the shield and disabled.
@@ -335,7 +335,7 @@ final class MonthlioUITests: XCTestCase {
 
     func testADeepLinkClosesAnOpenSheetFirst() {
         // A widget tap used to switch tabs underneath whatever sheet was up.
-        let app = launch(["-MonthlioSettings"])
+        let app = launch([LaunchArgument.settings])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         app.open(URL(string: "monthlio://upcoming")!)
         XCTAssertTrue(app.staticTexts["Next 30 days"].waitForExistence(timeout: 10))
@@ -344,7 +344,7 @@ final class MonthlioUITests: XCTestCase {
 
     func testLeavingAndReturningWithinTheGraceAsksForNothing() {
         // The state machine is unit-tested; this drives the real scene phases.
-        let app = launch(["-MonthlioLockEnabled", "-MonthlioLockGrace", "60"])
+        let app = launch([LaunchArgument.lockEnabled, LaunchArgument.lockGrace, "60"])
         XCTAssertTrue(app.staticTexts["$3,459.29"].waitForExistence(timeout: 15))
         XCUIDevice.shared.press(.home)
         app.activate()
@@ -353,7 +353,7 @@ final class MonthlioUITests: XCTestCase {
     }
 
     func testLeavingAfterTheGraceLocksAndHidesAmounts() {
-        let app = launch(["-MonthlioLockEnabled", "-MonthlioLockGrace", "0"])
+        let app = launch([LaunchArgument.lockEnabled, LaunchArgument.lockGrace, "0"])
         XCTAssertTrue(app.staticTexts["$3,459.29"].waitForExistence(timeout: 15))
         XCUIDevice.shared.press(.home)
         app.activate()

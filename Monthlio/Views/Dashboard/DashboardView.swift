@@ -19,13 +19,7 @@ struct DashboardView: View {
     @State private var storeNotice: DataNotice?
 
     /// DEBUG builds honour `-MonthlioSettings` so screenshots can open Settings.
-    private static var opensSettingsAtLaunch: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-MonthlioSettings")
-        #else
-        false
-        #endif
-    }
+    private static var opensSettingsAtLaunch: Bool { LaunchOptions.current.openSettings }
 
     var body: some View {
         NavigationStack {

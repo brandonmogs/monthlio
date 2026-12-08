@@ -118,6 +118,8 @@ targets:
     platform: iOS
     sources:
       - path: MonthlioUITests
+      # The flag names, so a test and the app cannot drift apart.
+      - path: Monthlio/App/LaunchArguments.swift
     dependencies:
       - target: Monthlio
     settings:

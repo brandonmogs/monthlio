@@ -32,12 +32,9 @@ struct MonthlioApp: App {
     private(set) static var lockTurnedOffForMissingPasscode = false
 
     init() {
-        var touchesDisk = true
-        #if DEBUG
+        let options = LaunchOptions.current
         // UI tests pass -MonthlioInMemory and must leave the device's stores alone.
-        touchesDisk = !ProcessInfo.processInfo.arguments.contains("-MonthlioInMemory")
-        #endif
-        if touchesDisk { MonthlioApp.adoptGroupStoreIfNeeded() }
+        if !options.inMemory { MonthlioApp.adoptGroupStoreIfNeeded() }
         var storeExists = MonthlioApp.defaultStoreExists
         #if DEBUG
         // -MonthlioInMemory (every UI test) and -MonthlioFreshInstall both get
@@ -45,9 +42,8 @@ struct MonthlioApp: App {
         // device's sync, lock or Pro flags, its widget snapshot or its
         // pending notifications, and no "existing install" grandfathering
         // unless -MonthlioGrandfathered asks for it.
-        let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("-MonthlioInMemory") || arguments.contains("-MonthlioFreshInstall") {
-            let suite = arguments.contains("-MonthlioFreshInstall") ? "monthlio.fresh-install" : "monthlio.in-memory"
+        if options.inMemory || options.freshInstall {
+            let suite = options.freshInstall ? "monthlio.fresh-install" : "monthlio.in-memory"
             let defaults = UserDefaults(suiteName: suite)!
             defaults.removePersistentDomain(forName: suite)
             SyncPreference.standard = defaults
@@ -55,7 +51,7 @@ struct MonthlioApp: App {
             SyncPreference.isThrowawayRun = true
             WidgetSnapshotWriter.storeURL = FileManager.default.temporaryDirectory.appending(path: "monthlio-test-widget-snapshot.json")
             storeExists = false
-            if arguments.contains("-MonthlioGrandfathered") {
+            if options.grandfathered {
                 defaults.set(true, forKey: SyncPreference.grandfatheredKey)
             }
         }
@@ -92,20 +88,15 @@ struct MonthlioApp: App {
         var lockEnabled = lockState.enabled
         var startsLocked = true
         var grace = DeviceSettings.lockGrace().seconds
-        #if DEBUG
         // -MonthlioLocked starts locked; -MonthlioLockEnabled starts unlocked
         // with the lock on, and -MonthlioLockGrace <seconds> sets its grace,
         // so a UI test can leave and return without a biometric prompt.
-        let launch = ProcessInfo.processInfo.arguments
-        if launch.contains("-MonthlioLocked") { lockEnabled = true }
-        if launch.contains("-MonthlioLockEnabled") {
+        if options.locked { lockEnabled = true }
+        if options.lockEnabled {
             lockEnabled = true
             startsLocked = false
         }
-        if let index = launch.firstIndex(of: "-MonthlioLockGrace"), index + 1 < launch.count, let seconds = TimeInterval(launch[index + 1]) {
-            grace = seconds
-        }
-        #endif
+        if let seconds = options.lockGrace { grace = seconds }
         _lock = State(initialValue: AppLockService(isEnabled: lockEnabled, gracePeriod: grace, startsLocked: startsLocked))
     }
 
@@ -167,7 +158,7 @@ struct MonthlioApp: App {
     private static func makeContainer(cloud wantsCloud: Bool) -> ModelContainer {
         #if DEBUG
         // UI tests pass -MonthlioInMemory so nothing on the device is touched.
-        if ProcessInfo.processInfo.arguments.contains("-MonthlioInMemory") {
+        if LaunchOptions.current.inMemory {
             let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             if let container = try? ModelContainer(for: schema, configurations: memory) {
                 return container

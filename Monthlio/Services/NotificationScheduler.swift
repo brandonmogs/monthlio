@@ -48,10 +48,8 @@ final class NotificationScheduler {
     }
 
     func requestAuthorization() async -> Bool {
-        #if DEBUG
         // UI tests can't answer the system prompt; treat it as granted.
-        if ProcessInfo.processInfo.arguments.contains("-MonthlioInMemory") { return true }
-        #endif
+        if LaunchOptions.current.inMemory { return true }
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         await refreshAuthorization()
         return granted

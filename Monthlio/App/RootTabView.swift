@@ -27,14 +27,7 @@ struct RootTabView: View {
 
         /// DEBUG builds honour `-MonthlioTab <name>` so screenshots can target a tab.
         static var initial: Tab {
-            #if DEBUG
-            let arguments = ProcessInfo.processInfo.arguments
-            if let index = arguments.firstIndex(of: "-MonthlioTab"), index + 1 < arguments.count,
-               let tab = Tab(rawValue: arguments[index + 1]) {
-                return tab
-            }
-            #endif
-            return .dashboard
+            LaunchOptions.current.startTab.flatMap(Tab.init(rawValue:)) ?? .dashboard
         }
     }
 

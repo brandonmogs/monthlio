@@ -71,7 +71,7 @@ final class DeletedExpenseBuffer {
     func remember(_ expense: Expense) {
         pending.append(Snapshot(expense))
         // The name is the user's data; it stays out of the unified log.
-        log.notice("Remembering an expense for undo; \(pending.count, privacy: .public) pending")
+        log.notice("Remembering an expense for undo; \(self.pending.count, privacy: .public) pending")
         expiry?.cancel()
         // The bar is an overlay a screen reader never lands on; say it, and
         // leave it up long enough to find.

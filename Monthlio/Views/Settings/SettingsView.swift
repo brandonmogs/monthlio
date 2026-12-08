@@ -130,12 +130,7 @@ struct SettingsView: View {
                     showingPaywall = true
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: "sparkles")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 8))
-                            .accessibilityHidden(true)
+                        CategoryTile(color: .accentColor, symbol: "sparkles", glyph: .white, font: .subheadline.weight(.semibold))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Get Monthlio Pro")
                                 .font(.headline)

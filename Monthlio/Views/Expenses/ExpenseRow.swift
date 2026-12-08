@@ -10,12 +10,7 @@ struct ExpenseRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             if showsCategory {
-                Image(systemName: expense.category.symbol)
-                    .font(.subheadline)
-                    .foregroundStyle(expense.displayColor.glyphColor)
-                    .frame(width: 32, height: 32)
-                    .background(expense.displayColor, in: RoundedRectangle(cornerRadius: 8))
-                    .accessibilityHidden(true)
+                CategoryTile(color: expense.displayColor, symbol: expense.category.symbol)
             }
 
             VStack(alignment: .leading, spacing: 2) {

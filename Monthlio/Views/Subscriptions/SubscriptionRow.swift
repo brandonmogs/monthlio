@@ -12,12 +12,7 @@ struct SubscriptionRow: View {
         HStack(spacing: 12) {
             Button(action: onEdit) {
                 HStack(spacing: 12) {
-                    Image(systemName: expense.category.symbol)
-                        .font(.subheadline)
-                        .foregroundStyle(expense.displayColor.glyphColor)
-                        .frame(width: 32, height: 32)
-                        .background(expense.displayColor, in: RoundedRectangle(cornerRadius: 8))
-                        .accessibilityHidden(true)
+                    CategoryTile(color: expense.displayColor, symbol: expense.category.symbol)
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {

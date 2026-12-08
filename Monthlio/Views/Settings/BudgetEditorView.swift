@@ -56,12 +56,7 @@ private struct BudgetRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: category.symbol)
-                .font(.subheadline)
-                .foregroundStyle(category.color.glyphColor)
-                .frame(width: 32, height: 32)
-                .background(category.color, in: RoundedRectangle(cornerRadius: 8))
-                .accessibilityHidden(true)
+            CategoryTile(category: category)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.title)

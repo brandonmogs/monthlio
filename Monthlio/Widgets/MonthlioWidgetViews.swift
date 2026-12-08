@@ -73,22 +73,6 @@ private struct HiddenAmount: View {
     }
 }
 
-private struct CategoryTile: View {
-    let category: ExpenseCategory
-    /// A custom expense color, when the user set one.
-    var color: Color? = nil
-    var size: CGFloat = 24
-
-    var body: some View {
-        Image(systemName: category.symbol)
-            .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle((color ?? category.color).glyphColor)
-            .frame(width: size, height: size)
-            .background(color ?? category.color, in: RoundedRectangle(cornerRadius: size * 0.28))
-            .accessibilityHidden(true)
-    }
-}
-
 private struct ChargeRow: View {
     let content: WidgetEntryContent
     let charge: WidgetSnapshot.Charge

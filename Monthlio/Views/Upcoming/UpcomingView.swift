@@ -126,12 +126,7 @@ private struct UpcomingChargeRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: charge.expense.category.symbol)
-                .font(.subheadline)
-                .foregroundStyle(charge.expense.displayColor.glyphColor)
-                .frame(width: 32, height: 32)
-                .background(charge.expense.displayColor, in: RoundedRectangle(cornerRadius: 8))
-                .accessibilityHidden(true)
+            CategoryTile(color: charge.expense.displayColor, symbol: charge.expense.category.symbol)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(charge.expense.name)

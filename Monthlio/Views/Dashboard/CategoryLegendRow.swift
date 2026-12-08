@@ -7,12 +7,7 @@ struct CategoryLegendRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: slice.category.symbol)
-                .font(.subheadline)
-                .foregroundStyle(slice.category.color.glyphColor)
-                .frame(width: 32, height: 32)
-                .background(slice.category.color, in: RoundedRectangle(cornerRadius: 8))
-                .accessibilityHidden(true)
+            CategoryTile(category: slice.category)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {

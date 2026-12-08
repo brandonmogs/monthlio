@@ -57,9 +57,16 @@ struct WidgetSnapshot: Codable, Equatable {
     /// Sorted by date, `chargeWindowDays` ahead of `generatedAt`.
     var charges: [Charge]
 
+    /// "yyyy-MM" for the month `date` falls in. The one place the key is
+    /// spelled: `MonthSnapshot.key` and every current-month check come
+    /// here, so a calendar fix never has to be repeated.
     static func monthKey(for date: Date, calendar: Calendar = .gregorianLocal) -> String {
         let parts = calendar.dateComponents([.year, .month], from: date)
-        return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
+        return monthKey(year: parts.year ?? 0, month: parts.month ?? 0)
+    }
+
+    static func monthKey(year: Int, month: Int) -> String {
+        String(format: "%04d-%02d", year, month)
     }
 }
 

@@ -5,10 +5,7 @@ import SwiftUI
 struct HistoryBarChart: View {
     let snapshots: [MonthSnapshot]
 
-    private var currentKey: String {
-        let parts = Calendar.gregorianLocal.dateComponents([.year, .month], from: .now)
-        return MonthSnapshot.key(year: parts.year ?? 0, month: parts.month ?? 0)
-    }
+    private var currentKey: String { WidgetSnapshot.monthKey(for: .now) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

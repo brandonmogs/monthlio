@@ -20,8 +20,7 @@ enum BaseCurrencyConversion {
     @discardableResult
     static func convertStoredAmounts(in context: ModelContext, pivot: Decimal, from oldBase: String = "", to code: String = CurrencyFormat.baseCode, now: Date = .now, calendar: Calendar = .gregorianLocal) -> Int {
         guard let factor = factor(pivot: pivot) else { return 0 }
-        let current = calendar.dateComponents([.year, .month], from: now)
-        let currentKey = MonthSnapshot.key(year: current.year ?? 0, month: current.month ?? 0)
+        let currentKey = WidgetSnapshot.monthKey(for: now, calendar: calendar)
         var changed = 0
         if let settings = AppSettings.existing(in: context), settings.monthlyIncome > 0 {
             settings.monthlyIncome = (settings.monthlyIncome * factor).rounded(for: code)

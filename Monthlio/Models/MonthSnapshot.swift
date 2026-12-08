@@ -30,7 +30,7 @@ extension MonthlioSchemaV4 {
         }
 
         static func key(year: Int, month: Int) -> String {
-            String(format: "%04d-%02d", year, month)
+            WidgetSnapshot.monthKey(year: year, month: month)
         }
 
         /// Whether this row's total is a figure in `base`.
@@ -63,7 +63,7 @@ extension MonthlioSchemaV1 {
         var updatedAt: Date = Date.now
 
         init(year: Int, month: Int, total: Decimal, updatedAt: Date = .now) {
-            self.key = String(format: "%04d-%02d", year, month)
+            self.key = WidgetSnapshot.monthKey(year: year, month: month)
             self.year = year
             self.month = month
             self.total = total

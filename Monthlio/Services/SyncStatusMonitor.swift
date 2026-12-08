@@ -80,7 +80,7 @@ final class SyncStatusMonitor {
 
     /// One CloudKit event, started (`endDate` nil) or finished. Pure
     /// state, so tests drive it without an iCloud account.
-    func record(kind: Kind, succeeded: Bool, error: Error?, endDate: Date?, now: Date = .now) {
+    func record(kind: Kind, succeeded: Bool, error: Error?, endDate: Date?) {
         guard let endDate else {
             phase = .running(kind)
             return
@@ -102,7 +102,6 @@ final class SyncStatusMonitor {
             defaults.set(lastError, forKey: Self.lastErrorKey)
             defaults.set(endDate, forKey: Self.lastErrorAtKey)
         }
-        _ = now
     }
 
     /// A sentence for the Sync footer, or nil when there is nothing to

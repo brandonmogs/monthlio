@@ -97,15 +97,29 @@ Before every submission, in this order:
 
 1. `xcodebuild test` on the newest iOS simulator and on an iOS 17.5 one
    (CI does both; `Scripts/sync-string-catalog.py` after a command-line build).
-2. `Scripts/sandbox-check.sh` — builds the `MonthlioSandbox` scheme (no
+2. `Scripts/release-lint.py` — fails if any log line writes user data
+   (names, notes, amounts) with `privacy: .public`; the unified
+   log leaves the device in every sysdiagnose.
+3. `Scripts/sandbox-check.sh` — builds the `MonthlioSandbox` scheme (no
    local StoreKit configuration) and confirms Apple's sandbox serves the Pro
    product, which is what App Review sees. The 1.3 (7) rejection was exactly
    this check failing.
-3. Archive and upload with the API key, then install the build from
+4. CloudKit, whenever the model changed since the last release (a new
+   `MonthlioSchemaV*`): run a Debug build on a device signed in to iCloud,
+   confirm the new `CD_` fields in CloudKit Console, deploy Development to
+   Production, then run `Scripts/cloudkit-schema.sh` to check the two
+   environments match. TestFlight and the App Store use Production; without
+   the deploy every sync export fails.
+5. Pro copy, whenever a benefit changed: the product description in
+   `StoreKit/Monthlio.storekit` and in App Store Connect
+   (`Scripts/asc.py iap --product-id com.monthlio.app.pro --name "Monthlio Pro"
+   --description "…"`, 45 characters at most) must name the same benefits
+   as the paywall's list in `PaywallView`.
+6. Archive and upload with the API key, then install the build from
    TestFlight (internal group "Monthlio team", every build is available to
    it) on a real phone and walk: the paywall and Restore Purchases, the Pro
    code field, an expense notification, both widgets, the app lock.
-4. `Scripts/asc.py build` and `submit --confirm`.
+7. `Scripts/asc.py build` and `submit --confirm`.
 
 Things App Store Connect needs that the code can't do for you:
 
@@ -150,7 +164,11 @@ Things App Store Connect needs that the code can't do for you:
   `CD_currencyCode` on `CD_MonthSnapshot`) in CloudKit Console, and
   deploy Development to Production.
   As of 2026-10-05 the container had never had a schema in either
-  environment, so this step is overdue, not routine.
+  environment, and the 1.5 release notes still record that no shipped
+  build has synced: Production has yet to be deployed, so this step is
+  overdue, not routine. `Scripts/cloudkit-schema.sh` exports both
+  environments with `cktool` and diffs them, so the deploy can be checked
+  from the terminal.
 - **iPad**: the app now targets iPad, so the listing needs iPad screenshots.
 
 ## Layout
@@ -171,6 +189,7 @@ Monthlio/
 MonthlioWidget/ WidgetKit extension (bundle, provider)
 MonthlioTests/  unit tests over the calculators, converter, lock, exporter,
                 importer, backup, widgets and Pro
-Scripts/        string catalog sync
+Scripts/        asc.py (App Store Connect), sandbox-check.sh, cloudkit-schema.sh,
+                release-lint.py, sync-string-catalog.py
 StoreKit/       local StoreKit configuration for testing purchases
 ```

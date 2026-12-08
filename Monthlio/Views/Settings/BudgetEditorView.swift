@@ -72,7 +72,7 @@ private struct BudgetRow: View {
 
             Spacer()
 
-            TextField("None", value: $cap, format: .currency(code: CurrencyFormat.code))
+            TextField("None", value: $cap, format: .currency(code: CurrencyFormat.baseCode))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)

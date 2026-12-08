@@ -11,9 +11,6 @@ enum CurrencyFormat {
     /// Base currency for totals. Defaults to the device locale until settings load.
     static var baseCode: String = localeCode
 
-    /// Alias kept for call sites that only care about "the base currency".
-    static var code: String { baseCode }
-
     static func string(_ value: Decimal, code: String = baseCode) -> String {
         value.formatted(.currency(code: code))
     }

@@ -156,11 +156,8 @@ final class NotificationScheduler {
         return lead
     }
 
-    /// Pure: the notifications expenses asked for themselves.
-    nonisolated static func expenseRequests(for expenses: [Expense], now: Date = .now, discreet: Bool, calendar: Calendar = .gregorianLocal) -> [UNNotificationRequest] {
-        datedExpenseRequests(for: expenses, now: now, discreet: discreet, calendar: calendar).map(\.request)
-    }
-
+    /// Pure: the notifications expenses asked for themselves, with their
+    /// fire dates so `allRequests` can sort and cap them.
     nonisolated static func datedExpenseRequests(for expenses: [Expense], now: Date = .now, discreet: Bool, calendar: Calendar = .gregorianLocal) -> [DatedRequest] {
         var requests: [DatedRequest] = []
         for expense in expenses where expense.reminderDate != nil {
@@ -197,13 +194,10 @@ final class NotificationScheduler {
         return requests
     }
 
-    /// Pure: the requests that should be pending as of `now`. A reminder
-    /// fires at `hour` o'clock the day before the charge; it's skipped only
-    /// once that moment has passed, not at midnight of that day.
-    nonisolated static func requests(for expenses: [Expense], now: Date = .now, discreet: Bool, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) -> [UNNotificationRequest] {
-        datedRequests(for: expenses, now: now, discreet: discreet, hour: hour, calendar: calendar).map(\.request)
-    }
-
+    /// Pure: the day-before reminders that should be pending as of `now`,
+    /// with their fire dates. A reminder fires at `hour` o'clock the day
+    /// before the charge; it's skipped only once that moment has passed,
+    /// not at midnight of that day. Callers go through `allRequests`.
     nonisolated static func datedRequests(for expenses: [Expense], now: Date = .now, discreet: Bool, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) -> [DatedRequest] {
         let charges = UpcomingChargeCalculator.charges(for: expenses, from: now, days: lookaheadDays, calendar: calendar)
         var requests: [DatedRequest] = []

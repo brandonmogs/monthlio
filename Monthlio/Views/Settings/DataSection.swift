@@ -22,6 +22,8 @@ struct DataSection: View {
     @State private var showingImportPicker = false
     @State private var pendingRestore: BackupDocument?
     @State private var pendingImport: CSVImportPreview?
+    /// How many skipped rows the import dialog names before counting the rest.
+    static let skippedRowsShown = 3
 
     var body: some View {
         Section {
@@ -198,7 +200,18 @@ struct DataSection: View {
             parts.append(Text("^[\(preview.duplicates) duplicate row](inflect: true) will be skipped."))
         }
         if !preview.skipped.isEmpty {
-            parts.append(Text("^[\(preview.skipped.count) row](inflect: true) couldn't be read."))
+            parts.append(Text("^[\(preview.skipped.count) row](inflect: true) couldn't be read:"))
+            // The first few, with the importer's reason, so the file can be
+            // fixed; the rest are only counted.
+            for row in preview.skipped.prefix(Self.skippedRowsShown) {
+                parts.append(Text("line \(row.line), \(row.reason.lowercased());"))
+            }
+            if preview.skipped.count > Self.skippedRowsShown {
+                parts.append(Text("and ^[\(preview.skipped.count - Self.skippedRowsShown) more row](inflect: true)."))
+            }
+        }
+        if !preview.hadHeader {
+            parts.append(Text("No header row was found, so every row was read as an expense."))
         }
         return parts.dropFirst().reduce(parts[0]) { $0 + Text(verbatim: " ") + $1 }
     }

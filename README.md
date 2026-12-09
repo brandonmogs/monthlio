@@ -45,9 +45,15 @@ The `.xcodeproj` is generated and not committed.
 
 ```sh
 xcodegen generate
-xcodebuild -scheme Monthlio -destination 'platform=iOS Simulator,name=iPhone 15' build
-xcodebuild test -scheme Monthlio -destination 'platform=iOS Simulator,name=iPhone 15'
+xcodebuild -scheme Monthlio -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild test -scheme Monthlio -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 120
 ```
+
+The two timeout flags let a test end itself: the StoreKit integration test
+caps its run at two minutes, because on the iOS 27.2 simulator a
+command-line purchase can wait forever (see Testing purchases). CI passes
+the same flags.
 
 Or open `Monthlio.xcodeproj` after generating and press Run. The scheme
 uses `StoreKit/Monthlio.storekit`, so the Pro purchase works in the

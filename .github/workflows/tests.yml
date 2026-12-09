@@ -196,3 +196,22 @@ jobs:
           path: Results
           if-no-files-found: ignore
           retention-days: 14
+
+  # Style checks advise and never fail the build: their job's failure is
+  # ignored by the run. The weekly dead-code scan is dead-code.yml, because
+  # it builds the whole project.
+  lint:
+    runs-on: macos-26
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SwiftLint and SwiftFormat
+        run: brew install swiftlint swiftformat
+
+      - name: SwiftLint
+        run: swiftlint lint --strict --reporter github-actions-logging
+
+      - name: SwiftFormat
+        run: swiftformat Monthlio MonthlioWidget MonthlioTests MonthlioUITests --lint --reporter github-actions-log

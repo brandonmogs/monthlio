@@ -1,0 +1,26 @@
+# Light by design: the rules a reviewer would flag, not a restyle. Run
+# `swiftlint lint` at the repo root; CI runs it as an advisory job.
+included:
+  - Monthlio
+  - MonthlioWidget
+  - MonthlioTests
+  - MonthlioUITests
+disabled_rules:
+  - line_length                      # SwiftUI modifier chains and localized strings run long on purpose
+  - trailing_comma                   # the codebase keeps the trailing comma in multi-line literals
+  - identifier_name                  # short names (x, y, id, to) are fine where they are used
+  - statement_position               # the importer lays out one-line branches as a table
+  - optional_data_string_conversion  # the tests decode JSON they wrote themselves
+  - type_body_length
+  - file_length
+  - function_body_length
+  - function_parameter_count
+  - cyclomatic_complexity
+  - large_tuple
+  - multiple_closures_with_trailing_closure   # SwiftUI's label: closures
+  - todo
+opt_in_rules:
+  - empty_count
+  - closure_spacing
+  - contains_over_first_not_nil
+  - unneeded_parentheses_in_closure_argument

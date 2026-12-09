@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CategoryLegendRow: View {
     let slice: CategorySlice
-    var progress: BudgetProgress? = nil
+    var progress: BudgetProgress?
     let isDimmed: Bool
 
     var body: some View {

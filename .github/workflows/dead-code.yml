@@ -1,0 +1,39 @@
+# A weekly scan for code nothing uses, by Periphery; run it by hand from the
+# Actions tab too. It builds the whole project, so it stays out of tests.yml.
+# Findings are advice: a fresh scan lists SwiftUI previews and widget entry
+# points the system reaches, which .periphery.yml tells it to keep.
+name: Dead code
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+env:
+  XCODEGEN_VERSION: 2.49.0
+
+jobs:
+  periphery:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
+          xcodebuild -version
+
+      - name: Install XcodeGen ${{ env.XCODEGEN_VERSION }} and Periphery
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          brew install peripheryapp/periphery/periphery
+
+      - name: Generate the project
+        run: xcodegen generate
+
+      - name: Scan
+        run: periphery scan --format github-actions

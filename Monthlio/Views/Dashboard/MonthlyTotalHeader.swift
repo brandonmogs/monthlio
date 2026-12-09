@@ -6,7 +6,7 @@ struct MonthlyTotalHeader: View {
     let total: Decimal
     let activeCount: Int
     let selectedSlice: CategorySlice?
-    var delta: MonthDelta? = nil
+    var delta: MonthDelta?
 
     var body: some View {
         VStack(spacing: 6) {

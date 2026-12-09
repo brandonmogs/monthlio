@@ -51,7 +51,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var activeCount: Int
     /// Active recurring expenses only, shown with `recurringMonthlyTotal`
     /// once the month has rolled over. Absent in older snapshots.
-    var recurringActiveCount: Int? = nil
+    var recurringActiveCount: Int?
     /// True when the app lock is on: widgets hide names and amounts.
     var discreet: Bool
     /// Sorted by date, `chargeWindowDays` ahead of `generatedAt`.

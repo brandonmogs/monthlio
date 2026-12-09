@@ -1,0 +1,9 @@
+# periphery scan reads this; the project is generated, so run xcodegen first.
+project: Monthlio.xcodeproj
+schemes:
+  - Monthlio
+retain_public: false
+# #Preview bodies and the widget's entry points are reached by the system,
+# not by code.
+retain_swift_ui_previews: true
+retain_objc_accessible: true

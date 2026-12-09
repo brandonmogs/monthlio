@@ -11,7 +11,7 @@ final class WidgetSnapshotWriterTests: XCTestCase {
         super.tearDown()
     }
 
-    func testADiscreetSnapshotFileCarriesNoNamesOrAmounts() {
+    func testADiscreetSnapshotFileCarriesNoNamesOrAmounts() throws {
         let rent = Expense(name: "Rent", amount: 1850, currencyCode: "USD", category: .housing, dueDay: 1, colorHex: "#FF3B30")
         let snapshot = WidgetSnapshotWriter.snapshot(expenses: [rent], discreet: true, converter: converter)
 
@@ -20,7 +20,8 @@ final class WidgetSnapshotWriterTests: XCTestCase {
         XCTAssertEqual(snapshot.recurringMonthlyTotal, "")
         XCTAssertFalse(snapshot.charges.isEmpty)
         XCTAssertTrue(snapshot.charges.allSatisfy { $0.name.isEmpty && $0.amount.isEmpty && $0.colorHex == nil && $0.category == ExpenseCategory.other.rawValue })
-        XCTAssertFalse(String(decoding: try! JSONEncoder().encode(snapshot), as: UTF8.self).contains("Rent"), "the file on disk never holds the name")
+        let encoded = try JSONEncoder().encode(snapshot)
+        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("Rent"), "the file on disk never holds the name")
 
         let content = WidgetTimelineBuilder.content(from: snapshot, at: .now)
         XCTAssertNil(content.monthlyTotal)

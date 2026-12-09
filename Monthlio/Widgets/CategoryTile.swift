@@ -9,9 +9,9 @@ struct CategoryTile: View {
     let symbol: String
     var size: CGFloat = 32
     /// Overrides the luminance rule, for a tile whose glyph must stay white.
-    var glyph: Color? = nil
+    var glyph: Color?
     /// Overrides the glyph's font.
-    var font: Font? = nil
+    var font: Font?
 
     init(color: Color, symbol: String, size: CGFloat = 32, glyph: Color? = nil, font: Font? = nil) {
         self.color = color

@@ -35,9 +35,9 @@ enum SyncPreference {
     /// so it can't grandfather the run.
     static let isThrowawayRun: Bool = {
         #if DEBUG
-        return LaunchOptions.current.inMemory || LaunchOptions.current.freshInstall
+        LaunchOptions.current.inMemory || LaunchOptions.current.freshInstall
         #else
-        return false
+        false
         #endif
     }()
 

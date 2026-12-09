@@ -46,7 +46,7 @@ final class PaywallRenderTests: XCTestCase {
                 let i = y * cg.bytesPerRow + x * bytesPerPixel
                 let (p0, p1, p2) = (Int(data[i]), Int(data[i + 1]), Int(data[i + 2]))
                 // Brand green is roughly (45, 179, 111); byte order may be RGB or BGR.
-                if p1 > 150 && p1 > p0 + 60 && p1 > p2 + 40 { sawGreen = true }
+                if p1 > 150, p1 > p0 + 60, p1 > p2 + 40 { sawGreen = true }
             }
         }
         XCTAssertTrue(sawGreen, "no green button pixels: the paywall did not render")

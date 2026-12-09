@@ -9,7 +9,7 @@ private struct TestExpense: ExpenseCosting {
     var isActive: Bool = true
     var currencyCode: String = "USD"
     var createdAt: Date = .now
-    var chargeDate: Date? = nil
+    var chargeDate: Date?
 }
 
 private let usd = CurrencyConverter(baseCode: "USD")

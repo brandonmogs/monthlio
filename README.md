@@ -111,6 +111,17 @@ Xcode's `extractionState`; that only matters once a language is added, when
 IDE builds take over marking stale keys. Until then, `--prune` drops the
 keys the code no longer uses.
 
+## Checks
+
+`swiftlint lint` and `swiftformat Monthlio MonthlioWidget MonthlioTests
+MonthlioUITests --lint` read `.swiftlint.yml` and `.swiftformat`, both deliberately
+light: whitespace, redundancy and the handful of rules a reviewer would
+flag, with line length, trailing commas and the size limits turned off. CI
+runs them as an advisory job that never fails the build. `periphery scan`
+(configuration in `.periphery.yml`) lists code nothing uses; it builds the
+whole project, so it runs weekly and on demand (Actions, "Dead code"), not
+on every push.
+
 ## Shipping checklist
 
 Before every submission, in this order:
@@ -233,6 +244,6 @@ MonthlioWidget/ WidgetKit extension (bundle, provider)
 MonthlioTests/  unit tests, one file per service, model, view model and migration
 MonthlioUITests/ UI smoke tests; launch flags come from Monthlio/App/LaunchArguments.swift
 Scripts/        asc.py (App Store Connect), sandbox-check.sh, cloudkit-schema.sh,
-                release-lint.py, sync-string-catalog.py
+                release-lint.py, sync-string-catalog.py, xcresult-report.py
 StoreKit/       local StoreKit configuration for testing purchases
 ```

@@ -1,0 +1,7 @@
+# Whitespace and redundancy only. Indentation and import order stay as
+# written, because Xcode and SwiftFormat disagree on both; ranges stay
+# unspaced (1...12) as the codebase writes them.
+--swiftversion 5.10
+--ranges no-space
+--exclude Monthlio.xcodeproj,DerivedData,Results
+--rules trailingSpace,linebreakAtEndOfFile,consecutiveBlankLines,blankLinesAtEndOfScope,blankLinesAtStartOfScope,duplicateImports,semicolons,spaceAroundOperators,spaceInsideParens,spaceInsideBrackets,spaceAroundBraces,spaceInsideBraces,spaceAroundComments,spaceInsideComments,redundantParens,redundantReturn,redundantVoidReturnType,redundantLet,redundantLetError,redundantNilInit,redundantInit,void,leadingDelimiters,elseOnSameLine,andOperator,anyObjectProtocol,emptyBraces,strongOutlets

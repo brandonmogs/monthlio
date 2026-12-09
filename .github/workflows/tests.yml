@@ -98,9 +98,9 @@ jobs:
 
   # The deployment target is iOS 17, but the simulators above are the newest
   # iOS. SwiftData, Charts and StoreKit changed between 17 and 26, so the
-  # unit tests also run on the oldest supported OS. The runtime download is
-  # a few gigabytes; it is cached by the runner image only when Apple ships
-  # it, so this job is slower than the one above.
+  # unit tests also run on the oldest supported OS. The runner image does
+  # not carry the 17.5 runtime; its image is downloaded once and kept in
+  # the Actions cache, so this job is still slower than the one above.
   tests-ios17:
     runs-on: macos-26
     timeout-minutes: 90
@@ -124,9 +124,25 @@ jobs:
           xcodegen --version
           xcodegen generate
 
+      # The 7 GB runtime image is kept between runs. GitHub drops a cache
+      # nobody has read for a week, so the first push after a quiet week
+      # downloads it again (about ten minutes).
+      - name: Restore the iOS 17.5 simulator runtime image
+        uses: actions/cache@v4
+        with:
+          path: Runtimes
+          key: ios-simulator-runtime-17.5
+
       - name: Install the iOS 17.5 simulator runtime
         run: |
-          xcrun simctl list runtimes | grep "iOS 17.5" >/dev/null || xcodebuild -downloadPlatform iOS -buildVersion 17.5
+          if ! xcrun simctl list runtimes | grep "iOS 17.5" >/dev/null; then
+            if [ -z "$(find Runtimes -name '*.dmg' 2>/dev/null)" ]; then
+              mkdir -p Runtimes
+              xcodebuild -downloadPlatform iOS -buildVersion 17.5 -exportPath Runtimes
+            fi
+            xcrun simctl list runtimes | grep "iOS 17.5" >/dev/null || xcodebuild -importPlatform Runtimes/*.dmg
+          fi
+          xcrun simctl list runtimes | grep "iOS 17"
 
       # xcodebuild never found the device by name when the runtime had been
       # installed in the same job (every run of this job ended with "no

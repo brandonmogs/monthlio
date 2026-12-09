@@ -3,6 +3,7 @@
 xcuserdata/
 DerivedData/
 Results/
+Runtimes/
 build/
 *.xcuserstate
 *.xcworkspace/xcuserdata/

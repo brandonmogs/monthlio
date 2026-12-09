@@ -56,8 +56,12 @@ final class MonthlioUITests: XCTestCase {
         saveScreenshot(app, name: "expense-form")
         app.buttons["Save"].tap()
 
-        XCTAssertTrue(app.staticTexts["$1,500.00"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["1 active expense"].exists)
+        // Save dismisses the sheet and the dashboard renders the first row;
+        // a freshly booted CI simulator takes several seconds for that
+        // where a warm Mac takes one, and this test failed on every CI run
+        // since 13 Nov with the five-second wait.
+        XCTAssertTrue(app.staticTexts["$1,500.00"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["1 active expense"].waitForExistence(timeout: 5))
     }
 
     func testSettingsOffersBackupRestoreAndImport() {

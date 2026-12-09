@@ -16,8 +16,9 @@ struct RootTabView: View {
     @State private var shield = PrivacyShield()
     @State private var deleted = DeletedExpenseBuffer()
     @State private var selectedTab = Tab.initial
-    @State private var showingRecoveryNotice = MonthlioApp.storeRecoveryNotice != nil
-    @State private var showingLockNotice = MonthlioApp.lockTurnedOffForMissingPasscode
+    @Environment(LaunchState.self) private var launch
+    @State private var showingRecoveryNotice = false
+    @State private var showingLockNotice = false
     private let syncStatus = SyncStatusMonitor.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
@@ -81,10 +82,15 @@ struct RootTabView: View {
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
                 Task { await sync() }
             }
+            // What launch found out is told once, when the root first appears.
+            .onAppear {
+                showingRecoveryNotice = launch.storeRecoveryNotice != nil
+                showingLockNotice = launch.lockTurnedOffForMissingPasscode
+            }
             .alert("Monthlio couldn't open your data", isPresented: $showingRecoveryNotice) {
                 Button("OK") {}
             } message: {
-                Text(MonthlioApp.storeRecoveryNotice?.message ?? "")
+                Text(launch.storeRecoveryNotice?.message ?? "")
             }
             .alert("The app lock is off", isPresented: $showingLockNotice) {
                 Button("OK") {}
@@ -208,5 +214,6 @@ struct RootTabView: View {
         .environment(DeletedExpenseBuffer())
         .environment(AppLockService(isEnabled: false))
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
+        .environment(LaunchState())
 }
 #endif

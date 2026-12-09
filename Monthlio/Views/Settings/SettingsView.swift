@@ -24,6 +24,7 @@ struct SettingsView: View {
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(AppLockService.self) private var lock
     @Environment(ProStore.self) private var pro
+    @Environment(LaunchState.self) private var launch
     @Environment(\.openURL) private var openURL
     @Query(sort: \AppSettings.createdAt) private var settingsRows: [AppSettings]
 
@@ -306,7 +307,7 @@ struct SettingsView: View {
             return String(localized: "Monthlio Pro syncs your expenses privately through iCloud to your other devices. One-time purchase, no subscription.")
         }
         var lines: [String] = []
-        let applied = MonthlioApp.isCloudSyncEnabled
+        let applied = launch.isCloudSyncEnabled
         if !signedIn {
             lines.append(String(localized: "Sign in to iCloud in the Settings app to sync across devices."))
         } else if syncEnabled, applied {
@@ -318,7 +319,7 @@ struct SettingsView: View {
             if syncStatus.lastError == nil {
                 lines.append(String(localized: "Your expenses sync privately through your iCloud account to your other devices."))
             }
-        } else if syncEnabled, let failure = MonthlioApp.cloudOpenFailure {
+        } else if syncEnabled, let failure = launch.cloudOpenFailure {
             lines.append(String(localized: "iCloud couldn't be opened when Monthlio launched (\(failure)), so this device is using its own copy of your data. Quit Monthlio from the app switcher and reopen it to try again."))
         } else if syncEnabled {
             lines.append(String(localized: "Quit Monthlio from the app switcher and reopen it to start syncing."))
@@ -405,5 +406,6 @@ struct SettingsView: View {
         .environment(CurrencyStore())
         .environment(AppLockService(isEnabled: false))
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
+        .environment(LaunchState())
 }
 #endif

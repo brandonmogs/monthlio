@@ -9,32 +9,19 @@ struct MonthlioApp: App {
     private let container: ModelContainer
     @State private var lock: AppLockService
     @State private var pro: ProStore
+    /// What launch found out; the views read it from the environment.
+    @State private var launch: LaunchState
 
     static let schema = Schema(versionedSchema: MonthlioSchemaV4.self)
 
-    /// True when the store is CloudKit-backed. Settings shows sync status from this.
-    private(set) static var isCloudSyncEnabled = false
-    /// Why the iCloud-backed store couldn't be opened on this launch, when
-    /// sync is on but the app had to fall back to the local store. Settings
-    /// shows it instead of telling the user to quit and reopen forever.
-    private(set) static var cloudOpenFailure: String?
-    /// Set when the store on disk couldn't be opened and was set aside;
-    /// RootTabView tells the user once.
-    private(set) static var storeRecoveryNotice: StoreRecoveryNotice?
-    /// Lock and reminder flags found on a merged 1.3 group store, so a
-    /// setting turned on during 1.3 survives the move to device settings.
-    /// Goes with the adoption in `init` and `DeviceSettings.migrateIfNeeded`
-    /// one release after 1.5 has reached every active device (README,
-    /// shipping checklist); the model fields stay.
-    private(set) static var mergedLegacyFlags: (lock: Bool, reminders: Bool) = (false, false)
-    /// The lock was on but this device no longer has a passcode; RootTabView
-    /// tells the user once.
-    private(set) static var lockTurnedOffForMissingPasscode = false
-
     init() {
         let options = LaunchOptions.current
+        let launch = LaunchState()
         // UI tests pass -MonthlioInMemory and must leave the device's stores alone.
-        if !options.inMemory { MonthlioApp.adoptGroupStoreIfNeeded() }
+        if !options.inMemory {
+            let adoption = MonthlioApp.adoptGroupStoreIfNeeded()
+            launch.mergedLegacyFlags = (adoption.legacyLock, adoption.legacyReminders)
+        }
         var storeExists = MonthlioApp.defaultStoreExists
         #if DEBUG
         // A throwaway run (-MonthlioInMemory or -MonthlioFreshInstall) gets
@@ -47,7 +34,7 @@ struct MonthlioApp: App {
         }
         #endif
         SyncPreference.migrateIfNeeded(storeExists: storeExists)
-        container = MonthlioApp.makeContainer(cloud: SyncPreference.isEnabled())
+        container = MonthlioApp.makeContainer(cloud: SyncPreference.isEnabled(), launch: launch)
         _pro = State(initialValue: ProStore())
 
         #if DEBUG
@@ -65,16 +52,16 @@ struct MonthlioApp: App {
         // The lock and reminders are device settings; adopt what the synced
         // row carried (on either store, if a 1.3 group store was merged),
         // once, and only a lock this device can open. Remove this adoption,
-        // mergedLegacyFlags and migrateIfNeeded one release after 1.5 has
-        // reached every active device; the AppSettings fields themselves stay.
+        // LaunchState.mergedLegacyFlags and migrateIfNeeded one release after
+        // 1.5 has reached every active device; the AppSettings fields stay.
         let canAuthenticate = DeviceAuthenticator().canAuthenticate
         DeviceSettings.migrateIfNeeded(
-            lockWasEnabled: (settings?.requireAuthentication ?? false) || MonthlioApp.mergedLegacyFlags.lock,
-            remindersWereEnabled: (settings?.notificationsEnabled ?? false) || MonthlioApp.mergedLegacyFlags.reminders,
+            lockWasEnabled: (settings?.requireAuthentication ?? false) || launch.mergedLegacyFlags.lock,
+            remindersWereEnabled: (settings?.notificationsEnabled ?? false) || launch.mergedLegacyFlags.reminders,
             canAuthenticate: canAuthenticate
         )
         let lockState = DeviceSettings.resolveLock(canAuthenticate: canAuthenticate)
-        MonthlioApp.lockTurnedOffForMissingPasscode = lockState.turnedOffForMissingPasscode
+        launch.lockTurnedOffForMissingPasscode = lockState.turnedOffForMissingPasscode
         var lockEnabled = lockState.enabled
         var startsLocked = true
         var grace = DeviceSettings.lockGrace().seconds
@@ -88,6 +75,7 @@ struct MonthlioApp: App {
         }
         if let seconds = options.lockGrace { grace = seconds }
         _lock = State(initialValue: AppLockService(isEnabled: lockEnabled, gracePeriod: grace, startsLocked: startsLocked))
+        _launch = State(initialValue: launch)
     }
 
     /// The store's location: the app's own Application Support folder, as in
@@ -119,11 +107,20 @@ struct MonthlioApp: App {
     /// 1.3 for a while), the rows only the group store has are merged into
     /// the app's own store and the group store is set aside, so neither
     /// the 1.2 data nor what was added since is lost.
+    /// What adopting a 1.3 group store found.
+    struct GroupStoreAdoption: Equatable {
+        /// Whether a group store was moved or merged into the app's store.
+        var adopted = false
+        /// The lock and reminder flags a merged store carried.
+        var legacyLock = false
+        var legacyReminders = false
+    }
+
     @MainActor
     @discardableResult
-    static func adoptGroupStoreIfNeeded(appURL: URL = storeURL, groupURL: URL? = groupStoreURL) -> Bool {
+    static func adoptGroupStoreIfNeeded(appURL: URL = storeURL, groupURL: URL? = groupStoreURL) -> GroupStoreAdoption {
         let files = FileManager.default
-        guard let groupURL, files.fileExists(atPath: groupURL.path) else { return false }
+        guard let groupURL, files.fileExists(atPath: groupURL.path) else { return GroupStoreAdoption() }
         guard !files.fileExists(atPath: appURL.path) else {
             return mergeGroupStore(at: groupURL, into: appURL)
         }
@@ -135,17 +132,18 @@ struct MonthlioApp: App {
                 try files.moveItem(at: source, to: URL(fileURLWithPath: appURL.path + suffix))
             }
             log.notice("Adopted the group container store")
-            return true
+            return GroupStoreAdoption(adopted: true)
         } catch {
             log.fault("Couldn't adopt the group store: \(error.localizedDescription, privacy: .public)")
-            return false
+            return GroupStoreAdoption()
         }
     }
 
     /// Opens the store through `StoreOpener` (the iCloud-backed container
     /// when sync is on and CloudKit agrees, a local one otherwise, a set-aside
-    /// file when it can't be opened) and records what happened for Settings.
-    private static func makeContainer(cloud wantsCloud: Bool) -> ModelContainer {
+    /// file when it can't be opened) and records what happened in `launch`
+    /// for Settings and the root view.
+    private static func makeContainer(cloud wantsCloud: Bool, launch: LaunchState) -> ModelContainer {
         #if DEBUG
         // UI tests pass -MonthlioInMemory so nothing on the device is touched.
         if LaunchOptions.current.inMemory {
@@ -156,9 +154,9 @@ struct MonthlioApp: App {
         }
         #endif
         let result = StoreOpener.open(at: storeURL, cloud: wantsCloud, schema: schema)
-        isCloudSyncEnabled = result.isCloud
-        cloudOpenFailure = result.cloudFailure
-        storeRecoveryNotice = result.recoveryNotice
+        launch.isCloudSyncEnabled = result.isCloud
+        launch.cloudOpenFailure = result.cloudFailure
+        launch.storeRecoveryNotice = result.recoveryNotice
         return result.container
     }
 
@@ -168,22 +166,24 @@ struct MonthlioApp: App {
     /// CloudKit; the app store syncs the merged rows afterwards, and the
     /// launch dedupe collapses any copy iCloud sends back.
     @MainActor
-    private static func mergeGroupStore(at groupURL: URL, into appURL: URL) -> Bool {
+    private static func mergeGroupStore(at groupURL: URL, into appURL: URL) -> GroupStoreAdoption {
+        var adoption = GroupStoreAdoption(adopted: true)
         do {
             let source = try ModelContainer(for: schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: groupURL, cloudKitDatabase: .none)])
             let document = try BackupService.document(from: source.mainContext)
             if let settings = document.settings {
-                mergedLegacyFlags = (settings.requireAuthentication, settings.notificationsEnabled)
+                adoption.legacyLock = settings.requireAuthentication
+                adoption.legacyReminders = settings.notificationsEnabled
             }
             let target = try ModelContainer(for: schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: appURL, cloudKitDatabase: .none)])
             let summary = try BackupService.restore(document, into: target.mainContext, mode: .merge)
             log.notice("Merged the group store into the app store: \(summary.expensesAdded) expenses, \(summary.budgetsAdded) budgets, \(summary.ratesAdded) rates, \(summary.snapshotsAdded) months")
         } catch {
             log.fault("Couldn't merge the group store: \(error.localizedDescription, privacy: .public)")
-            return false
+            return GroupStoreAdoption()
         }
         setAsideStore(in: groupURL.deletingLastPathComponent(), label: "merged")
-        return true
+        return adoption
     }
 
     /// Renames `default.store` and its journal files to a timestamped
@@ -215,6 +215,7 @@ struct MonthlioApp: App {
             RootTabView()
                 .environment(lock)
                 .environment(pro)
+                .environment(launch)
                 .task {
                     SyncStatusMonitor.shared.start()
                     DiagnosticsLog.shared.start()

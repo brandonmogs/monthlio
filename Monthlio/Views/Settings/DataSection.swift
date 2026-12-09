@@ -9,6 +9,7 @@ struct DataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(ProStore.self) private var pro
+    @Environment(LaunchState.self) private var launch
     @Query(sort: \Expense.createdAt) private var expenses: [Expense]
     /// Owned by the Form so the alert isn't tied to a list row.
     @Binding var notice: DataNotice?
@@ -129,7 +130,7 @@ struct DataSection: View {
             // Skip the question only for a store that is empty and not
             // syncing; with sync on, the first iCloud import may still be
             // arriving and would duplicate a silent replace.
-            if BackupService.isEmpty(modelContext), !MonthlioApp.isCloudSyncEnabled {
+            if BackupService.isEmpty(modelContext), !launch.isCloudSyncEnabled {
                 restore(document, mode: .replace)
             } else {
                 pendingRestore = document
@@ -143,7 +144,7 @@ struct DataSection: View {
     /// each restoring the same backup would double every expense.
     private func restoreWarning(for document: BackupDocument) -> Text {
         let summary = Text("Backup from \(document.exportedAt.formatted(date: .abbreviated, time: .shortened)) with ^[\(document.expenses.count) expense](inflect: true). Replacing deletes everything currently in Monthlio first.")
-        guard MonthlioApp.isCloudSyncEnabled else { return summary }
+        guard launch.isCloudSyncEnabled else { return summary }
         return summary + Text(verbatim: " ") + Text("With iCloud sync on, that happens on every device signed in to your iCloud. Restore on one device only and let the others sync.")
     }
 
@@ -283,5 +284,7 @@ struct BackupFileDocument: FileDocument {
     }
     .modelContainer(PreviewContainer.shared)
     .environment(CurrencyStore())
+    .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
+    .environment(LaunchState())
 }
 #endif

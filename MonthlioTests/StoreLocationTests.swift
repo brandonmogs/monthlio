@@ -34,7 +34,7 @@ final class StoreLocationTests: XCTestCase {
         let app = directory.appending(path: "app")
         for suffix in ["", "-wal", "-shm"] { try write("default.store" + suffix, in: group) }
 
-        let adopted = MonthlioApp.adoptGroupStoreIfNeeded(appURL: app.appending(path: "default.store"), groupURL: group.appending(path: "default.store"))
+        let adopted = MonthlioApp.adoptGroupStoreIfNeeded(appURL: app.appending(path: "default.store"), groupURL: group.appending(path: "default.store")).adopted
 
         XCTAssertTrue(adopted)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: app.path).sorted(), ["default.store", "default.store-shm", "default.store-wal"])
@@ -66,7 +66,7 @@ final class StoreLocationTests: XCTestCase {
             try container.mainContext.save()
         }
 
-        let adopted = MonthlioApp.adoptGroupStoreIfNeeded(appURL: appURL, groupURL: groupURL)
+        let adopted = MonthlioApp.adoptGroupStoreIfNeeded(appURL: appURL, groupURL: groupURL).adopted
 
         XCTAssertTrue(adopted)
         let merged = try ModelContainer(for: MonthlioApp.schema, configurations: [ModelConfiguration(url: appURL, cloudKitDatabase: .none)])
@@ -82,7 +82,7 @@ final class StoreLocationTests: XCTestCase {
 
     func testNothingToAdopt() {
         let app = directory.appending(path: "app/default.store")
-        XCTAssertFalse(MonthlioApp.adoptGroupStoreIfNeeded(appURL: app, groupURL: nil))
-        XCTAssertFalse(MonthlioApp.adoptGroupStoreIfNeeded(appURL: app, groupURL: directory.appending(path: "missing/default.store")))
+        XCTAssertFalse(MonthlioApp.adoptGroupStoreIfNeeded(appURL: app, groupURL: nil).adopted)
+        XCTAssertFalse(MonthlioApp.adoptGroupStoreIfNeeded(appURL: app, groupURL: directory.appending(path: "missing/default.store")).adopted)
     }
 }

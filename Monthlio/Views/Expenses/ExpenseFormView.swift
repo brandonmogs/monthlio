@@ -87,15 +87,15 @@ struct ExpenseFormView: View {
                 .submitLabel(.next)
                 .onSubmit { focusedField = .amount }
 
-            TextField(
+            CurrencyAmountField(
                 "Amount",
-                value: $viewModel.amount,
-                format: .currency(code: viewModel.currencyCode),
-                prompt: Text(Decimal.zero.currencyString(in: viewModel.currencyCode))
+                amount: $viewModel.amount,
+                currencyCode: viewModel.currencyCode,
+                prompt: Text(Decimal.zero.currencyString(in: viewModel.currencyCode)),
+                focus: $focusedField,
+                equals: .amount
             )
-            .keyboardType(.decimalPad)
             .accessibilityIdentifier("expense-amount")
-            .focused($focusedField, equals: .amount)
 
             Picker("Currency", selection: $viewModel.currencyCode) {
                 ForEach(CurrencyCatalog.codes(including: [viewModel.currencyCode, currencyStore.baseCode]), id: \.self) { code in

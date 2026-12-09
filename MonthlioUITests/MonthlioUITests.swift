@@ -53,14 +53,19 @@ final class MonthlioUITests: XCTestCase {
         name.typeText("Rent")
         let amount = app.textFields["expense-amount"]
         amount.tap()
-        amount.typeText("1500")
+        // One key at a time. Typed text reaches the app through the
+        // hardware-keyboard path, and the formatted text field this used to
+        // be committed "1" as "$1.00" whenever the simulator paused between
+        // keys, so CI saved $1.01 on every run since 13 Nov. The field now
+        // keeps the text as typed until focus leaves; this checks it.
+        for key in ["1", "5", "0", "0"] { amount.typeText(key) }
+        XCTAssertEqual(amount.value as? String, "1500")
         saveScreenshot(app, name: "expense-form")
         app.buttons["Save"].tap()
 
         // Save dismisses the sheet and the dashboard renders the first row;
         // a freshly booted CI simulator takes several seconds for that
-        // where a warm Mac takes one, and this test failed on every CI run
-        // since 13 Nov with the five-second wait.
+        // where a warm Mac takes one.
         XCTAssertTrue(app.staticTexts["$1,500.00"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["1 active expense"].waitForExistence(timeout: 5))
     }

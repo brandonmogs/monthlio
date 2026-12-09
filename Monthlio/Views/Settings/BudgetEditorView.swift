@@ -67,11 +67,9 @@ private struct BudgetRow: View {
 
             Spacer()
 
-            TextField("None", value: $cap, format: .currency(code: CurrencyFormat.baseCode))
-                .keyboardType(.decimalPad)
+            CurrencyAmountField("None", amount: $cap, currencyCode: CurrencyFormat.baseCode, focus: $isFocused, equals: true)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
-                .focused($isFocused)
                 .onSubmit(commit)
         }
         .onChange(of: isFocused) { _, focused in

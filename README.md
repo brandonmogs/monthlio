@@ -237,8 +237,8 @@ Monthlio/
   Widgets/      WidgetSnapshot (model, timeline builder), MonthlioWidgetViews,
                 CategoryTile, ColorHex, Calendar+Monthlio; compiled into the app
                 and the extension
-  Utilities/    CurrencyFormatting, CurrencyCatalog, Decimal+Extensions, MoneyLimits,
-                SupportLinks, PreviewContainer
+  Utilities/    CurrencyFormatting, CurrencyInput (money field text), CurrencyCatalog,
+                Decimal+Extensions, MoneyLimits, SupportLinks, PreviewContainer
   Resources/    asset catalog, string catalogs, privacy manifest
 MonthlioWidget/ WidgetKit extension (bundle, provider)
 MonthlioTests/  unit tests, one file per service, model, view model and migration

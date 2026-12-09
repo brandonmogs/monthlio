@@ -13,14 +13,14 @@ struct IncomeSection: View {
 
     var body: some View {
         Section {
-            TextField(
+            CurrencyAmountField(
                 "Monthly take-home",
-                value: $income,
-                format: .currency(code: currencyStore.baseCode),
-                prompt: Text("Monthly take-home")
+                amount: $income,
+                currencyCode: currencyStore.baseCode,
+                prompt: Text("Monthly take-home"),
+                focus: $incomeFocused,
+                equals: true
             )
-            .keyboardType(.decimalPad)
-            .focused($incomeFocused)
             .onSubmit(commitIncome)
             // Written when the field is left, not on every keystroke (5200
             // used to be four saves and four CloudKit pushes).

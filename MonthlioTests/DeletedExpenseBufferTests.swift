@@ -6,9 +6,9 @@ import XCTest
 final class DeletedExpenseBufferTests: XCTestCase {
     private var container: ModelContainer?
 
-    override func tearDown() {
+    override func tearDown() async throws {
         container = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testUndoPutsTheExpenseBackWithItsIdentity() throws {

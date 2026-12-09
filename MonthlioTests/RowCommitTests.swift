@@ -12,9 +12,9 @@ final class RowCommitTests: XCTestCase {
         return container.mainContext
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         container = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testTypingARateDigitByDigitWritesOnceAtTheEnd() throws {

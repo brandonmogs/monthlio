@@ -3,6 +3,7 @@ import Observation
 import SwiftData
 
 /// Form state and validation for adding or editing an expense.
+@MainActor
 @Observable
 final class ExpenseFormViewModel {
     var name: String

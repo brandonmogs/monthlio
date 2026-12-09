@@ -12,6 +12,7 @@ struct DashboardSummary {
 }
 
 /// Owns chart selection state and maps chart angle taps back to categories.
+@MainActor
 @Observable
 final class DashboardViewModel {
     var selectedCategory: ExpenseCategory?

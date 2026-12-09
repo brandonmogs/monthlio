@@ -13,19 +13,26 @@ final class ICloudAccount {
     private(set) var isSignedIn: Bool
     @ObservationIgnored private let fileManager: FileManager
     @ObservationIgnored private let center: NotificationCenter
-    @ObservationIgnored private var observer: NSObjectProtocol?
+    /// The observation, removed when the account goes away. Boxed so the
+    /// nonisolated deinit may read it: the token only ever goes back to the
+    /// center that issued it.
+    @ObservationIgnored private var observer: ObserverToken?
+
+    private struct ObserverToken: @unchecked Sendable {
+        let value: any NSObjectProtocol
+    }
 
     init(fileManager: FileManager = .default, center: NotificationCenter = .default) {
         self.fileManager = fileManager
         self.center = center
         isSignedIn = fileManager.ubiquityIdentityToken != nil
-        observer = center.addObserver(forName: .NSUbiquityIdentityDidChange, object: nil, queue: .main) { [weak self] _ in
+        observer = ObserverToken(value: center.addObserver(forName: .NSUbiquityIdentityDidChange, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
-        }
+        })
     }
 
     deinit {
-        if let observer { center.removeObserver(observer) }
+        if let observer { center.removeObserver(observer.value) }
     }
 
     /// Re-reads the token; the notification calls this.

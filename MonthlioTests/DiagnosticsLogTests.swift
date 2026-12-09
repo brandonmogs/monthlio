@@ -5,13 +5,13 @@ import XCTest
 final class DiagnosticsLogTests: XCTestCase {
     private var directory: URL!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         directory = FileManager.default.temporaryDirectory.appending(path: "diagnostics-\(UUID().uuidString)")
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         try? FileManager.default.removeItem(at: directory)
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testReportsAreKeptNewestFirstAndCapped() throws {

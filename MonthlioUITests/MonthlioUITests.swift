@@ -3,6 +3,7 @@ import XCTest
 /// Smoke tests that drive the real app. They launch with an in-memory store
 /// so nothing on the simulator is touched, and save a screenshot of each
 /// screen they reach to a folder printed as UI_SHOT_DIR in the log.
+@MainActor
 final class MonthlioUITests: XCTestCase {
     override func setUp() {
         super.setUp()

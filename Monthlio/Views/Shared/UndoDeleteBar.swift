@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Floating "Deleted X · Undo" strip shown above the tab bar for a few

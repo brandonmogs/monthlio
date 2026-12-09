@@ -5,10 +5,10 @@ import XCTest
 final class WidgetSnapshotWriterTests: XCTestCase {
     private let converter = CurrencyConverter(baseCode: "USD")
 
-    override func tearDown() {
+    override func tearDown() async throws {
         WidgetSnapshotWriter.storeURL = WidgetSnapshotStore.fileURL
         WidgetSnapshotWriter.clock = ContinuousClock()
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testADiscreetSnapshotFileCarriesNoNamesOrAmounts() throws {

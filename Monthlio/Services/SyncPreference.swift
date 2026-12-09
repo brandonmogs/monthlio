@@ -16,7 +16,9 @@ enum SyncPreference {
     /// sync, lock or Pro flags and sees no grandfathering unless
     /// -MonthlioGrandfathered asks for it. A constant decided once from the
     /// launch arguments, in place of a global that launch used to rewrite.
-    static let standard: UserDefaults = {
+    /// `nonisolated(unsafe)` because UserDefaults is thread-safe by contract
+    /// but the SDK does not mark it Sendable; the constant itself never changes.
+    nonisolated(unsafe) static let standard: UserDefaults = {
         #if DEBUG
         let options = LaunchOptions.current
         if options.inMemory || options.freshInstall {

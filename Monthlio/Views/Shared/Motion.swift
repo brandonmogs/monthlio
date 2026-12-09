@@ -6,7 +6,7 @@ import UIKit
 enum Motion {
     /// The animation for an explicit `withAnimation` or a binding's
     /// `.animation(_:)`, or nil under Reduce Motion.
-    static func animation(_ animation: Animation = .default) -> Animation? {
+    @MainActor static func animation(_ animation: Animation = .default) -> Animation? {
         UIAccessibility.isReduceMotionEnabled ? nil : animation
     }
 }

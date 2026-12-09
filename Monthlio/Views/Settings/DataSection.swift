@@ -32,7 +32,9 @@ struct DataSection: View {
                 ShareLink(
                     item: CSVExport(
                         fileName: "monthlio-expenses.csv",
-                        build: { CSVExporter.csv(from: expenses, converter: currencyStore.converter) }
+                        container: modelContext.container,
+                        ids: expenses.map(\.persistentModelID),
+                        converter: currencyStore.converter
                     ),
                     preview: SharePreview("Monthlio expenses", image: Image(systemName: "tablecells"))
                 ) {

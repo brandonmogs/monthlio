@@ -2,6 +2,7 @@ import SwiftData
 import XCTest
 @testable import Monthlio
 
+@MainActor
 final class ExpenseFormViewModelTests: XCTestCase {
     private func viewModel(name: String = "Rent", amount: Decimal?) -> ExpenseFormViewModel {
         let vm = ExpenseFormViewModel()

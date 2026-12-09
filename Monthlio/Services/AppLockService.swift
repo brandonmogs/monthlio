@@ -11,6 +11,8 @@ enum AuthenticationOutcome: Equatable {
 }
 
 /// Abstracts LocalAuthentication so the lock state machine can be tested.
+/// Main-actor isolated, like AppLockService: the prompt is UI.
+@MainActor
 protocol Authenticating {
     var biometryName: String { get }
     /// SF Symbol matching `biometryName`. Defaults to Face ID's glyph.

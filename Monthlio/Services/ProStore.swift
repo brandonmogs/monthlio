@@ -21,6 +21,10 @@ enum ProPurchaseResult: Equatable {
 }
 
 /// The slice of StoreKit 2 that `ProStore` uses.
+/// Main-actor isolated, like ProStore: StoreKit's calls are async anyway,
+/// and a client living elsewhere would have to be Sendable to be handed
+/// to them.
+@MainActor
 protocol ProStoreClient {
     func product(id: String) async throws -> ProProductInfo?
     func purchase(id: String) async throws -> ProPurchaseResult

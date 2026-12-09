@@ -28,6 +28,7 @@ struct ExpenseListSection: Identifiable {
 }
 
 /// Search and sort state for the expense list.
+@MainActor
 @Observable
 final class ExpenseListViewModel {
     var searchText = ""

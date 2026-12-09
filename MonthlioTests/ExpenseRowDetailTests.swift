@@ -5,8 +5,8 @@ import XCTest
 final class ExpenseRowDetailTests: XCTestCase {
     private let calendar = Calendar.gregorianLocal
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         ExpenseRowDetail.reset()
     }
 

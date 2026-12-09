@@ -6,9 +6,9 @@ import XCTest
 final class BackupServiceTests: XCTestCase {
     private var containers: [ModelContainer] = []
 
-    override func tearDown() {
+    override func tearDown() async throws {
         containers = []
-        super.tearDown()
+        try await super.tearDown()
     }
 
     private func makeContext() throws -> ModelContext {

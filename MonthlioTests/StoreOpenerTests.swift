@@ -8,13 +8,13 @@ final class StoreOpenerTests: XCTestCase {
     private var directory: URL!
     private var storeURL: URL { directory.appending(path: "default.store") }
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         directory = FileManager.default.temporaryDirectory.appending(path: "opener-\(UUID().uuidString)")
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         try? FileManager.default.removeItem(at: directory)
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testAFreshFolderGetsANewLocalStoreThatReopens() throws {

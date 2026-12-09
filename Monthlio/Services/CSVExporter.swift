@@ -1,3 +1,4 @@
+import SwiftData
 import CoreTransferable
 import Foundation
 import UniformTypeIdentifiers
@@ -67,15 +68,26 @@ enum CSVExporter {
 }
 
 /// Lets `ShareLink` offer the CSV as a file. The text is built when the
-/// share actually happens, not on every render of the Settings form.
+/// share actually happens, not on every render of the Settings form, and
+/// from a context of its own: the exporting closure runs off the main
+/// actor, where the view's model objects may not be touched, so the item
+/// carries their identifiers and the container instead.
 struct CSVExport: Transferable {
     let fileName: String
-    let build: () -> String
+    let container: ModelContainer
+    let ids: [PersistentIdentifier]
+    let converter: CurrencyConverter
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { export in
             Data(export.build().utf8)
         }
         .suggestedFileName { $0.fileName }
+    }
+
+    func build() -> String {
+        let context = ModelContext(container)
+        let expenses = ids.compactMap { context.model(for: $0) as? Expense }
+        return CSVExporter.csv(from: expenses, converter: converter)
     }
 }

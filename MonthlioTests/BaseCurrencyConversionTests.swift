@@ -6,9 +6,9 @@ import XCTest
 final class BaseCurrencyConversionTests: XCTestCase {
     private var container: ModelContainer?
 
-    override func tearDown() {
+    override func tearDown() async throws {
         container = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testIncomeCapsAndHistoryFollowTheNewBase() throws {

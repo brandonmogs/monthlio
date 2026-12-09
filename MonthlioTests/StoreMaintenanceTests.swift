@@ -12,9 +12,9 @@ final class StoreMaintenanceTests: XCTestCase {
         return container.mainContext
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         container = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testDuplicateExpensesCollapseToTheOriginal() throws {

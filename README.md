@@ -183,20 +183,33 @@ Things App Store Connect needs that the code can't do for you:
 
 ```
 Monthlio/
-  App/          entry point + tab root
-  Models/       Expense, AppSettings, CategoryBudget, MonthSnapshot, ExchangeRate, enums
-  ViewModels/   dashboard selection, form state, list search/sort
+  App/          MonthlioApp (launch, store adoption), RootTabView,
+                LaunchArguments + LaunchOptions (DEBUG launch flags)
+  Models/       Expense, AppSettings, CategoryBudget, MonthSnapshot, ExchangeRate,
+                Cadence, ExpenseCategory, MonthlioSchema (versioned schemas, migration plan)
+  ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
+                ExpenseListViewModel (search, sort)
   Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/, Settings/, Shared/
-  Services/     ExpenseCalculator, CurrencyConverter/Store, AppLockService,
-                SnapshotService, BudgetEvaluator, UpcomingChargeCalculator,
-                NotificationScheduler, CSVExporter/Importer, BackupService,
-                WidgetSnapshotWriter, ProStore, SyncPreference
-  Widgets/      snapshot model, timeline builder and views shared with the extension
-  Utilities/    currency + decimal helpers, preview container
-  Resources/    asset catalog, String Catalogs
+  Services/     figures: ExpenseCalculator, UpcomingChargeCalculator, BudgetEvaluator,
+                  SnapshotService
+                money: CurrencyConverter, CurrencyStore, BaseCurrencyChange,
+                  BaseCurrencyConversion
+                files: BackupDocument, BackupService, CSVParser, CSVImporter, CSVExporter
+                store: StoreOpener, StoreMaintenance, RowCommit, ModelContext+Save,
+                  SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,
+                  DeletedExpenseBuffer (undo)
+                device: AppLockService, PrivacyShield, NotificationScheduler,
+                  WidgetSnapshotWriter, Haptics, DiagnosticsLog
+                ProStore (StoreKit 2), SampleData (DEBUG seed)
+  Widgets/      WidgetSnapshot (model, timeline builder), MonthlioWidgetViews,
+                CategoryTile, ColorHex, Calendar+Monthlio; compiled into the app
+                and the extension
+  Utilities/    CurrencyFormatting, CurrencyCatalog, Decimal+Extensions, MoneyLimits,
+                SupportLinks, PreviewContainer
+  Resources/    asset catalog, string catalogs, privacy manifest
 MonthlioWidget/ WidgetKit extension (bundle, provider)
-MonthlioTests/  unit tests over the calculators, converter, lock, exporter,
-                importer, backup, widgets and Pro
+MonthlioTests/  unit tests, one file per service, model, view model and migration
+MonthlioUITests/ UI smoke tests; launch flags come from Monthlio/App/LaunchArguments.swift
 Scripts/        asc.py (App Store Connect), sandbox-check.sh, cloudkit-schema.sh,
                 release-lint.py, sync-string-catalog.py
 StoreKit/       local StoreKit configuration for testing purchases

@@ -2,7 +2,8 @@ import SwiftUI
 import WidgetKit
 
 /// Brand colour without depending on the app's asset catalog, which the
-/// extension doesn't bundle.
+/// extension doesn't bundle. It repeats `AccentColor`; BrandColorTests
+/// fails when the two drift apart, so change both together.
 enum MonthlioBrand {
     static let green = Color(red: 0.176, green: 0.702, blue: 0.435)
 }

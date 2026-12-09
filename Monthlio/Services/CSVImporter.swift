@@ -48,24 +48,10 @@ enum CSVImportError: LocalizedError, Equatable {
 /// trackers. Column names are matched loosely; values like "$1,850.00",
 /// "annual" or "Streaming" are normalized. Unknown categories become Other.
 enum CSVImporter {
+    /// The columns the importer fills; the header names each one goes by
+    /// are in CSVAliases.swift.
     enum Column: CaseIterable {
         case name, amount, currency, cadence, category, dueDay, active, notes, created, chargeDate, color
-
-        var aliases: [String] {
-            switch self {
-            case .name: ["name", "title", "description", "merchant", "service", "expense", "item", "payee", "subscription"]
-            case .amount: ["amount", "price", "cost", "value", "total", "payment"]
-            case .currency: ["currency", "currency code", "ccy"]
-            case .cadence: ["cadence", "frequency", "billing", "billing cycle", "billing period", "period", "interval", "repeats", "recurrence", "cycle", "plan"]
-            case .category: ["category", "type", "group", "kind"]
-            case .dueDay: ["due day", "dueday", "due", "day", "billing day", "due date", "day of month", "next payment", "next charge"]
-            case .active: ["active", "enabled", "status", "is active"]
-            case .notes: ["notes", "note", "memo", "comment", "comments"]
-            case .created: ["created", "created at", "date added", "added", "start date", "first payment"]
-            case .chargeDate: ["charge date", "chargedate", "charged on", "date charged", "one time date", "payment date"]
-            case .color: ["color", "colour", "hex", "color hex"]
-            }
-        }
     }
 
     // MARK: Preview
@@ -298,26 +284,6 @@ enum CSVImporter {
         if text.contains("month") || text == "mo" || text == "m" { return .monthly }
         return nil
     }
-
-    /// Whole-word aliases, checked in order so "car insurance" is insurance
-    /// and "credit card" is debt. A trailing `*` matches a word prefix.
-    private static let categoryAliases: [(ExpenseCategory, [String])] = [
-        (.insurance, ["insur*"]),
-        (.loan, ["loan", "loans", "financ*"]),
-        (.phone, ["phone*", "mobile", "cell", "cellphone", "cellular", "telephone"]),
-        (.kids, ["kid", "kids", "child", "children", "childcare", "daycare", "nanny", "baby"]),
-        (.pets, ["pet", "pets", "dog", "cat", "vet", "veterinary"]),
-        (.school, ["school", "education", "tuition", "college", "university", "course", "courses"]),
-        (.health, ["health", "healthcare", "medical", "gym", "fitness", "doctor", "dental", "dentist", "pharmacy", "wellness", "therapy"]),
-        (.utilities, ["utilit*", "electric*", "power", "gas", "water", "internet", "wifi", "broadband", "trash", "sewer", "heating"]),
-        (.housing, ["housing", "rent", "mortgage", "home", "house", "apartment", "hoa", "lease"]),
-        (.food, ["food", "grocer*", "dining", "restaurant*", "meal", "meals", "coffee", "takeout", "delivery"]),
-        (.transport, ["transport*", "transit", "car", "fuel", "petrol", "gasoline", "commute", "parking", "auto", "vehicle", "train", "bus", "taxi"]),
-        (.subscriptions, ["subscri*", "streaming", "software", "saas", "membership*", "apps", "cloud", "music", "video", "news", "magazine*"]),
-        (.debt, ["debt", "credit", "card"]),
-        (.entertainment, ["entertain*", "game", "games", "gaming", "movie", "movies", "fun", "hobby", "hobbies", "concert*", "sport", "sports", "tickets"]),
-        (.shopping, ["shopping", "clothes", "clothing", "shop", "retail"]),
-    ]
 
     static func parseCategory(_ raw: String) -> ExpenseCategory? {
         let text = normalize(raw)

@@ -204,12 +204,14 @@ Monthlio/
                 Cadence, ExpenseCategory, MonthlioSchema (versioned schemas, migration plan)
   ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
                 ExpenseListViewModel (search, sort)
-  Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/, Settings/, Shared/
+  Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/, Shared/,
+                Settings/ (SettingsView plus one file per section)
   Services/     figures: ExpenseCalculator, UpcomingChargeCalculator, BudgetEvaluator,
                   SnapshotService
                 money: CurrencyConverter, CurrencyStore, BaseCurrencyChange,
                   BaseCurrencyConversion
-                files: BackupDocument, BackupService, CSVParser, CSVImporter, CSVExporter
+                files: BackupDocument, BackupService, CSVParser, CSVImporter, CSVAliases,
+                  CSVExporter
                 store: StoreOpener, StoreMaintenance, RowCommit, ModelContext+Save,
                   SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,
                   DeletedExpenseBuffer (undo)

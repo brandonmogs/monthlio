@@ -37,23 +37,13 @@ struct MonthlioApp: App {
         if !options.inMemory { MonthlioApp.adoptGroupStoreIfNeeded() }
         var storeExists = MonthlioApp.defaultStoreExists
         #if DEBUG
-        // -MonthlioInMemory (every UI test) and -MonthlioFreshInstall both get
-        // a throwaway preference store, so a test run never writes the
-        // device's sync, lock or Pro flags, its widget snapshot or its
-        // pending notifications, and no "existing install" grandfathering
-        // unless -MonthlioGrandfathered asks for it.
-        if options.inMemory || options.freshInstall {
-            let suite = options.freshInstall ? "monthlio.fresh-install" : "monthlio.in-memory"
-            let defaults = UserDefaults(suiteName: suite)!
-            defaults.removePersistentDomain(forName: suite)
-            SyncPreference.standard = defaults
-            SyncPreference.ignoresAppTransaction = true
-            SyncPreference.isThrowawayRun = true
+        // A throwaway run (-MonthlioInMemory or -MonthlioFreshInstall) gets
+        // its fresh preference suite from SyncPreference.standard; it also
+        // keeps the widget snapshot out of the App Group and counts as a
+        // new install.
+        if SyncPreference.isThrowawayRun {
             WidgetSnapshotWriter.storeURL = FileManager.default.temporaryDirectory.appending(path: "monthlio-test-widget-snapshot.json")
             storeExists = false
-            if options.grandfathered {
-                defaults.set(true, forKey: SyncPreference.grandfatheredKey)
-            }
         }
         #endif
         SyncPreference.migrateIfNeeded(storeExists: storeExists)

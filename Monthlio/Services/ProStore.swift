@@ -214,7 +214,7 @@ final class ProStore {
     /// sync row or the paywall. If the App Store can't answer (offline, or
     /// a simulator without StoreKit testing) it is asked again next time.
     func recordOriginalBuildIfNeeded() async {
-        guard !SyncPreference.ignoresAppTransaction, !SyncPreference.hasRecordedOriginalBuild(defaults) else { return }
+        guard !SyncPreference.isThrowawayRun, !SyncPreference.hasRecordedOriginalBuild(defaults) else { return }
         guard let version = try? await client.originalAppBuild() else { return }
         SyncPreference.recordOriginalBuild(version, defaults)
         isGrandfathered = SyncPreference.isGrandfathered(defaults)

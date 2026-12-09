@@ -10,15 +10,36 @@ import Foundation
 /// build the account first downloaded (`AppTransaction.originalAppVersion`),
 /// which also covers reinstalls and new devices.
 enum SyncPreference {
-    /// Where the flags live. DEBUG builds swap in a throwaway suite for
-    /// `-MonthlioFreshInstall` so UI tests see a brand-new install.
-    static var standard: UserDefaults = .standard
-    /// DEBUG: set with `-MonthlioFreshInstall` so the App Store record can't
-    /// grandfather a UI test run.
-    static var ignoresAppTransaction = false
+    /// Where the flags live: the standard defaults, or for a DEBUG run with
+    /// -MonthlioInMemory (every UI test) or -MonthlioFreshInstall a
+    /// throwaway suite, emptied here, so the run never writes the device's
+    /// sync, lock or Pro flags and sees no grandfathering unless
+    /// -MonthlioGrandfathered asks for it. A constant decided once from the
+    /// launch arguments, in place of a global that launch used to rewrite.
+    static let standard: UserDefaults = {
+        #if DEBUG
+        let options = LaunchOptions.current
+        if options.inMemory || options.freshInstall {
+            let suite = options.freshInstall ? "monthlio.fresh-install" : "monthlio.in-memory"
+            let defaults = UserDefaults(suiteName: suite)!
+            defaults.removePersistentDomain(forName: suite)
+            if options.grandfathered { defaults.set(true, forKey: grandfatheredKey) }
+            return defaults
+        }
+        #endif
+        return .standard
+    }()
     /// DEBUG: a UI test or fresh-install run. Nothing the device keeps
-    /// (preferences, the widget snapshot, pending notifications) is touched.
-    static var isThrowawayRun = false
+    /// (preferences, the widget snapshot, pending notifications) is touched,
+    /// and the App Store's record of the first download is not consulted,
+    /// so it can't grandfather the run.
+    static let isThrowawayRun: Bool = {
+        #if DEBUG
+        return LaunchOptions.current.inMemory || LaunchOptions.current.freshInstall
+        #else
+        return false
+        #endif
+    }()
 
     static let enabledKey = "sync.enabled"
     static let grandfatheredKey = "sync.grandfathered"

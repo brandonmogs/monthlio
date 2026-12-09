@@ -45,13 +45,18 @@ final class DeletedExpenseBufferTests: XCTestCase {
     }
 
     func testTheOfferExpires() async {
-        let buffer = DeletedExpenseBuffer()
-        buffer.timeout = .milliseconds(30)
+        let clock = TestClock()
+        let buffer = DeletedExpenseBuffer(clock: clock)
         buffer.remember(Expense(name: "Gym", amount: 45, category: .health))
         XCTAssertFalse(buffer.pending.isEmpty)
-        for _ in 0..<50 where !buffer.pending.isEmpty {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+
+        await clock.waitForSleepers()
+        clock.advance(by: buffer.timeout - .seconds(1))
+        await Task.yield()
+        XCTAssertFalse(buffer.pending.isEmpty, "still up a second before the timeout")
+
+        clock.advance(by: .seconds(1))
+        await buffer.expiry?.value
         XCTAssertTrue(buffer.pending.isEmpty)
     }
 

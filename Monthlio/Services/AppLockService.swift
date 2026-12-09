@@ -91,6 +91,9 @@ final class AppLockService {
     private(set) var isLocked: Bool
     private(set) var isAuthenticating = false
     private(set) var lastError: String?
+    /// The prompt the first activation after a lock runs by itself; tests
+    /// await it instead of sleeping.
+    private(set) var autoPrompt: Task<Void, Never>?
 
     var isEnabled: Bool {
         didSet { if !isEnabled { isLocked = false } }
@@ -140,7 +143,7 @@ final class AppLockService {
             }
             if pendingAutoUnlock {
                 pendingAutoUnlock = false
-                Task { await unlock() }
+                autoPrompt = Task { await unlock() }
             }
         default:
             break

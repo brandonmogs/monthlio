@@ -14,7 +14,10 @@ private let log = Logger(subsystem: "com.monthlio.app", category: "widget")
 @MainActor
 enum WidgetSnapshotWriter {
     /// Quiet time before a pending snapshot is written.
-    static var debounce: Duration = .seconds(2)
+    static let debounce: Duration = .seconds(2)
+    /// What the quiet time is measured on; tests swap in a clock they move
+    /// by hand.
+    static var clock: any Clock<Duration> = ContinuousClock()
     /// Where the snapshot goes; tests point it at a temporary file.
     static var storeURL: URL? = WidgetSnapshotStore.fileURL
     /// Files actually written, for tests.
@@ -23,7 +26,9 @@ enum WidgetSnapshotWriter {
     /// leaves the widget on its empty state, so it must not pass unseen.
     private(set) static var writeFailures = 0
 
-    private static var pending: (snapshot: WidgetSnapshot, task: Task<Void, Never>)?
+    /// The snapshot waiting out the quiet time and the task that will write
+    /// it; tests await the task after advancing their clock.
+    private(set) static var pending: (snapshot: WidgetSnapshot, task: Task<Void, Never>)?
 
     nonisolated static func snapshot(expenses: [Expense], discreet: Bool, converter: CurrencyConverter, now: Date = .now, calendar: Calendar = .gregorianLocal) -> WidgetSnapshot {
         let counted = ExpenseCalculator.counted(expenses, now: now, calendar: calendar)
@@ -62,8 +67,8 @@ enum WidgetSnapshotWriter {
     static func update(expenses: [Expense], discreet: Bool, converter: CurrencyConverter) {
         let next = snapshot(expenses: expenses, discreet: discreet, converter: converter)
         pending?.task.cancel()
-        let task = Task {
-            try? await Task.sleep(for: debounce)
+        let task = Task { [clock] in
+            try? await clock.sleep(for: debounce)
             guard !Task.isCancelled else { return }
             pending = nil
             write(next)

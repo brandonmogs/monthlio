@@ -65,7 +65,16 @@ final class DeletedExpenseBuffer {
     private(set) var pending: [Snapshot] = []
     /// How long the undo offer stays up.
     var timeout: Duration = .seconds(6)
-    private var expiry: Task<Void, Never>?
+    /// Takes the offer down once `timeout` has passed on `clock`; tests
+    /// await it after advancing their clock.
+    private(set) var expiry: Task<Void, Never>?
+    /// What the timeout is measured on: the continuous clock in the app, a
+    /// clock the test moves by hand in tests.
+    private let clock: any Clock<Duration>
+
+    init(clock: any Clock<Duration> = ContinuousClock()) {
+        self.clock = clock
+    }
 
     /// Call before `context.delete(expense)`.
     func remember(_ expense: Expense) {
@@ -80,8 +89,8 @@ final class DeletedExpenseBuffer {
             UIAccessibility.post(notification: .announcement, argument: String(localized: "Deleted \(expense.name). Undo is available at the bottom of the screen."))
         }
         let timeout = voiceOver ? timeout * 3 : timeout
-        expiry = Task { [weak self] in
-            try? await Task.sleep(for: timeout)
+        expiry = Task { [weak self, clock] in
+            try? await clock.sleep(for: timeout)
             guard !Task.isCancelled else { return }
             self?.pending = []
         }

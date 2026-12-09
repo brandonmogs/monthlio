@@ -1,5 +1,6 @@
 import StoreKit
 import XCTest
+import os
 @testable import Monthlio
 
 private final class FakeProClient: ProStoreClient {
@@ -8,7 +9,10 @@ private final class FakeProClient: ProStoreClient {
     var purchaseResult: ProPurchaseResult = .purchased
     var purchaseError: Error?
     var restoreError: Error?
-    var restoreDelay: Duration = .zero
+    /// When set, `restore()` stays pending until `finishRestore()`, so a
+    /// test can act while a restore is under way.
+    var holdsRestore = false
+    private let heldRestore = OSAllocatedUnfairLock<CheckedContinuation<Void, Never>?>(initialState: nil)
     var entitled = false
     var revoked = false
     var originalBuild: String?
@@ -38,7 +42,20 @@ private final class FakeProClient: ProStoreClient {
     func restore() async throws {
         restores += 1
         if let restoreError { throw restoreError }
-        if restoreDelay > .zero { try? await Task.sleep(for: restoreDelay) }
+        if holdsRestore {
+            await withCheckedContinuation { continuation in heldRestore.withLock { $0 = continuation } }
+        }
+    }
+
+    var isHoldingRestore: Bool { heldRestore.withLock { $0 != nil } }
+
+    /// Lets a held restore finish.
+    func finishRestore() {
+        let held = heldRestore.withLock { held -> CheckedContinuation<Void, Never>? in
+            defer { held = nil }
+            return held
+        }
+        held?.resume()
     }
 
     func hasEntitlement(for id: String) async -> Bool { entitled }
@@ -240,9 +257,7 @@ final class ProStoreTests: XCTestCase {
         client.entitled = false
         client.revoked = true
         client.transactionArrived()
-        for _ in 0..<50 where store.isEntitled {
-            try? await Task.sleep(for: .milliseconds(20))
-        }
+        await waitUntil("the revocation is noticed") { !store.isEntitled }
 
         XCTAssertFalse(store.isEntitled)
         XCTAssertFalse(defaults.bool(forKey: ProStore.entitlementKey))
@@ -362,11 +377,12 @@ final class ProStoreTests: XCTestCase {
         XCTAssertFalse(store.isRestoring)
 
         client.restoreError = nil
-        client.restoreDelay = .milliseconds(50)
+        client.holdsRestore = true
         async let first: Void = store.restore()
-        try? await Task.sleep(for: .milliseconds(5))
+        await waitUntil("the first restore is under way") { client.isHoldingRestore }
         XCTAssertTrue(store.isRestoring)
         await store.restore()
+        client.finishRestore()
         await first
         XCTAssertEqual(client.restores, 2, "the tap during the first restore did nothing")
     }

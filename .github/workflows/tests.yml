@@ -13,6 +13,9 @@ env:
   # so CI and a checkout build the same project; `brew install xcodegen`
   # moved whenever Homebrew's formula did.
   XCODEGEN_VERSION: 2.49.0
+  # Lets a hung test fail instead of holding the job until its timeout; the
+  # StoreKit integration test relies on it (README, Testing purchases).
+  TEST_FLAGS: -test-timeouts-enabled YES -default-test-execution-time-allowance 120
 
 jobs:
   tests:
@@ -53,19 +56,45 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "Using $NAME"
 
+      # One build serves both test steps, which then run without building.
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Monthlio.xcodeproj -scheme Monthlio \
+            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
+            -derivedDataPath DerivedData 2>&1 | tail -n 60
+
       - name: Unit tests
         run: |
           set -o pipefail
-          xcodebuild test -project Monthlio.xcodeproj -scheme Monthlio \
+          # shellcheck disable=SC2086 # TEST_FLAGS is several arguments on purpose
+          xcodebuild test-without-building -project Monthlio.xcodeproj -scheme Monthlio \
             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
-            -only-testing:MonthlioTests 2>&1 | tail -n 120
+            -derivedDataPath DerivedData -only-testing:MonthlioTests \
+            -resultBundlePath Results/unit.xcresult $TEST_FLAGS 2>&1 | tail -n 120
 
       - name: UI tests
         run: |
           set -o pipefail
-          xcodebuild test -project Monthlio.xcodeproj -scheme Monthlio \
+          # shellcheck disable=SC2086 # TEST_FLAGS is several arguments on purpose
+          xcodebuild test-without-building -project Monthlio.xcodeproj -scheme Monthlio \
             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
-            -only-testing:MonthlioUITests 2>&1 | tail -n 120
+            -derivedDataPath DerivedData -only-testing:MonthlioUITests \
+            -resultBundlePath Results/ui.xcresult $TEST_FLAGS 2>&1 | tail -n 120
+
+      # The tail above cuts the assertion off; the bundles keep it.
+      - name: Report the failed tests
+        if: failure()
+        run: python3 Scripts/xcresult-report.py failures Results/*.xcresult
+
+      - name: Upload the result bundles
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-tests
+          path: Results
+          if-no-files-found: ignore
+          retention-days: 14
 
   # The deployment target is iOS 17, but the simulators above are the newest
   # iOS. SwiftData, Charts and StoreKit changed between 17 and 26, so the
@@ -115,9 +144,31 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl list devices available | grep -A 4 "iOS 17.5"
 
+      - name: Build for testing on iOS 17.5
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Monthlio.xcodeproj -scheme Monthlio \
+            -destination "platform=iOS Simulator,id=${{ steps.sim17.outputs.udid }}" \
+            -derivedDataPath DerivedData 2>&1 | tail -n 60
+
       - name: Unit tests on iOS 17.5
         run: |
           set -o pipefail
-          xcodebuild test -project Monthlio.xcodeproj -scheme Monthlio \
+          # shellcheck disable=SC2086 # TEST_FLAGS is several arguments on purpose
+          xcodebuild test-without-building -project Monthlio.xcodeproj -scheme Monthlio \
             -destination "platform=iOS Simulator,id=${{ steps.sim17.outputs.udid }}" \
-            -only-testing:MonthlioTests 2>&1 | tail -n 120
+            -derivedDataPath DerivedData -only-testing:MonthlioTests \
+            -resultBundlePath Results/unit-ios17.xcresult $TEST_FLAGS 2>&1 | tail -n 120
+
+      - name: Report the failed tests
+        if: failure()
+        run: python3 Scripts/xcresult-report.py failures Results/*.xcresult
+
+      - name: Upload the result bundles
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-tests-ios17
+          path: Results
+          if-no-files-found: ignore
+          retention-days: 14

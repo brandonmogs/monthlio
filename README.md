@@ -55,7 +55,10 @@ xcodebuild test -scheme Monthlio -destination 'platform=iOS Simulator,name=iPhon
 The two timeout flags let a test end itself: the StoreKit integration test
 caps its run at two minutes, because on the iOS 27.2 simulator a
 command-line purchase can wait forever (see Testing purchases). CI passes
-the same flags.
+the same flags, builds once per job, and when a step fails prints every
+failed test with its message (`Scripts/xcresult-report.py failures`) and
+uploads the `.xcresult` bundles as a workflow artifact, since the log tail
+in the step output cuts the assertion off.
 
 Or open `Monthlio.xcodeproj` after generating and press Run. The scheme
 uses `StoreKit/Monthlio.storekit`, so the Pro purchase works in the

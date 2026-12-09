@@ -1,0 +1,11 @@
+iCloud sync, for real: Monthlio Pro now syncs your expenses, budgets and exchange rates across devices signed in to the same iCloud account, and Settings shows when the last sync finished or what went wrong if it didn't.
+
+Your history keeps its currency: each month's total remembers the currency it was recorded in, so changing your base currency no longer rewrites past months.
+
+CSV import reads European exports (semicolons, dot thousands), imports a row repeated in the file once, and tells you which lines were skipped and why. Restoring a backup now reports the exchange rates it brought back too.
+
+Settings has an About section with the version, the privacy policy and support. Crash reports stay on your device until you choose to share one.
+
+Fixed: reminders follow a changed time zone and an expense's own notification follows its schedule; a monthly expense with a future start date isn't charged before it; removing the device passcode no longer locks the app shut; widgets keep "in 12 days" on one line beside a long name; undo keeps every expense deleted while its offer is up; the amount field keeps what you type on a hardware keyboard.
+
+Plus Reduce Motion is respected, VoiceOver skips decorative symbols, exchange rates take up to ten decimal places, and many smaller fixes.

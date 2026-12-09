@@ -91,6 +91,15 @@ to add any new keys. Plurals use automatic grammar agreement
 (`^[%lld expense](inflect: true)`), so translators add plural forms in the
 catalog rather than in code.
 
+The catalog is English-only by design for now. It exists so every
+user-facing string has one home, so the inflected plurals have somewhere to
+put their forms, and so a second language can be added in Xcode's catalog
+editor without touching code. The sync script adds a key as a bare entry
+(how Xcode stores a key whose English is the key itself) and does not keep
+Xcode's `extractionState`; that only matters once a language is added, when
+IDE builds take over marking stale keys. Until then, `--prune` drops the
+keys the code no longer uses.
+
 ## Shipping checklist
 
 Before every submission, in this order:

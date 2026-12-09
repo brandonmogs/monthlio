@@ -176,6 +176,14 @@ jobs:
             -derivedDataPath DerivedData -only-testing:MonthlioTests \
             -resultBundlePath Results/unit-ios17.xcresult $TEST_FLAGS 2>&1 | tail -n 120
 
+      # The StoreKit integration test executes from the command line only on
+      # this runtime: on the iOS 26.3+ simulators a command-line run can't
+      # hand the configuration to storekitd and the test skips (FB22237318),
+      # so this job is the one place CI buys and refunds Monthlio Pro. A skip
+      # here means that coverage is gone, and fails the job.
+      - name: The StoreKit integration test ran
+        run: python3 Scripts/xcresult-report.py require-ran Results/unit-ios17.xcresult testLocalConfigurationSellsAndRefundsPro
+
       - name: Report the failed tests
         if: failure()
         run: python3 Scripts/xcresult-report.py failures Results/*.xcresult

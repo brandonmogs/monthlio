@@ -146,10 +146,24 @@ Before every submission, in this order:
    (`Scripts/asc.py iap --product-id com.monthlio.app.pro --name "Monthlio Pro"
    --description "…"`, 45 characters at most) must name the same benefits
    as the paywall's list in `PaywallView`.
-6. Archive and upload with the API key, then install the build from
-   TestFlight (internal group "Monthlio team", every build is available to
-   it) on a real phone and walk: the paywall and Restore Purchases, the Pro
-   code field, an expense notification, both widgets, the app lock.
+6. Archive and upload, signed in to Xcode (Settings > Accounts) or with
+   the API key (`-authenticationKeyPath`, `-authenticationKeyID` and
+   `-authenticationKeyIssuerID` on both commands):
+
+   ```sh
+   xcodebuild archive -project Monthlio.xcodeproj -scheme Monthlio \
+     -configuration Release -destination 'generic/platform=iOS' \
+     -archivePath build/Monthlio.xcarchive -allowProvisioningUpdates
+   xcodebuild -exportArchive -archivePath build/Monthlio.xcarchive \
+     -exportOptionsPlist Scripts/ExportOptions.plist -exportPath build/export \
+     -allowProvisioningUpdates
+   ```
+
+   The export signs for the App Store and uploads (`destination: upload` in
+   the plist). Then install the build from TestFlight (internal group
+   "Monthlio team", every build is available to it) on a real phone and
+   walk: the paywall and Restore Purchases, the Pro code field, an expense
+   notification, both widgets, the app lock.
 7. `Scripts/asc.py build` and `submit --confirm`.
 
 Things App Store Connect needs that the code can't do for you:

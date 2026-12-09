@@ -8,6 +8,12 @@ on:
     branches: [main]
   pull_request:
 
+env:
+  # The project is generated with this exact release (README, Build & run),
+  # so CI and a checkout build the same project; `brew install xcodegen`
+  # moved whenever Homebrew's formula did.
+  XCODEGEN_VERSION: 2.49.0
+
 jobs:
   tests:
     runs-on: macos-26
@@ -21,11 +27,16 @@ jobs:
           if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
           xcodebuild -version
 
-      - name: Install xcodegen
-        run: brew install xcodegen
+      - name: Install XcodeGen ${{ env.XCODEGEN_VERSION }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate the project
-        run: xcodegen generate
+        run: |
+          xcodegen --version
+          xcodegen generate
 
       - name: Pick a simulator
         id: sim
@@ -73,11 +84,16 @@ jobs:
           if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
           xcodebuild -version
 
-      - name: Install xcodegen
-        run: brew install xcodegen
+      - name: Install XcodeGen ${{ env.XCODEGEN_VERSION }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate the project
-        run: xcodegen generate
+        run: |
+          xcodegen --version
+          xcodegen generate
 
       - name: Install the iOS 17.5 simulator runtime
         run: |

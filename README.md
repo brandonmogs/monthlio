@@ -40,8 +40,10 @@ cost broken down by category.
 
 ## Build & run
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-The `.xcodeproj` is generated and not committed.
+Requires Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+2.49.0, the release CI generates the project with (the workflow downloads
+that exact zip; a Homebrew install is fine locally while it produces the
+same project). The `.xcodeproj` is generated and not committed.
 
 ```sh
 xcodegen generate

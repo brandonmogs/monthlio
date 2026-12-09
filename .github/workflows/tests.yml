@@ -57,12 +57,19 @@ jobs:
           echo "Using $NAME"
 
       # One build serves both test steps, which then run without building.
+      # The whole log goes to Results/ (uploaded on failure); a failed step
+      # prints the compiler's errors, which a tail of the log cuts off.
       - name: Build for testing
         run: |
-          set -o pipefail
-          xcodebuild build-for-testing -project Monthlio.xcodeproj -scheme Monthlio \
+          mkdir -p Results
+          if ! xcodebuild build-for-testing -project Monthlio.xcodeproj -scheme Monthlio \
             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
-            -derivedDataPath DerivedData 2>&1 | tail -n 60
+            -derivedDataPath DerivedData > Results/build.log 2>&1; then
+            grep -E ": (error|warning): " Results/build.log | sort -u
+            tail -n 40 Results/build.log
+            exit 65
+          fi
+          tail -n 5 Results/build.log
 
       - name: Unit tests
         run: |
@@ -162,10 +169,15 @@ jobs:
 
       - name: Build for testing on iOS 17.5
         run: |
-          set -o pipefail
-          xcodebuild build-for-testing -project Monthlio.xcodeproj -scheme Monthlio \
+          mkdir -p Results
+          if ! xcodebuild build-for-testing -project Monthlio.xcodeproj -scheme Monthlio \
             -destination "platform=iOS Simulator,id=${{ steps.sim17.outputs.udid }}" \
-            -derivedDataPath DerivedData 2>&1 | tail -n 60
+            -derivedDataPath DerivedData > Results/build.log 2>&1; then
+            grep -E ": (error|warning): " Results/build.log | sort -u
+            tail -n 40 Results/build.log
+            exit 65
+          fi
+          tail -n 5 Results/build.log
 
       - name: Unit tests on iOS 17.5
         run: |

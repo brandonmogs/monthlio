@@ -72,8 +72,13 @@ final class SyncStatusMonitor {
             @unknown default: return
             }
             // Delivered on the main queue; the monitor lives on the main actor.
+            // Only Sendable values cross into the isolated closure: the event
+            // itself is an NSObject, and Xcode 26's compiler refuses it there.
+            let succeeded = event.succeeded
+            let error = event.error
+            let endDate = event.endDate
             MainActor.assumeIsolated {
-                SyncStatusMonitor.shared.record(kind: kind, succeeded: event.succeeded, error: event.error, endDate: event.endDate)
+                SyncStatusMonitor.shared.record(kind: kind, succeeded: succeeded, error: error, endDate: endDate)
             }
         }
     }

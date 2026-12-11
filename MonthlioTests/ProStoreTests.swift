@@ -410,6 +410,25 @@ final class ProStoreTests: XCTestCase {
         XCTAssertFalse(ProStore.isPromoCode("MOGZ1"))
     }
 
+    /// Earlier versions stored the code itself. A device that redeemed one
+    /// keeps Pro, and from the next launch keeps only the digest; a stored
+    /// value that is neither, a code since retired, still counts and is
+    /// left alone.
+    func testACodeStoredInPlainTextByAnEarlierVersionBecomesItsDigest() async {
+        defaults.set("mogz", forKey: ProStore.promoCodeKey)
+        let store = ProStore(client: FakeProClient(), defaults: defaults)
+        XCTAssertTrue(store.isEntitled)
+        XCTAssertEqual(defaults.string(forKey: ProStore.promoCodeKey), ProStore.digest(of: "MOGZ"))
+
+        let again = ProStore(client: FakeProClient(), defaults: defaults)
+        XCTAssertTrue(again.isEntitled)
+        XCTAssertEqual(defaults.string(forKey: ProStore.promoCodeKey), ProStore.digest(of: "MOGZ"), "a digest is not hashed again")
+
+        defaults.set("RETIRED", forKey: ProStore.promoCodeKey)
+        XCTAssertTrue(ProStore(client: FakeProClient(), defaults: defaults).isEntitled)
+        XCTAssertEqual(defaults.string(forKey: ProStore.promoCodeKey), "RETIRED")
+    }
+
     func testACodeUnlocksProAndOutlastsWhatTheAppStoreSays() async {
         let client = FakeProClient()
         let store = ProStore(client: client, defaults: defaults)
@@ -425,7 +444,7 @@ final class ProStoreTests: XCTestCase {
         XCTAssertNil(store.lastError)
         XCTAssertTrue(store.canSync)
         XCTAssertEqual(client.purchases, 0, "no purchase happened")
-        XCTAssertEqual(defaults.string(forKey: ProStore.promoCodeKey), "MOGZ")
+        XCTAssertEqual(defaults.string(forKey: ProStore.promoCodeKey), ProStore.digest(of: "MOGZ"), "the digest is kept, never the code")
 
         // The App Store knows nothing about the code: no entitlement, and
         // even a refund on record from an earlier purchase changes nothing.

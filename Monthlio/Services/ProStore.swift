@@ -148,7 +148,12 @@ final class StoreKitProClient: ProStoreClient {
 final class ProStore {
     nonisolated static let productID = "com.monthlio.app.pro"
     nonisolated static let entitlementKey = "pro.entitled"
-    /// The code this device redeemed, if any.
+    /// The SHA-256 digest of the code this device redeemed, if any. The
+    /// code itself used to be stored here, in plain text in a defaults
+    /// file that every backup carries; the digest proves the redemption
+    /// without giving the code away. A digest only hides a code that
+    /// can't be guessed, so new codes are minted with twelve or more
+    /// random characters (see the README).
     nonisolated static let promoCodeKey = "pro.promoCode"
     /// SHA-256 digests of the accepted codes (trimmed, upper-cased), so the
     /// codes themselves can't be read out of the binary. To add one:
@@ -178,6 +183,7 @@ final class ProStore {
     init(client: ProStoreClient = StoreKitProClient(), defaults: UserDefaults = SyncPreference.standard) {
         self.client = client
         self.defaults = defaults
+        Self.hideRedeemedCode(in: defaults)
         isEntitled = defaults.bool(forKey: Self.entitlementKey) || Self.hasRedeemedCode(defaults)
         isGrandfathered = SyncPreference.isGrandfathered(defaults)
     }
@@ -295,12 +301,28 @@ final class ProStore {
     nonisolated static func isPromoCode(_ text: String) -> Bool {
         let normalized = normalizedCode(text)
         guard !normalized.isEmpty else { return false }
-        let digest = SHA256.hash(data: Data(normalized.utf8)).map { String(format: "%02x", $0) }.joined()
-        return promoCodeDigests.contains(digest)
+        return promoCodeDigests.contains(digest(of: normalized))
     }
 
+    /// The hex SHA-256 of a normalized code, as `promoCodeDigests` lists them.
+    nonisolated static func digest(of normalizedCode: String) -> String {
+        SHA256.hash(data: Data(normalizedCode.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Whether this device redeemed a code: the key is present. What it
+    /// holds is not checked against the accepted set, so a code retired
+    /// from the set later doesn't take Pro away from a device that
+    /// redeemed it in time.
     nonisolated static func hasRedeemedCode(_ defaults: UserDefaults) -> Bool {
         defaults.string(forKey: promoCodeKey) != nil
+    }
+
+    /// Replaces a code an earlier version stored in plain text with its
+    /// digest. A value that is neither (a code since retired) is left as
+    /// it is; it still counts.
+    nonisolated static func hideRedeemedCode(in defaults: UserDefaults) {
+        guard let stored = defaults.string(forKey: promoCodeKey), isPromoCode(stored) else { return }
+        defaults.set(digest(of: normalizedCode(stored)), forKey: promoCodeKey)
     }
 
     /// A code from the developer (a gift, a review copy) unlocks Pro on this
@@ -314,7 +336,8 @@ final class ProStore {
             lastError = String(localized: "That code didn't work. Check it and try again.")
             return false
         }
-        defaults.set(Self.normalizedCode(code), forKey: Self.promoCodeKey)
+        // The digest, never the code: the defaults file is in every backup.
+        defaults.set(Self.digest(of: Self.normalizedCode(code)), forKey: Self.promoCodeKey)
         setEntitled(true)
         return true
     }

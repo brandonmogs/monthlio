@@ -35,7 +35,12 @@ cost broken down by category.
   code field appears (VoiceOver: the "Enter a code" action). It is not
   advertised because App Review guideline 3.1.1 bars unlocking features
   with anything but in-app purchase. Accepted codes live as SHA-256
-  digests in `ProStore.promoCodeDigests`
+  digests in `ProStore.promoCodeDigests`, and a redeemed code is kept on
+  the device as its digest, never in plain text. A digest only hides a
+  code that can't be guessed by trying every short string against it, so
+  mint new codes with at least twelve random letters and digits
+  (`LC_ALL=C tr -dc A-Z0-9 </dev/urandom | head -c 12`) and retire the
+  short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
 - Undo after deleting an expense; a per-device app lock with a grace

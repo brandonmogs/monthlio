@@ -105,14 +105,19 @@ final class AppLockService {
     /// prompt. Zero locks on every return. The switcher snapshot is still
     /// covered, because the app locks the moment it leaves.
     var gracePeriod: TimeInterval
-    /// Injected so tests can move time.
-    var now: () -> Date = { .now }
+    /// The grace is measured on a clock that only moves forward and keeps
+    /// running through sleep. Measured on the wall clock, setting the
+    /// device's clock back (someone holding the already-unlocked phone, or
+    /// an automatic correction while backgrounded) made the elapsed time
+    /// negative, which passed the check and unlocked without a prompt, even
+    /// with Immediately. Injected so tests can move time.
+    var monotonicNow: () -> ContinuousClock.Instant = { ContinuousClock.now }
 
     /// Set when the app locks; consumed by the first return to `.active`.
     /// The biometric prompt itself bounces the scene inactive→active, so
     /// without this a cancelled prompt would re-prompt forever.
     private var pendingAutoUnlock: Bool
-    private var backgroundedAt: Date?
+    private var backgroundedAt: ContinuousClock.Instant?
     private let authenticator: Authenticating
 
     /// `startsLocked` false begins an enabled lock in the unlocked state, as
@@ -136,7 +141,7 @@ final class AppLockService {
             lockIfEnabled()
         case .active:
             guard isLocked else { return }
-            if let backgroundedAt, now().timeIntervalSince(backgroundedAt) < gracePeriod {
+            if let backgroundedAt, isWithinGrace(since: backgroundedAt) {
                 // A quick hop to another app and back: no prompt.
                 isLocked = false
                 pendingAutoUnlock = false
@@ -152,12 +157,21 @@ final class AppLockService {
         }
     }
 
+    /// Only a forward elapsed time inside a finite, positive grace counts;
+    /// anything else (a clock that went backwards, a grace of zero) means
+    /// the grace has expired.
+    private func isWithinGrace(since start: ContinuousClock.Instant) -> Bool {
+        guard gracePeriod.isFinite, gracePeriod > 0 else { return false }
+        let elapsed = start.duration(to: monotonicNow())
+        return elapsed >= .zero && elapsed < .seconds(gracePeriod)
+    }
+
     func lockIfEnabled() {
         guard isEnabled else { return }
         // The grace period is measured from an authenticated session only:
         // leaving while still locked (a cancelled prompt) must not let a
         // quick return in without authenticating.
-        backgroundedAt = isLocked ? nil : now()
+        backgroundedAt = isLocked ? nil : monotonicNow()
         isLocked = true
         pendingAutoUnlock = true
         lastError = nil

@@ -40,8 +40,29 @@ final class ExpenseListViewModel {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    func sections(from expenses: [Expense], converter: CurrencyConverter) -> [ExpenseListSection] {
-        let matching = filtered(expenses)
+    /// A one-time purchase whose month has passed: history, not this
+    /// month's money. Every one stayed as a row tagged "Not this month",
+    /// and after a year the list was mostly history; the category totals
+    /// already left them out. The list folds them under one heading.
+    nonisolated static func isEarlierOneTime(_ expense: Expense, now: Date = .now, calendar: Calendar = .gregorianLocal) -> Bool {
+        guard let date = expense.oneTimeDate(calendar: calendar),
+              let month = calendar.dateInterval(of: .month, for: now) else { return false }
+        return date < month.start
+    }
+
+    /// The past one-time purchases, latest first. Empty while searching:
+    /// a search finds them among the sections instead.
+    func earlierOneTime(from expenses: [Expense], now: Date = .now) -> [Expense] {
+        guard !isSearching else { return [] }
+        return expenses
+            .filter { Self.isEarlierOneTime($0, now: now) }
+            .sorted { ($0.oneTimeDate ?? $0.createdAt) > ($1.oneTimeDate ?? $1.createdAt) }
+    }
+
+    func sections(from expenses: [Expense], converter: CurrencyConverter, now: Date = .now) -> [ExpenseListSection] {
+        let found = filtered(expenses)
+        // Past one-time purchases are listed apart, unless a search names them.
+        let matching = isSearching ? found : found.filter { !Self.isEarlierOneTime($0, now: now) }
         switch sort {
         case .category:
             return groupedByCategory(matching, converter: converter)

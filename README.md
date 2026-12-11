@@ -13,8 +13,9 @@ cost broken down by category.
 
 - Dashboard with the monthly total, category donut, budgets, income and
   month-over-month history
-- Expenses list with search and sort, subscriptions view with cancel
-  toggles and price-increase flags, 30-day upcoming timeline with local
+- Expenses list with search and sort, past one-time purchases folded
+  away; a Recurring tab for everything that repeats, with cancel toggles
+  and price-increase flags; a 30-day upcoming timeline with local
   reminders
 - Face ID / Touch ID / passcode lock with a privacy shield in the app switcher
 - Multi-currency with a base currency and manual rates
@@ -251,9 +252,10 @@ Monthlio/
                 Cadence, ExpenseCategory, MonthlioSchema (versioned schemas, migration plan)
   ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
                 ExpenseListViewModel (search, sort)
-  Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/,
+  Views/        Dashboard/, Expenses/, Subscriptions/ (the Recurring tab), Upcoming/,
                 Shared/ (CurrencyAmountField and RateField, the text-backed fields;
-                  FieldDraft, the state of a Settings field that writes when left),
+                  FieldDraft, the state of a Settings field that writes when left;
+                  CurrencyPicker, the searchable currency list),
                 Settings/ (SettingsView plus one file per section; BackupRestore is
                   the restore flow the Data section and RootTabView share)
   Services/     figures: ExpenseCalculator, UpcomingChargeCalculator, BudgetEvaluator,

@@ -12,6 +12,7 @@ struct ExpenseListView: View {
     @State private var showingAddSheet = false
     @State private var editingExpense: Expense?
     @State private var storeNotice: DataNotice?
+    @State private var showingEarlier = false
 
     var body: some View {
         NavigationStack {
@@ -54,9 +55,10 @@ struct ExpenseListView: View {
 
     private var expenseList: some View {
         let sections = viewModel.sections(from: expenses, converter: currencyStore.converter)
+        let earlier = viewModel.earlierOneTime(from: expenses)
 
         return List {
-            if sections.isEmpty {
+            if sections.isEmpty, earlier.isEmpty {
                 ContentUnavailableView.search(text: viewModel.searchText)
                     .listRowBackground(Color.clear)
             }
@@ -64,22 +66,7 @@ struct ExpenseListView: View {
             ForEach(sections) { section in
                 Section {
                     ForEach(section.expenses) { expense in
-                        Button {
-                            editingExpense = expense
-                        } label: {
-                            ExpenseRow(expense: expense, showsCategory: section.category == nil)
-                                // The whole row, gaps included: a plain button
-                                // only hit-tests its opaque children.
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                delete(expense)
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
+                        row(for: expense, showsCategory: section.category == nil)
                     }
                 } header: {
                     if let category = section.category {
@@ -104,10 +91,49 @@ struct ExpenseListView: View {
                     }
                 }
             }
+
+            // Past one-time purchases: history, folded away with a count.
+            if !earlier.isEmpty {
+                Section {
+                    DisclosureGroup(isExpanded: $showingEarlier.animation(Motion.animation())) {
+                        ForEach(earlier) { expense in
+                            row(for: expense, showsCategory: true)
+                        }
+                    } label: {
+                        HStack {
+                            Text("Earlier one-time purchases")
+                            Spacer()
+                            Text(earlier.count, format: .number)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                    }
+                    .accessibilityIdentifier("earlier-one-time")
+                }
+            }
         }
         .listStyle(.insetGrouped)
         .searchable(text: $viewModel.searchText, prompt: "Search by name, category or notes")
         .motionAnimation(.default, value: viewModel.sort)
+    }
+
+    private func row(for expense: Expense, showsCategory: Bool) -> some View {
+        Button {
+            editingExpense = expense
+        } label: {
+            ExpenseRow(expense: expense, showsCategory: showsCategory)
+                // The whole row, gaps included: a plain button
+                // only hit-tests its opaque children.
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                delete(expense)
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
     }
 
     private func delete(_ expense: Expense) {

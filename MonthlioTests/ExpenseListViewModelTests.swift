@@ -52,6 +52,29 @@ final class ExpenseListViewModelTests: XCTestCase {
         XCTAssertTrue(model.sections(from: [cafe], converter: converter).isEmpty)
     }
 
+    /// Every one-time purchase stayed as a row tagged "Not this month";
+    /// after a year the list was mostly history.
+    func testPastOneTimePurchasesAreListedApartUnlessSearched() {
+        let calendar = Calendar.gregorianLocal
+        func day(_ y: Int, _ m: Int, _ d: Int) -> Date { calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 12))! }
+        let now = day(2026, 12, 11)
+        let flight = Expense(name: "Flight", amount: 400, category: .other, cadence: .oneTime, chargeDate: day(2026, 10, 3))
+        let course = Expense(name: "Course", amount: 90, category: .other, cadence: .oneTime, chargeDate: day(2026, 11, 2))
+        let gift = Expense(name: "Gift", amount: 50, category: .other, cadence: .oneTime, chargeDate: day(2026, 12, 5))
+        let ticket = Expense(name: "Ticket", amount: 90, category: .other, cadence: .oneTime, chargeDate: day(2027, 1, 10))
+        let rent = Expense(name: "Rent", amount: 1500, category: .housing, dueDay: 1)
+        let all = [flight, course, gift, ticket, rent]
+        let model = ExpenseListViewModel()
+
+        XCTAssertEqual(model.sections(from: all, converter: converter, now: now).flatMap(\.expenses).map(\.name).sorted(), ["Gift", "Rent", "Ticket"], "this month's and next month's stay in the list")
+        XCTAssertEqual(model.earlierOneTime(from: all, now: now).map(\.name), ["Course", "Flight"], "latest first")
+        XCTAssertFalse(ExpenseListViewModel.isEarlierOneTime(rent, now: now), "recurring expenses are never history")
+
+        model.searchText = "fli"
+        XCTAssertEqual(model.sections(from: all, converter: converter, now: now).flatMap(\.expenses).map(\.name), ["Flight"], "search still finds them")
+        XCTAssertTrue(model.earlierOneTime(from: all, now: now).isEmpty, "and lists them once")
+    }
+
     func testCategorySortGroupsBySectionTotalDescending() {
         let model = ExpenseListViewModel()
         let sections = model.sections(from: sampleExpenses(), converter: converter)

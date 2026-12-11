@@ -51,6 +51,17 @@ extension MonthlioSchemaV4 {
 
 typealias MonthSnapshot = MonthlioSchemaV4.MonthSnapshot
 
+extension MonthSnapshot {
+    /// `total` in its currency's minor units, which is all the store keeps
+    /// of it (SQLite holds a Decimal as a double). Anything that asks
+    /// whether a total changed, or which of two rows for a month to keep,
+    /// compares this and never the raw Decimal: a full-precision figure
+    /// differs from its own stored copy.
+    var roundedTotal: Decimal {
+        total.rounded(for: currencyCode.isEmpty ? CurrencyFormat.baseCode : currencyCode)
+    }
+}
+
 extension MonthlioSchemaV1 {
     /// The month snapshot as shipped in 1.0 through 1.5 (10), kept only so an
     /// old store can migrate. Never used by the app itself.

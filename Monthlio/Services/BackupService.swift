@@ -203,13 +203,17 @@ enum BackupService {
         var seenSnapshots = Set<String>()
         for record in document.snapshots {
             guard (1...12).contains(record.month),
-                  let total = Decimal(backupString: record.total), MoneyLimits.isValidOrZero(total) else { continue }
+                  let exact = Decimal(backupString: record.total), MoneyLimits.isValidOrZero(exact) else { continue }
             let key = MonthSnapshot.key(year: record.year, month: record.month)
             guard seenSnapshots.insert(key).inserted else { continue }
             let currency = record.currencyCode ?? backupBase
+            // Older backups carry totals at full precision; the store keeps
+            // minor units (`MonthSnapshot.roundedTotal`), so that is what
+            // is written and compared.
+            let total = exact.rounded(for: currency.isEmpty ? CurrencyFormat.baseCode : currency)
             if let existing = snapshotByKey[key] {
                 guard replacing else { continue }
-                if existing.total != total { existing.total = total }
+                if existing.roundedTotal != total { existing.total = total }
                 if existing.updatedAt != record.updatedAt { existing.updatedAt = record.updatedAt }
                 if existing.currencyCode != currency { existing.currencyCode = currency }
             } else {

@@ -77,6 +77,35 @@ final class SnapshotServiceTests: XCTestCase {
         XCTAssertTrue(october.contains { $0.total == 3400 })
     }
 
+    /// A weekly 140 is 606.666… a month at Decimal's full precision; the
+    /// SQLite store gives back 15 digits of it. Before rounding, every
+    /// launch read a different total and rewrote the row.
+    @MainActor
+    func testATotalReadBackFromDiskIsNotRecordedAgain() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "snapshots-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "default.store")
+        let total = Cadence.weekly.monthlyEquivalent(of: 140)
+        let now = date(2026, 9, 20)
+
+        let first = try ModelContainer(for: MonthlioApp.schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: url, cloudKitDatabase: .none)])
+        SnapshotService.record(total: total, currencyCode: "USD", in: first.mainContext, now: now, calendar: calendar)
+
+        let reopened = try ModelContainer(for: MonthlioApp.schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: url, cloudKitDatabase: .none)])
+        let context = reopened.mainContext
+        let stored = try XCTUnwrap(try context.fetch(FetchDescriptor<MonthSnapshot>()).first)
+        XCTAssertEqual(stored.total, Decimal(string: "606.67"), "kept in the currency's minor units, which survive the store's double")
+
+        SnapshotService.record(total: total, currencyCode: "USD", in: context, now: now.addingTimeInterval(3600), calendar: calendar)
+        XCTAssertEqual(stored.updatedAt, now, "the same total after a relaunch is a no-op")
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<MonthSnapshot>()), 1)
+
+        SnapshotService.record(total: Cadence.weekly.monthlyEquivalent(of: 141), currencyCode: "USD", in: context, now: now.addingTimeInterval(7200), calendar: calendar)
+        XCTAssertEqual(stored.total, Decimal(string: "611"), "a real change is still recorded")
+        XCTAssertEqual(stored.updatedAt, now.addingTimeInterval(7200))
+    }
+
     func testTheHistoryWindowIsTheSameUnderABuddhistCalendar() {
         // Month keys are Gregorian; a device that displays the Buddhist or
         // Japanese calendar must get the same window and span.

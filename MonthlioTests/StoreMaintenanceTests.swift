@@ -142,6 +142,21 @@ final class StoreMaintenanceTests: XCTestCase {
         XCTAssertEqual(SnapshotService.deduplicated([MonthSnapshot(year: 2026, month: 9, total: 400, updatedAt: Date(timeIntervalSince1970: 2_000)), MonthSnapshot(year: 2026, month: 9, total: 3400, updatedAt: Date(timeIntervalSince1970: 1_000))]).map(\.total), [3400], "reads agree with what maintenance keeps")
     }
 
+    @MainActor
+    func testATotalAndItsCopyReadBackFromTheStoreAreATie() throws {
+        // 606.67 as written and 606.666666666667 as SQLite gives it back
+        // are one figure; neither may be "larger" and delete the other.
+        let container = try TestContainer.make()
+        let context = container.mainContext
+        let written = Date(timeIntervalSince1970: 1_000)
+        context.insert(MonthSnapshot(year: 2026, month: 9, total: Decimal(string: "606.67")!, updatedAt: written, currencyCode: "USD"))
+        context.insert(MonthSnapshot(year: 2026, month: 9, total: Decimal(string: "606.666666666667")!, updatedAt: written, currencyCode: "USD"))
+        try context.save()
+
+        XCTAssertEqual(StoreMaintenance.deduplicate(in: context).snapshotsRemoved, 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<MonthSnapshot>()), 2)
+    }
+
     func testACleanStoreIsLeftAlone() throws {
         let context = try makeContext()
         context.insert(Expense(name: "Gym", amount: 45, category: .health))

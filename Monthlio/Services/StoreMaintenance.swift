@@ -65,11 +65,13 @@ enum StoreMaintenance {
         // their first sync hold different partial totals for the same past
         // month; the larger one came from the device that knew more
         // expenses, so it stays. Equal totals keep the newest update, with
-        // near-identical timestamps a tie.
+        // near-identical timestamps a tie. Totals compare in minor units:
+        // a row that was just written and its copy read back from SQLite
+        // differ past the 15th digit and are the same figure.
         if let snapshots = try? context.fetch(FetchDescriptor<MonthSnapshot>()) {
             for rows in Dictionary(grouping: snapshots, by: \.key).values where rows.count > 1 {
-                guard let best = rows.max(by: { ($0.total, $0.updatedAt) < ($1.total, $1.updatedAt) }) else { continue }
-                for row in rows where row.total < best.total || (row.total == best.total && best.updatedAt.timeIntervalSince(row.updatedAt) > timestampTolerance) {
+                guard let best = rows.max(by: { ($0.roundedTotal, $0.updatedAt) < ($1.roundedTotal, $1.updatedAt) }) else { continue }
+                for row in rows where row.roundedTotal < best.roundedTotal || (row.roundedTotal == best.roundedTotal && best.updatedAt.timeIntervalSince(row.updatedAt) > timestampTolerance) {
                     context.delete(row)
                     report.snapshotsRemoved += 1
                 }

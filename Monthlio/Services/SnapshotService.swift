@@ -26,18 +26,30 @@ enum SnapshotService {
     }
 
     /// Upserts the current month's total, in the base currency it was
-    /// computed in. Called whenever expenses change.
+    /// computed in and rounded to that currency's minor units. Called
+    /// whenever expenses change.
+    ///
+    /// The rounding is what makes "unchanged" detectable. A weekly 140 is
+    /// 606.666… a month at Decimal's full precision, but the SQLite store
+    /// keeps a Decimal with a double's 15 digits and gives back
+    /// 606.666666666667, so an unrounded comparison saw a change on every
+    /// launch and rewrote the row: a new `updatedAt` and, with sync on, a
+    /// CloudKit export the other device would have answered in kind.
+    /// 606.67 survives the round trip exactly. Everything that compares a
+    /// stored total goes through `MonthSnapshot.roundedTotal` for the
+    /// same reason.
     static func record(total: Decimal, currencyCode: String = CurrencyFormat.baseCode, in context: ModelContext, now: Date = .now, calendar: Calendar = .gregorianLocal) {
         let calendar = gregorian(calendar)
         let components = calendar.dateComponents([.year, .month], from: now)
         guard let year = components.year, let month = components.month else { return }
         let key = MonthSnapshot.key(year: year, month: month)
+        let total = total.rounded(for: currencyCode)
 
         var descriptor = FetchDescriptor<MonthSnapshot>(predicate: #Predicate { $0.key == key })
         descriptor.fetchLimit = 1
 
         if let existing = try? context.fetch(descriptor).first {
-            guard existing.total != total || existing.currencyCode != currencyCode else { return }
+            guard existing.roundedTotal != total || existing.currencyCode != currencyCode else { return }
             existing.total = total
             existing.currencyCode = currencyCode
             existing.updatedAt = now
@@ -77,7 +89,7 @@ enum SnapshotService {
     /// when two devices write the same month.
     static func deduplicated(_ snapshots: [MonthSnapshot]) -> [MonthSnapshot] {
         Dictionary(grouping: snapshots, by: \.key)
-            .compactMap { $0.value.max { ($0.total, $0.updatedAt) < ($1.total, $1.updatedAt) } }
+            .compactMap { $0.value.max { ($0.roundedTotal, $0.updatedAt) < ($1.roundedTotal, $1.updatedAt) } }
     }
 
     /// Change between `currentTotal` and the previous month's snapshot, if

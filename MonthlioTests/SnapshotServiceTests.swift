@@ -68,13 +68,46 @@ final class SnapshotServiceTests: XCTestCase {
         SnapshotService.record(total: 3300, currencyCode: "USD", in: context, now: date(2026, 10, 5), calendar: calendar)
         XCTAssertEqual(Set(try context.fetch(FetchDescriptor<MonthSnapshot>()).map(\.key)), ["2026-09", "2026-10"], "a new month gets its own row")
 
-        // A duplicate key left by a sync merge doesn't break the upsert.
+        // A duplicate key left by a sync merge doesn't break the upsert,
+        // and no row for the month is left with the old figure.
         context.insert(MonthSnapshot(year: 2026, month: 10, total: 1, updatedAt: date(2026, 10, 1)))
         try context.save()
         SnapshotService.record(total: 3400, currencyCode: "USD", in: context, now: date(2026, 10, 6), calendar: calendar)
         let october = try context.fetch(FetchDescriptor<MonthSnapshot>()).filter { $0.key == "2026-10" }
         XCTAssertEqual(october.count, 2)
-        XCTAssertTrue(october.contains { $0.total == 3400 })
+        XCTAssertTrue(october.allSatisfy { $0.total == 3400 })
+    }
+
+    /// Two devices that wrote October before their first sync leave 3,400
+    /// (stale) and 400. Deleting an expense makes the total 3,000; had
+    /// `record` updated only the 400 row, the larger-total rule would then
+    /// have deleted it and frozen the month at 3,400.
+    @MainActor
+    func testRecordWritesTheTotalToEveryRowForTheMonthSoTheDuplicateRuleKeepsItRight() throws {
+        let container = try TestContainer.make()
+        let context = container.mainContext
+        context.insert(MonthSnapshot(year: 2026, month: 10, total: 3400, updatedAt: date(2026, 10, 2), currencyCode: "USD"))
+        context.insert(MonthSnapshot(year: 2026, month: 10, total: 400, updatedAt: date(2026, 10, 3), currencyCode: "USD"))
+        try context.save()
+
+        SnapshotService.record(total: 3000, currencyCode: "USD", in: context, now: date(2026, 10, 6), calendar: calendar)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<MonthSnapshot>()).map(\.total), [3000, 3000])
+
+        StoreMaintenance.deduplicate(in: context)
+        XCTAssertEqual(Set(try context.fetch(FetchDescriptor<MonthSnapshot>()).map(\.total)), [3000], "whatever survives carries the new total")
+
+        // A row that already agrees is left alone, so the rule can collapse
+        // the pair onto the newest write.
+        context.insert(MonthSnapshot(year: 2026, month: 11, total: 3000, updatedAt: date(2026, 11, 2), currencyCode: "USD"))
+        context.insert(MonthSnapshot(year: 2026, month: 11, total: 400, updatedAt: date(2026, 11, 3), currencyCode: "USD"))
+        try context.save()
+        SnapshotService.record(total: 3000, currencyCode: "USD", in: context, now: date(2026, 11, 6), calendar: calendar)
+        let november = try context.fetch(FetchDescriptor<MonthSnapshot>()).filter { $0.key == "2026-11" }
+        XCTAssertEqual(november.map(\.total), [3000, 3000])
+        XCTAssertEqual(november.map(\.updatedAt).sorted(), [date(2026, 11, 2), date(2026, 11, 6)])
+        StoreMaintenance.deduplicate(in: context)
+        let kept = try context.fetch(FetchDescriptor<MonthSnapshot>()).filter { $0.key == "2026-11" }
+        XCTAssertEqual(kept.map(\.updatedAt), [date(2026, 11, 6)], "one row, the newest write")
     }
 
     /// A weekly 140 is 606.666… a month at Decimal's full precision; the

@@ -45,16 +45,26 @@ enum SnapshotService {
         let key = MonthSnapshot.key(year: year, month: month)
         let total = total.rounded(for: currencyCode)
 
-        var descriptor = FetchDescriptor<MonthSnapshot>(predicate: #Predicate { $0.key == key })
-        descriptor.fetchLimit = 1
-
-        if let existing = try? context.fetch(descriptor).first {
-            guard existing.roundedTotal != total || existing.currencyCode != currencyCode else { return }
-            existing.total = total
-            existing.currencyCode = currencyCode
-            existing.updatedAt = now
-        } else {
+        let descriptor = FetchDescriptor<MonthSnapshot>(predicate: #Predicate { $0.key == key })
+        let rows = (try? context.fetch(descriptor)) ?? []
+        if rows.isEmpty {
             context.insert(MonthSnapshot(year: year, month: month, total: total, updatedAt: now, currencyCode: currencyCode))
+        } else {
+            // Every row for the month, not the first one fetched. Sync can
+            // leave two (both devices wrote the month before they met), and
+            // a stale one passed over here would win the duplicate rule the
+            // moment the total fell below it: the larger figure stays, so a
+            // month could freeze with money that had been deleted. Rows that
+            // already agree keep their updatedAt; the rule then collapses
+            // the pair onto the newest write, the same choice on every
+            // device.
+            let stale = rows.filter { $0.roundedTotal != total || $0.currencyCode != currencyCode }
+            guard !stale.isEmpty else { return }
+            for row in stale {
+                row.total = total
+                row.currencyCode = currencyCode
+                row.updatedAt = now
+            }
         }
         context.saveReporting("the month snapshot")
     }

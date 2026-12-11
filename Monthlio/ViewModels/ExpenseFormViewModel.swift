@@ -8,6 +8,10 @@ import SwiftData
 final class ExpenseFormViewModel {
     var name: String
     var amount: Decimal?
+    /// Set by the amount field while its text is something but not an
+    /// amount (a separator the locale reads another way), so the footer
+    /// can say why Save is off.
+    var amountUnreadable = false
     var currencyCode: String
     var category: ExpenseCategory
     var cadence: Cadence
@@ -129,9 +133,15 @@ final class ExpenseFormViewModel {
         MoneyLimits.isValidAmount(amount)
     }
 
-    /// Only shown once the user has typed something that fails validation.
+    /// Only shown once the user has typed something that fails validation,
+    /// or something the field can't read as an amount at all.
     var amountError: String? {
-        guard let amount, !MoneyLimits.isValidAmount(amount) else { return nil }
+        guard let amount else {
+            guard amountUnreadable else { return nil }
+            let example = CurrencyInput.text(for: Decimal(string: "1234.5"), code: currencyCode)
+            return String(localized: "Couldn't read that amount. Write it like \(example).")
+        }
+        guard !MoneyLimits.isValidAmount(amount) else { return nil }
         if amount.isNaN || !amount.isFinite || amount > MoneyLimits.maxAmount {
             return String(localized: "That amount is too large.")
         }

@@ -17,6 +17,10 @@ struct CurrencyAmountField<Focus: Hashable>: View {
     private let prompt: Text?
     private let focus: FocusState<Focus>.Binding
     private let focusValue: Focus
+    /// True while the text is something but not an amount ("1.5" where the
+    /// decimal separator is a comma), so the owner can say why Save is off
+    /// instead of leaving a button that is merely disabled.
+    private let unreadable: Binding<Bool>?
     @State private var text: String
 
     init(
@@ -25,7 +29,8 @@ struct CurrencyAmountField<Focus: Hashable>: View {
         currencyCode: String,
         prompt: Text? = nil,
         focus: FocusState<Focus>.Binding,
-        equals focusValue: Focus
+        equals focusValue: Focus,
+        unreadable: Binding<Bool>? = nil
     ) {
         self.title = title
         _amount = amount
@@ -33,6 +38,7 @@ struct CurrencyAmountField<Focus: Hashable>: View {
         self.prompt = prompt
         self.focus = focus
         self.focusValue = focusValue
+        self.unreadable = unreadable
         _text = State(initialValue: CurrencyInput.text(for: amount.wrappedValue, code: currencyCode))
     }
 
@@ -43,10 +49,15 @@ struct CurrencyAmountField<Focus: Hashable>: View {
             .keyboardType(.decimalPad)
             .focused(focus, equals: focusValue)
             .onChange(of: text) { _, typed in
-                if isEditing { amount = CurrencyInput.amount(from: typed, code: currencyCode) }
+                guard isEditing else { return }
+                amount = CurrencyInput.amount(from: typed, code: currencyCode)
+                unreadable?.wrappedValue = amount == nil && !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             }
             .onChange(of: isEditing) { _, editing in
-                if !editing { text = CurrencyInput.text(for: amount, code: currencyCode) }
+                if !editing {
+                    text = CurrencyInput.text(for: amount, code: currencyCode)
+                    unreadable?.wrappedValue = false
+                }
             }
             // The owner changed the amount from outside, such as reverting a
             // value the store refused; while editing, every change is ours.

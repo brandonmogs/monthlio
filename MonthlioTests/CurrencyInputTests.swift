@@ -32,6 +32,62 @@ final class CurrencyInputTests: XCTestCase {
         XCTAssertEqual(CurrencyInput.amount(from: "$1.00500", code: "USD", locale: enUS), Decimal(string: "1.005"))
     }
 
+    /// Foundation's lenient reader took the stray separator for grouping
+    /// and read these as 1, 150, 1 and 150: the wrong figure passed
+    /// validation and was saved.
+    func testTheOtherLocalesDecimalSeparatorIsNotAnAmount() {
+        XCTAssertNil(CurrencyInput.amount(from: "1.5", code: "EUR", locale: deDE))
+        XCTAssertNil(CurrencyInput.amount(from: "1.50", code: "EUR", locale: deDE))
+        XCTAssertNil(CurrencyInput.amount(from: "1,5", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "1,50", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "12,34.5", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "1,,500", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "1500.5", code: "EUR", locale: Locale(identifier: "fr_FR")))
+        // The locale's own grouping still reads, and so does its decimal.
+        XCTAssertEqual(CurrencyInput.amount(from: "1.500", code: "EUR", locale: deDE), 1500)
+        XCTAssertEqual(CurrencyInput.amount(from: "1,500", code: "EUR", locale: deDE), Decimal(string: "1.5"))
+        XCTAssertEqual(CurrencyInput.amount(from: "1.500", code: "USD", locale: enUS), Decimal(string: "1.5"))
+        XCTAssertEqual(CurrencyInput.amount(from: "1,500", code: "USD", locale: enUS), 1500)
+        XCTAssertEqual(CurrencyInput.amount(from: "1500,", code: "EUR", locale: deDE), 1500, "a decimal separator with nothing after it yet")
+    }
+
+    func testSignsParenthesesAndExponentsAreNotAnAmount() {
+        XCTAssertNil(CurrencyInput.amount(from: "(5)", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "-5", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "5-", code: "USD", locale: enUS))
+        XCTAssertNil(CurrencyInput.amount(from: "1.5e3", code: "USD", locale: enUS))
+    }
+
+    func testOtherGroupingStylesRead() {
+        let india = Locale(identifier: "en_IN")
+        XCTAssertEqual(CurrencyInput.amount(from: "₹1,50,000.00", code: "INR", locale: india), 150000)
+        XCTAssertEqual(CurrencyInput.amount(from: "1,50,000", code: "INR", locale: india), 150000)
+        XCTAssertEqual(CurrencyInput.amount(from: "150,000", code: "INR", locale: india), 150000, "Western grouping is unambiguous too")
+        XCTAssertNil(CurrencyInput.amount(from: "15,0000", code: "INR", locale: india))
+        let france = Locale(identifier: "fr_FR")
+        XCTAssertEqual(CurrencyInput.amount(from: "1 500,50 €", code: "EUR", locale: france), Decimal(string: "1500.5"))
+        XCTAssertEqual(CurrencyInput.amount(from: "1\u{202F}500,50\u{00A0}€", code: "EUR", locale: france), Decimal(string: "1500.5"))
+        let switzerland = Locale(identifier: "de_CH")
+        XCTAssertEqual(CurrencyInput.amount(from: "CHF 1’500.50", code: "CHF", locale: switzerland), Decimal(string: "1500.5"))
+        XCTAssertEqual(CurrencyInput.amount(from: "1'500.50", code: "CHF", locale: switzerland), Decimal(string: "1500.5"))
+        XCTAssertEqual(CurrencyInput.amount(from: "¥1,500", code: "JPY", locale: Locale(identifier: "ja_JP")), 1500)
+    }
+
+    /// What the field shows when editing ends must read back when editing
+    /// resumes, in every locale and currency the app may meet.
+    func testTheFormattedTextReadsBackEverywhere() {
+        let cases: [(code: String, locale: String)] = [
+            ("USD", "en_US"), ("EUR", "de_DE"), ("EUR", "fr_FR"), ("INR", "en_IN"), ("CHF", "de_CH"), ("JPY", "ja_JP"),
+            ("KWD", "ar_KW"), ("BRL", "pt_BR"), ("SEK", "sv_SE"), ("GBP", "en_GB"), ("CAD", "fr_CA"), ("EUR", "nl_NL"), ("USD", "es_MX"),
+        ]
+        for item in cases {
+            let locale = Locale(identifier: item.locale)
+            let amount = Decimal(string: "1234567.5")!
+            let shown = CurrencyInput.text(for: amount, code: item.code, locale: locale)
+            XCTAssertEqual(CurrencyInput.amount(from: shown, code: item.code, locale: locale), amount.rounded(for: item.code), "\(item.locale) \(item.code): \(shown)")
+        }
+    }
+
     func testTextIsFormattedOrEmpty() {
         XCTAssertEqual(CurrencyInput.text(for: 1500, code: "USD", locale: enUS), "$1,500.00")
         // The formatter puts a non-breaking space before the sign.

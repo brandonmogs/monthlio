@@ -93,7 +93,8 @@ struct ExpenseFormView: View {
                 currencyCode: viewModel.currencyCode,
                 prompt: Text(Decimal.zero.currencyString(in: viewModel.currencyCode)),
                 focus: $focusedField,
-                equals: .amount
+                equals: .amount,
+                unreadable: $viewModel.amountUnreadable
             )
             .accessibilityIdentifier("expense-amount")
 

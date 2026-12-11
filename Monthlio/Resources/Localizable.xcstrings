@@ -79,6 +79,7 @@
     "Couldn't import": {},
     "Couldn't load pricing. Check your connection and try again.": {},
     "Couldn't open the file": {},
+    "Couldn't read that amount. Write it like %@.": {},
     "Couldn't restore": {},
     "Couldn't save": {},
     "Couldn't verify it's you. Try again.": {},

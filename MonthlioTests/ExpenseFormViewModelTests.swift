@@ -43,6 +43,17 @@ final class ExpenseFormViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel(name: "   ", amount: 10).canSave)
     }
 
+    func testTextThatIsNotAnAmountIsExplained() {
+        let vm = viewModel(amount: nil)
+        XCTAssertNil(vm.amountError, "an empty field says nothing")
+        vm.amountUnreadable = true
+        let error = vm.amountError ?? ""
+        XCTAssertTrue(error.contains(CurrencyInput.text(for: Decimal(string: "1234.5"), code: vm.currencyCode)), "shows the separators to use: \(error)")
+        XCTAssertFalse(vm.canSave)
+        vm.amount = 10
+        XCTAssertNil(vm.amountError, "a readable amount clears it")
+    }
+
     func testNameAndNotesAreClamped() {
         let vm = viewModel(name: String(repeating: "a", count: 500), amount: 10)
         XCTAssertEqual(vm.trimmedName.count, MoneyLimits.maxNameLength)

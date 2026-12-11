@@ -23,8 +23,13 @@ struct DataSection: View {
     @State private var showingImportPicker = false
     @State private var pendingRestore: BackupDocument?
     @State private var pendingImport: CSVImportPreview?
+    /// Data files the app kept instead of deleting, read when the section appears.
+    @State private var keptFiles: [StoreRecovery.KeptFile] = []
+    @State private var showingRecoverDialog = false
     /// How many skipped rows the import dialog names before counting the rest.
     static let skippedRowsShown = 3
+    /// How many kept files the recover dialog offers, newest first.
+    static let keptFilesOffered = 5
 
     var body: some View {
         Section {
@@ -108,11 +113,31 @@ struct DataSection: View {
             } message: { preview in
                 importSummary(preview)
             }
+
+            if keptFiles.contains(where: \.isRecoverable) {
+                Button {
+                    showingRecoverDialog = true
+                } label: {
+                    Label("Recover Old Data…", systemImage: "clock.arrow.circlepath")
+                }
+                .accessibilityIdentifier("data-recover")
+                // Running in memory, there is nothing to recover into.
+                .disabled(launch.storeRecoveryNotice?.isTemporary ?? false)
+                .confirmationDialog("Recover old data?", isPresented: $showingRecoverDialog, titleVisibility: .visible) {
+                    ForEach(Array(keptFiles.filter(\.isRecoverable).prefix(Self.keptFilesOffered))) { file in
+                        Button("Add what was saved \(file.modified.formatted(date: .abbreviated, time: .shortened))") { recover(file) }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Monthlio kept these data files when they couldn't be opened. Recovering one adds the expenses, budgets, rates and history it holds that aren't here already; nothing is removed.")
+                }
+            }
         } header: {
             Text("Data")
         } footer: {
             Text("Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.")
         }
+        .onAppear { keptFiles = StoreRecovery.keptFiles() }
     }
 
     // MARK: Backup
@@ -155,18 +180,39 @@ struct DataSection: View {
         do {
             let summary = try BackupService.restore(document, into: modelContext, mode: mode)
             Haptics.success()
-            var message = summary.ratesAdded > 0
-                ? Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true), ^[\(summary.ratesAdded) exchange rate](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
-                : Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
-            if summary.expensesSkipped > 0 {
-                message = message + Text(verbatim: " ") + Text("^[\(summary.expensesSkipped) expense](inflect: true) already existed or couldn't be read.")
-            }
-            notice = DataNotice(title: String(localized: "Restore complete"), message: message)
+            notice = DataNotice(title: String(localized: "Restore complete"), message: summaryText(summary))
         } catch {
             modelContext.rollback()
             Haptics.warning()
             notice = DataNotice(title: String(localized: "Couldn't restore"), message: Text(error.localizedDescription))
         }
+    }
+
+    private func summaryText(_ summary: RestoreSummary) -> Text {
+        var message = summary.ratesAdded > 0
+            ? Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true), ^[\(summary.ratesAdded) exchange rate](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
+            : Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
+        if summary.expensesSkipped > 0 {
+            message = message + Text(verbatim: " ") + Text("^[\(summary.expensesSkipped) expense](inflect: true) already existed or couldn't be read.")
+        }
+        return message
+    }
+
+    // MARK: Kept data files
+
+    /// Merges a kept store's rows into the current data, the way a 1.3
+    /// group store is merged at launch.
+    private func recover(_ file: StoreRecovery.KeptFile) {
+        do {
+            let summary = try StoreRecovery.recover(file, into: modelContext)
+            Haptics.success()
+            notice = DataNotice(title: String(localized: "Recovery complete"), message: summaryText(summary))
+        } catch {
+            modelContext.rollback()
+            Haptics.warning()
+            notice = DataNotice(title: String(localized: "Couldn't recover"), message: Text(error.localizedDescription))
+        }
+        keptFiles = StoreRecovery.keptFiles()
     }
 
     // MARK: Import

@@ -61,14 +61,37 @@ enum MonthlioMigrationPlan: SchemaMigrationPlan {
     }
 }
 
-/// What RootTabView tells the user after a store had to be set aside.
+/// What RootTabView tells the user after a store couldn't be opened.
 struct StoreRecoveryNotice: Equatable {
-    /// The renamed store file, kept in the app's container for recovery.
+    /// The renamed store file, kept in the app's container for recovery;
+    /// nil when the file was left where it is, or the move failed.
     var keptFileName: String?
+    /// The app is running in memory for this launch: the file was left
+    /// alone because it is healthy or merely unreadable right now, or a
+    /// fresh store couldn't be made either. Nothing entered now is kept,
+    /// and the message says so instead of calling the store empty.
+    var isTemporary = false
+    /// The system's words for why, when it had any.
+    var reason: String?
+
+    static func temporary(reason: String?) -> StoreRecoveryNotice {
+        StoreRecoveryNotice(keptFileName: nil, isTemporary: true, reason: reason)
+    }
 
     var message: String {
+        if isTemporary {
+            let lead = if let reason, !reason.isEmpty {
+                String(localized: "The data file on this device couldn't be opened right now (\(reason)), so Monthlio is running without it.")
+            } else {
+                String(localized: "The data file on this device couldn't be opened right now, so Monthlio is running without it.")
+            }
+            let data = keptFileName == nil
+                ? String(localized: "Your data is untouched, but nothing you enter now will be kept.")
+                : String(localized: "The old file was kept on this device, but nothing you enter now will be kept.")
+            return [lead, data, String(localized: "Quit Monthlio from the app switcher and reopen it; if that doesn't help, restart your device.")].joined(separator: " ")
+        }
         let lead = String(localized: "The data file on this device couldn't be opened, so Monthlio started with an empty one.")
-        let kept = keptFileName.map { _ in String(localized: "The old file was kept on this device for recovery.") }
+        let kept = keptFileName.map { _ in String(localized: "The old file was kept on this device; if it can still be read, Recover Old Data in Settings adds back what it holds.") }
         let recover = String(localized: "If you have a backup, restore it from Settings; with iCloud sync on, your expenses come back on their own.")
         return [lead, kept, recover].compactMap { $0 }.joined(separator: " ")
     }

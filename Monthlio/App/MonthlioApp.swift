@@ -221,16 +221,21 @@ struct MonthlioApp: App {
         throw attempt.error ?? CocoaError(.fileReadUnknown)
     }
 
+    /// The timestamp in a kept file's name: local time to the second, in
+    /// characters a file name allows.
+    nonisolated static func fileStamp(_ now: Date) -> String {
+        now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().time(includingFractionalSeconds: false).dateSeparator(.dash).timeSeparator(.omitted))
+    }
+
     /// Renames `default.store` and its journal files to a timestamped
     /// `.broken` (or other `label`) name so a fresh store can be created
     /// next to them. The notice names the kept database, or nothing when
     /// there was none to move or the move failed.
     @discardableResult
     static func setAsideStore(in directory: URL, label: String = "broken", now: Date = .now) -> StoreRecoveryNotice? {
-        let stamp = now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().time(includingFractionalSeconds: false).dateSeparator(.dash).timeSeparator(.omitted))
         let files = FileManager.default
         let source = directory.appending(path: "default.store")
-        let target = directory.appending(path: "default.store.\(label)-\(stamp)")
+        let target = directory.appending(path: "default.store.\(label)-\(fileStamp(now))")
         let hadDatabase = files.fileExists(atPath: source.path)
         do {
             try moveStoreFiles(from: source, to: target)

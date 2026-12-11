@@ -50,6 +50,62 @@ final class StoreOpenerTests: XCTestCase {
         XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: directory.path).contains { $0.contains(".broken-") })
     }
 
+    /// Any failure to open set the file aside as broken, so a file that was
+    /// unreadable for a moment (protected before the first unlock after a
+    /// reboot, a full disk) started the app empty for good, with the data in
+    /// a file the app never offered to read again. The file is looked at
+    /// first now and left where it is unless it is not a database.
+    func testAFileThatCannotBeReadRightNowIsLeftAloneAndTheAppRunsInMemory() throws {
+        let first = StoreOpener.open(at: storeURL, cloud: false, schema: MonthlioApp.schema)
+        first.container.mainContext.insert(Expense(name: "Rent", amount: 1850, category: .housing, dueDay: 1))
+        try first.container.mainContext.save()
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: storeURL.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: storeURL.path) }
+
+        let locked = StoreOpener.open(at: storeURL, cloud: false, schema: MonthlioApp.schema)
+
+        let notice = try XCTUnwrap(locked.recoveryNotice)
+        XCTAssertTrue(notice.isTemporary)
+        XCTAssertNil(notice.keptFileName)
+        XCTAssertTrue(notice.message.contains("nothing you enter now will be kept"), notice.message)
+        XCTAssertTrue(notice.message.contains("Your data is untouched"), notice.message)
+        XCTAssertFalse(locked.isCloud)
+        locked.container.mainContext.insert(Expense(name: "Gym", amount: 45, category: .health))
+        try locked.container.mainContext.save()
+        let files = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+        XCTAssertFalse(files.contains { $0.hasPrefix("default.store.broken-") }, "the file was left alone: \(files)")
+        XCTAssertTrue(files.contains("default.store"))
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: storeURL.path)
+        let again = StoreOpener.open(at: storeURL, cloud: false, schema: MonthlioApp.schema)
+        XCTAssertNil(again.recoveryNotice)
+        XCTAssertEqual(try again.container.mainContext.fetch(FetchDescriptor<Expense>()).map(\.name), ["Rent"], "the data is where it was; the in-memory session was not kept")
+    }
+
+    func testTheFileIsInspectedBeforeAnythingIsDoneToIt() throws {
+        let versions = MonthlioMigrationPlan.schemas
+        XCTAssertEqual(StoreFileCondition.inspect(storeURL, versions: versions), .missing)
+        XCTAssertFalse(StoreFileCondition.missing.callsForSettingAside)
+
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data("not a database".utf8).write(to: storeURL)
+        XCTAssertEqual(StoreFileCondition.inspect(storeURL, versions: versions), .corrupt)
+        XCTAssertTrue(StoreFileCondition.corrupt.callsForSettingAside)
+
+        try FileManager.default.removeItem(at: storeURL)
+        _ = StoreOpener.open(at: storeURL, cloud: false, schema: MonthlioApp.schema)
+        XCTAssertEqual(StoreFileCondition.inspect(storeURL, versions: versions), .readable(knownVersion: true))
+        XCTAssertFalse(StoreFileCondition.readable(knownVersion: true).callsForSettingAside, "a healthy file that failed to open for another reason stays")
+        XCTAssertEqual(StoreFileCondition.inspect(storeURL, versions: [MonthlioSchemaV1.self]), .readable(knownVersion: false), "a build that knows only V1 can't read a V4 file")
+        XCTAssertTrue(StoreFileCondition.readable(knownVersion: false).callsForSettingAside)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: storeURL.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: storeURL.path) }
+        let condition = StoreFileCondition.inspect(storeURL, versions: versions)
+        guard case .unreadable = condition else { return XCTFail("\(condition)") }
+        XCTAssertFalse(condition.callsForSettingAside)
+    }
+
     func testACorruptFileIsSetAsideOnceAndAFreshStoreOpens() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for suffix in ["", "-wal", "-shm"] {

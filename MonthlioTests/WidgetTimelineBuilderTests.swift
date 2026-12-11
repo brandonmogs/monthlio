@@ -12,7 +12,7 @@ final class WidgetTimelineBuilderTests: XCTestCase {
         calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h))!
     }
 
-    private func snapshot(generatedAt: Date, discreet: Bool = false) -> WidgetSnapshot {
+    private func snapshot(generatedAt: Date, discreet: Bool = false, nextMonthTotal: String? = nil, nextMonthActiveCount: Int? = nil) -> WidgetSnapshot {
         WidgetSnapshot(
             generatedAt: generatedAt,
             baseCurrencyCode: "USD",
@@ -20,6 +20,8 @@ final class WidgetTimelineBuilderTests: XCTestCase {
             monthlyTotal: "3459.29",
             recurringMonthlyTotal: "3279.29",
             activeCount: 13,
+            nextMonthTotal: nextMonthTotal,
+            nextMonthActiveCount: nextMonthActiveCount,
             discreet: discreet,
             charges: [
                 .init(id: "a", name: "Student loan", amount: "310", currencyCode: "USD", date: date(2026, 9, 28), category: "debt"),
@@ -55,6 +57,47 @@ final class WidgetTimelineBuilderTests: XCTestCase {
         XCTAssertEqual(content.nextCharge?.name, "Spotify")
         XCTAssertEqual(content.daysUntilNext, 1)
         XCTAssertEqual(content.monthlyTotal, Decimal(string: "3279.29"), "one-time charges from September are gone in October")
+    }
+
+    /// A snapshot from the 28th with a flight on the 3rd showed the
+    /// recurring total beside "Flight" as the next charge until the app
+    /// ran again. The writer precomputes next month; older snapshots and
+    /// later months still fall back to the recurring money.
+    func testTheMonthAfterTheSnapshotShowsItsOwnTotalWhenKnown() {
+        let withNext = snapshot(generatedAt: date(2026, 9, 24), nextMonthTotal: "3679.29", nextMonthActiveCount: 14)
+        let october = WidgetTimelineBuilder.content(from: withNext, at: date(2026, 10, 2), calendar: calendar)
+        XCTAssertEqual(october.monthlyTotal, Decimal(string: "3679.29"))
+        XCTAssertEqual(october.activeCount, 14)
+
+        let november = WidgetTimelineBuilder.content(from: withNext, at: date(2026, 11, 2), calendar: calendar)
+        XCTAssertEqual(november.monthlyTotal, Decimal(string: "3279.29"), "two months on, only the recurring money is known")
+        XCTAssertEqual(november.activeCount, 13)
+
+        let older = WidgetTimelineBuilder.content(from: snapshot(generatedAt: date(2026, 9, 24)), at: date(2026, 10, 2), calendar: calendar)
+        XCTAssertEqual(older.monthlyTotal, Decimal(string: "3279.29"), "an older snapshot has no next month")
+
+        XCTAssertEqual(WidgetSnapshot.monthKey(after: "2026-12"), "2027-01")
+        XCTAssertNil(WidgetSnapshot.monthKey(after: "junk"))
+    }
+
+    func testWriterPrecomputesNextMonth() {
+        let now = date(2026, 11, 28, 10)
+        let expenses = [
+            Expense(name: "Rent", amount: 1100, currencyCode: "USD", category: .housing, cadence: .monthly, dueDay: 1),
+            Expense(name: "Flight", amount: 400, currencyCode: "USD", category: .other, cadence: .oneTime, chargeDate: date(2026, 12, 3)),
+            Expense(name: "Course", amount: 90, currencyCode: "USD", category: .other, cadence: .oneTime, chargeDate: date(2026, 11, 2)),
+        ]
+        let snapshot = WidgetSnapshotWriter.snapshot(expenses: expenses, discreet: false, converter: CurrencyConverter(baseCode: "USD"), now: now, calendar: calendar)
+        XCTAssertEqual(snapshot.monthlyTotal, "1190", "November: rent and the course")
+        XCTAssertEqual(snapshot.nextMonthTotal, "1500", "December: rent and the flight")
+        XCTAssertEqual(snapshot.nextMonthActiveCount, 2)
+
+        let december = WidgetTimelineBuilder.content(from: snapshot, at: date(2026, 12, 2), calendar: calendar)
+        XCTAssertEqual(december.monthlyTotal, 1500)
+        XCTAssertEqual(december.nextCharge?.name, "Flight")
+
+        let hidden = WidgetSnapshotWriter.snapshot(expenses: expenses, discreet: true, converter: CurrencyConverter(baseCode: "USD"), now: now, calendar: calendar)
+        XCTAssertEqual(hidden.nextMonthTotal, "", "nothing under the lock")
     }
 
     func testRunsOutOfChargesGracefullyAndFlagsStaleSnapshots() {

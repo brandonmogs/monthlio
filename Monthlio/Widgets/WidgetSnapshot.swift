@@ -52,6 +52,15 @@ struct WidgetSnapshot: Codable, Equatable {
     /// Active recurring expenses only, shown with `recurringMonthlyTotal`
     /// once the month has rolled over. Absent in older snapshots.
     var recurringActiveCount: Int?
+    /// The month after `monthKey`, counted as the dashboard will count it:
+    /// its recurring money plus the one-time charges dated in it. Shown
+    /// once the month has rolled over, until the app writes a fresh
+    /// snapshot, which can be days; a snapshot from the 28th with a flight
+    /// on the 3rd showed the recurring total beside "Flight" as the next
+    /// charge. Absent in older snapshots, which fall back to the recurring
+    /// total.
+    var nextMonthTotal: String?
+    var nextMonthActiveCount: Int?
     /// True when the app lock is on: widgets hide names and amounts.
     var discreet: Bool
     /// Sorted by date, `chargeWindowDays` ahead of `generatedAt`.
@@ -67,6 +76,13 @@ struct WidgetSnapshot: Codable, Equatable {
 
     static func monthKey(year: Int, month: Int) -> String {
         String(format: "%04d-%02d", year, month)
+    }
+
+    /// The key of the month after `key`, or nil for a key that isn't one.
+    static func monthKey(after key: String) -> String? {
+        let parts = key.split(separator: "-")
+        guard parts.count == 2, let year = Int(parts[0]), let month = Int(parts[1]), (1...12).contains(month) else { return nil }
+        return month == 12 ? monthKey(year: year + 1, month: 1) : monthKey(year: year, month: month + 1)
     }
 }
 
@@ -171,9 +187,21 @@ enum WidgetTimelineBuilder {
         let upcoming = snapshot.charges.filter { calendar.startOfDay(for: $0.date) >= today }
         let next = upcoming.first
         let days = next.map { calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: $0.date)).day ?? 0 }
-        let sameMonth = WidgetSnapshot.monthKey(for: date, calendar: calendar) == snapshot.monthKey
-        let totalText = sameMonth ? snapshot.monthlyTotal : snapshot.recurringMonthlyTotal
-        let activeCount = sameMonth ? snapshot.activeCount : (snapshot.recurringActiveCount ?? snapshot.activeCount)
+        let entryMonth = WidgetSnapshot.monthKey(for: date, calendar: calendar)
+        let totalText: String
+        let activeCount: Int
+        if entryMonth == snapshot.monthKey {
+            totalText = snapshot.monthlyTotal
+            activeCount = snapshot.activeCount
+        } else if entryMonth == WidgetSnapshot.monthKey(after: snapshot.monthKey), let nextTotal = snapshot.nextMonthTotal {
+            // The month rolled over: what the app worked out for it.
+            totalText = nextTotal
+            activeCount = snapshot.nextMonthActiveCount ?? snapshot.recurringActiveCount ?? snapshot.activeCount
+        } else {
+            // Further on, or an older snapshot: only the recurring money is known.
+            totalText = snapshot.recurringMonthlyTotal
+            activeCount = snapshot.recurringActiveCount ?? snapshot.activeCount
+        }
         let age = calendar.dateComponents([.day], from: snapshot.generatedAt, to: date).day ?? 0
 
         return WidgetEntryContent(

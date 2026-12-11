@@ -37,6 +37,11 @@ enum WidgetSnapshotWriter {
         // is not recurring money yet.
         let recurringExpenses = expenses.filter { $0.cadence.isRecurring && $0.counts(inMonthOf: now, calendar: calendar) }
         let recurring = recurringExpenses.reduce(Decimal.zero) { $0 + converter.monthlyCostInBase(of: $1) }
+        // Next month as the dashboard will count it, for the days between
+        // the rollover and the next launch.
+        let nextMonth = calendar.date(byAdding: .month, value: 1, to: calendar.startOfDay(for: now))
+        let nextCounted = nextMonth.map { ExpenseCalculator.counted(expenses, now: $0, calendar: calendar) } ?? []
+        let nextTotal = nextCounted.reduce(Decimal.zero) { $0 + converter.monthlyCostInBase(of: $1) }
         let charges = UpcomingChargeCalculator
             .charges(for: expenses, from: now, days: WidgetSnapshot.chargeWindowDays, calendar: calendar)
             .map { charge in
@@ -58,6 +63,8 @@ enum WidgetSnapshotWriter {
             recurringMonthlyTotal: discreet ? "" : "\(recurring.rounded(for: converter.baseCode))",
             activeCount: counted.count,
             recurringActiveCount: recurringExpenses.count,
+            nextMonthTotal: discreet ? "" : "\(nextTotal.rounded(for: converter.baseCode))",
+            nextMonthActiveCount: nextCounted.count,
             discreet: discreet,
             charges: charges
         )

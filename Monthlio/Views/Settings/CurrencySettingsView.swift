@@ -34,6 +34,9 @@ struct CurrencySettingsView: View {
                 }
                 ForEach(inUse, id: \.self) { code in
                     RateRow(code: code, base: base, rows: rates.filter { $0.code == code && $0.applies(to: base) })
+                        // A base switch hands the row another base's rates;
+                        // its draft must start over, not carry the old base's.
+                        .id("\(code)|\(base)")
                 }
             } header: {
                 Text("Exchange rates")
@@ -99,23 +102,30 @@ struct CurrencySettingsView: View {
 /// 0.92 would be rejected as an invalid rate before the user finished
 /// (see `RowCommit`). Duplicates appear after a sync merge; the newest is
 /// the one in use, so that's the one edited, and the others go on save.
+/// Only a rate the user typed is written (`FieldDraft`): the seed used to
+/// be written on disappear too, and after a base switch that put the old
+/// base's rate under the new base.
 private struct RateRow: View {
     @Environment(\.modelContext) private var modelContext
     let code: String
     let base: String
     let rows: [ExchangeRate]
 
-    @State private var value: Decimal?
+    @State private var draft: FieldDraft<Decimal?>
     @FocusState private var isFocused: Bool
 
     init(code: String, base: String, rows: [ExchangeRate]) {
         self.code = code
         self.base = base
         self.rows = rows
-        _value = State(initialValue: rows.newest?.rateToBase)
+        _draft = State(initialValue: FieldDraft(stored: rows.newest?.rateToBase))
     }
 
     private var rate: ExchangeRate? { rows.newest }
+
+    private var value: Binding<Decimal?> {
+        Binding(get: { draft.value }, set: { draft.typed($0) })
+    }
 
     var body: some View {
         HStack {
@@ -129,7 +139,7 @@ private struct RateRow: View {
             }
             Spacer()
             // Up to ten places: 1 VND is 0.0000385 USD, and six would round it.
-            TextField("0.00", value: $value, format: .number.precision(.fractionLength(2...10)))
+            TextField("0.00", value: value, format: .number.precision(.fractionLength(2...10)))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
@@ -141,17 +151,25 @@ private struct RateRow: View {
         .onChange(of: isFocused) { _, focused in
             if !focused { commit() }
         }
+        // The stored rate changed underneath: an import landed, or the
+        // other device's edit arrived. Shown unless this field is being typed in.
+        .onChange(of: rate?.rateToBase) { _, stored in
+            draft.storeChanged(to: stored, editing: isFocused)
+        }
         .onDisappear(perform: commit)
     }
 
     private func commit() {
+        guard draft.isEdited else { return }
         do {
-            if try RowCommit.rate(value, code: code, base: base, rows: rows, in: modelContext) == .invalid {
-                value = rate?.rateToBase
+            if try RowCommit.rate(draft.value, code: code, base: base, rows: rows, in: modelContext) == .invalid {
+                draft.reset(to: rate?.rateToBase)
                 Haptics.warning()
+            } else {
+                draft.committed()
             }
         } catch {
-            value = rate?.rateToBase
+            draft.reset(to: rate?.rateToBase)
             Haptics.warning()
         }
     }

@@ -170,6 +170,19 @@ enum CSVImporter {
         return preview.expenses.count
     }
 
+    // MARK: Reading the file
+
+    /// The file's text. Excel's "Unicode Text" export is UTF-16 with a
+    /// byte-order mark, which failed UTF-8 and was then read as Latin-1
+    /// into junk headers, so a good file was refused as having no usable
+    /// columns. The mark decides; without one, UTF-8, then Latin-1, which
+    /// reads any bytes.
+    static func text(from data: Data) -> String? {
+        if data.starts(with: [0xFF, 0xFE]) { return String(data: data.dropFirst(2), encoding: .utf16LittleEndian) }
+        if data.starts(with: [0xFE, 0xFF]) { return String(data: data.dropFirst(2), encoding: .utf16BigEndian) }
+        return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1)
+    }
+
     // MARK: Column detection
 
     /// Column indexes if `row` looks like a header, nil if it looks like data.

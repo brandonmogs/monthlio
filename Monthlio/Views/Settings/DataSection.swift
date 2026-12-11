@@ -105,7 +105,8 @@ struct DataSection: View {
                 Label("Import CSV…", systemImage: "tablecells.badge.ellipsis")
             }
             .accessibilityIdentifier("data-import")
-            .fileImporter(isPresented: $showingImportPicker, allowedContentTypes: [.commaSeparatedText, .plainText, .text]) { result in
+            // The parser sniffs tabs, so .tsv is allowed in as well.
+            .fileImporter(isPresented: $showingImportPicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .utf8TabSeparatedText, .plainText, .text]) { result in
                 handleImportPick(result)
             }
             .confirmationDialog(
@@ -301,7 +302,7 @@ struct DataSection: View {
 
     private func handleImportPick(_ result: Result<URL, Error>) {
         guard let data = readPickedFile(result) else { return }
-        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
+        guard let text = CSVImporter.text(from: data) else {
             notice = DataNotice(title: String(localized: "Couldn't import"), message: Text("The file isn't text."))
             return
         }

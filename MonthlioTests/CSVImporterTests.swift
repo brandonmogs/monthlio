@@ -166,6 +166,25 @@ final class CSVImporterTests: XCTestCase {
         XCTAssertEqual(preview.skipped.map(\.line), [3, 6])
     }
 
+    /// Excel's "Unicode Text" export is UTF-16 with a byte-order mark; it
+    /// failed UTF-8, was read as Latin-1 into junk headers, and refused.
+    func testExcelsUnicodeTextExportReads() throws {
+        let text = "Name\tAmount\nCafé\t12,50\n"
+        var little = Data([0xFF, 0xFE])
+        little.append(try XCTUnwrap(text.data(using: .utf16LittleEndian)))
+        var big = Data([0xFE, 0xFF])
+        big.append(try XCTUnwrap(text.data(using: .utf16BigEndian)))
+        for data in [little, big] {
+            let preview = try CSVImporter.preview(try XCTUnwrap(CSVImporter.text(from: data)), baseCurrency: "EUR")
+            XCTAssertEqual(preview.expenses.map(\.name), ["Café"])
+            XCTAssertEqual(preview.expenses.first?.amount, Decimal(string: "12.5"))
+        }
+        var marked = Data([0xEF, 0xBB, 0xBF])
+        marked.append(Data(text.utf8))
+        XCTAssertEqual(try CSVImporter.preview(try XCTUnwrap(CSVImporter.text(from: marked)), baseCurrency: "EUR").expenses.map(\.name), ["Café"], "a UTF-8 mark is skipped by the parser")
+        XCTAssertEqual(CSVImporter.text(from: try XCTUnwrap(text.data(using: .isoLatin1))), text, "Latin-1 still reads")
+    }
+
     /// Numbers and Excel write U+2212 for a minus in several locales, and
     /// accounting formats wrap a negative in parentheses; both imported as
     /// charges of the amount instead of being refused like "-12.50".

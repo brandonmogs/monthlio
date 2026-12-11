@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Recurring expenses only, sorted by monthly cost, with cancel toggles and
-/// price-increase flags.
+/// The Recurring tab: every recurring expense, sorted by monthly cost, with
+/// cancel toggles and price-increase flags. The type keeps the name the
+/// tab had; `Tab.subscriptions` and `monthlio://subscriptions` still work.
 struct SubscriptionsView: View {
     @Query(sort: \Expense.createdAt) private var expenses: [Expense]
     @Environment(CurrencyStore.self) private var currencyStore
@@ -21,7 +22,7 @@ struct SubscriptionsView: View {
             Group {
                 if subscriptions.isEmpty {
                     ContentUnavailableView(
-                        "No subscriptions yet",
+                        "No recurring expenses yet",
                         systemImage: "arrow.triangle.2.circlepath",
                         description: Text("Anything that repeats shows up here.")
                     )
@@ -46,7 +47,7 @@ struct SubscriptionsView: View {
                     .listStyle(.insetGrouped)
                 }
             }
-            .navigationTitle("Subscriptions")
+            .navigationTitle("Recurring")
             .sheet(item: $editingExpense) { ExpenseFormView(expense: $0) }
         }
     }

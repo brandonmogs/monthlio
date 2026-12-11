@@ -15,6 +15,9 @@ enum DeepLink: Equatable {
         if host == Self.expenseHost {
             guard let id = UUID(uuidString: url.lastPathComponent) else { return nil }
             self = .expense(id)
+        } else if host == "recurring" {
+            // The tab's name since 1.7; its value, and older links, say subscriptions.
+            self = .tab(.subscriptions)
         } else if let tab = RootTabView.Tab(rawValue: host) {
             self = .tab(tab)
         } else {

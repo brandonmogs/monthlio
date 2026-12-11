@@ -196,8 +196,10 @@ struct RootTabView: View {
                 .tabItem { Label("Expenses", systemImage: "list.bullet.rectangle.fill") }
                 .tag(Tab.expenses)
 
+            // Every recurring expense, rent and utilities included; the tab
+            // was called Subscriptions, and Rent heading it read like a bug.
             SubscriptionsView()
-                .tabItem { Label("Subscriptions", systemImage: "arrow.triangle.2.circlepath") }
+                .tabItem { Label("Recurring", systemImage: "arrow.triangle.2.circlepath") }
                 .tag(Tab.subscriptions)
 
             UpcomingView()

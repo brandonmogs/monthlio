@@ -1,0 +1,29 @@
+import Foundation
+
+/// What a `monthlio://` URL asks for: a tab, which the widgets link to, or
+/// an expense, which a tapped reminder links to. Pure, so the parsing is
+/// tested; `RootTabView` does the opening.
+enum DeepLink: Equatable {
+    case tab(RootTabView.Tab)
+    case expense(UUID)
+
+    static let scheme = "monthlio"
+    private static let expenseHost = "expense"
+
+    init?(url: URL) {
+        guard url.scheme == Self.scheme, let host = url.host() else { return nil }
+        if host == Self.expenseHost {
+            guard let id = UUID(uuidString: url.lastPathComponent) else { return nil }
+            self = .expense(id)
+        } else if let tab = RootTabView.Tab(rawValue: host) {
+            self = .tab(tab)
+        } else {
+            return nil
+        }
+    }
+
+    /// `monthlio://expense/<id>`: opens the expense's editor.
+    static func url(for expenseID: UUID) -> URL {
+        URL(string: "\(scheme)://\(expenseHost)/\(expenseID.uuidString)")!
+    }
+}

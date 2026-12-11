@@ -42,6 +42,15 @@ struct MonthlioApp: App {
         SyncStatusMonitor.shared.start()
         container = MonthlioApp.makeContainer(cloud: SyncPreference.isEnabled(), launch: launch)
         _pro = State(initialValue: ProStore())
+        // Reminders are shown while the app is open and a tap opens the
+        // expense; installed before launch finishes so a tap that starts
+        // the app is delivered too. Mark Cancelled reaches the store
+        // through this closure, with or without a scene up.
+        NotificationRouter.shared.install()
+        let mainContext = container.mainContext
+        NotificationRouter.shared.performAction = { action, expenseID in
+            NotificationRouter.perform(action, on: expenseID, in: mainContext)
+        }
 
         #if DEBUG
         SampleData.seedIfNeeded(in: container.mainContext)

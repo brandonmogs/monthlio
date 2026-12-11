@@ -47,7 +47,11 @@ cost broken down by category.
   period; a reminder time of your choosing
 - A lock-screen notification per expense: toggle it in the expense form,
   pick the date and time (the next charge is offered), and a recurring
-  expense repeats it with its schedule
+  expense repeats it with its schedule. Reminders show while the app is
+  open too, a tap opens the expense, and the notification offers Remind
+  Me Tomorrow and Mark Cancelled; a reminder that arrived by sync asks
+  this device for permission once, and its row says Notifications off
+  while the device can't deliver it
 - English source strings in a String Catalog, ready for translation
 
 ## Build & run
@@ -241,8 +245,8 @@ Things App Store Connect needs that the code can't do for you:
 
 ```
 Monthlio/
-  App/          MonthlioApp (launch, store adoption), RootTabView,
-                LaunchArguments + LaunchOptions (DEBUG launch flags)
+  App/          MonthlioApp (launch, store adoption), RootTabView, DeepLink
+                (monthlio:// links), LaunchArguments + LaunchOptions (DEBUG launch flags)
   Models/       Expense, AppSettings, CategoryBudget, MonthSnapshot, ExchangeRate,
                 Cadence, ExpenseCategory, MonthlioSchema (versioned schemas, migration plan)
   ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
@@ -262,6 +266,7 @@ Monthlio/
                   SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,
                   DeletedExpenseBuffer (undo)
                 device: AppLockService, PrivacyShield, NotificationScheduler,
+                  NotificationRouter (the delegate: foreground delivery, taps, actions),
                   WidgetSnapshotWriter, Haptics, DiagnosticsLog
                 ProStore (StoreKit 2), SampleData (DEBUG seed)
   Widgets/      WidgetSnapshot (model, timeline builder), MonthlioWidgetViews,

@@ -170,6 +170,9 @@
     "Left after expenses": {},
     "Loan": {},
     "Lock after": {},
+    "Mark Cancelled": {
+      "comment": "Notification action: pause the expense"
+    },
     "Merge with current data": {},
     "Mint": {},
     "Month": {},
@@ -220,6 +223,7 @@
     "Notification": {},
     "Notifications are turned off for Monthlio, so reminders can't be delivered.": {},
     "Notifications are turned off for Monthlio, so this can't be delivered.": {},
+    "Notifications off": {},
     "Notifies %@": {},
     "Notify me on the lock screen": {},
     "OK": {},
@@ -266,6 +270,9 @@
     "Recurring per month": {},
     "Red": {},
     "Redeem": {},
+    "Remind Me Tomorrow": {
+      "comment": "Notification action: the same reminder again tomorrow"
+    },
     "Remind me at": {},
     "Remind me the day before a charge": {},
     "Reminders": {},

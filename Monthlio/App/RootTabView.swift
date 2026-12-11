@@ -24,6 +24,8 @@ struct RootTabView: View {
     /// on replace or merge, and the outcome.
     @State private var pendingRestore: BackupDocument?
     @State private var dataNotice: DataNotice?
+    /// The expense a tapped reminder asked for.
+    @State private var linkedExpense: Expense?
     private let syncStatus = SyncStatusMonitor.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
@@ -45,6 +47,10 @@ struct RootTabView: View {
                 UndoDeleteBar()
                     .padding(.bottom, undoBarBottomPadding)
             }
+            // A tapped reminder opens its expense here, on the root, so it
+            // works whichever tab or sheet was up. Inside the environment
+            // modifiers below, like the undo bar, for the same reason.
+            .sheet(item: $linkedExpense) { ExpenseFormView(expense: $0) }
             .motionAnimation(.snappy, value: deleted.pending)
             .environment(currencyStore)
             .environment(deleted)
@@ -86,6 +92,12 @@ struct RootTabView: View {
                     openDeepLink(url)
                 }
             }
+            // A tapped reminder, delivered by the notification delegate.
+            .onChange(of: NotificationRouter.shared.pendingLink, initial: true) { _, link in
+                guard let link else { return }
+                NotificationRouter.shared.pendingLink = nil
+                openDeepLink(link)
+            }
             // Reminder triggers carry the time zone they were made in; after
             // a move they are rebuilt in the new one as soon as the app runs.
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
@@ -123,13 +135,27 @@ struct RootTabView: View {
         return 60
     }
 
-    /// Widgets open `monthlio://upcoming` or `monthlio://dashboard`.
+    /// Widgets open `monthlio://upcoming` or `monthlio://dashboard`; a
+    /// tapped reminder opens `monthlio://expense/<id>` (see `DeepLink`).
     private func openDeepLink(_ url: URL) {
-        guard url.scheme == "monthlio", let host = url.host(), let tab = Tab(rawValue: host) else { return }
+        guard let link = DeepLink(url: url) else { return }
         // A sheet (Settings, an expense) would otherwise stay on top of the
         // tab the link asked for.
-        Self.dismissPresentedSheets()
-        selectedTab = tab
+        let hadSheet = Self.dismissPresentedSheets()
+        switch link {
+        case .tab(let tab):
+            selectedTab = tab
+        case .expense(let id):
+            selectedTab = .expenses
+            // Deleted since the reminder was scheduled: the list is as
+            // close as the link can get.
+            guard let expense = expenses.first(where: { $0.id == id }) else { return }
+            Task {
+                // The editor can't be presented while a sheet is still going away.
+                if hadSheet { try? await Task.sleep(for: .milliseconds(600)) }
+                linkedExpense = expense
+            }
+        }
     }
 
     /// A backup file opened in Monthlio from Mail, Messages, AirDrop or

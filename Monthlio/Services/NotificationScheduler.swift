@@ -83,9 +83,10 @@ final class NotificationScheduler {
         let mine = generation
         // Read the models now, on the main actor, before any await.
         let requests = NotificationScheduler.allRequests(for: expenses, enabled: enabled, discreet: discreet, hour: hour, calendar: calendar)
+        let active = Set(expenses.filter(\.isActive).map(\.id))
         await refreshAuthorization()
         guard mine == generation else { return }
-        await removeAll()
+        await removeAll(keepingSnoozesFor: active)
         guard mine == generation, !requests.isEmpty, isAuthorized else { return }
         for request in requests {
             guard mine == generation else { return }
@@ -194,6 +195,8 @@ final class NotificationScheduler {
                     }
                 }
                 content.sound = .default
+                content.categoryIdentifier = NotificationRouter.categoryIdentifier
+                content.userInfo = NotificationRouter.userInfo(for: expense.id)
 
                 requests.append(DatedRequest(request: UNNotificationRequest(
                     identifier: expensePrefix + "\(expense.id.uuidString)-\(fireDate.timeIntervalSince1970)",
@@ -235,6 +238,8 @@ final class NotificationScheduler {
                 content.body = String(localized: "\(amount) hits on \(when).")
             }
             content.sound = .default
+            content.categoryIdentifier = NotificationRouter.categoryIdentifier
+            content.userInfo = NotificationRouter.userInfo(for: charge.expense.id)
 
             requests.append(DatedRequest(request: UNNotificationRequest(
                 identifier: identifierPrefix + charge.id,
@@ -246,9 +251,18 @@ final class NotificationScheduler {
         return requests
     }
 
-    private func removeAll() async {
+    /// Removes our reminders. A snooze (Remind Me Tomorrow, from the
+    /// notification) survives for an expense that is still active: the
+    /// user asked for it without opening the app, and the next launch
+    /// must not take it back.
+    private func removeAll(keepingSnoozesFor active: Set<UUID>) async {
+        let kept = Set(active.map { NotificationRouter.snoozePrefix + $0.uuidString })
         let pending = await center.pendingNotificationRequests()
-        let ours = pending.map(\.identifier).filter { $0.hasPrefix(NotificationScheduler.identifierPrefix) || $0.hasPrefix(NotificationScheduler.expensePrefix) }
+        let ours = pending.map(\.identifier).filter { id in
+            id.hasPrefix(NotificationScheduler.identifierPrefix)
+                || id.hasPrefix(NotificationScheduler.expensePrefix)
+                || (id.hasPrefix(NotificationRouter.snoozePrefix) && !kept.contains(id))
+        }
         center.removePendingNotificationRequests(withIdentifiers: ours)
     }
 }

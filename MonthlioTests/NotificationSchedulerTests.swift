@@ -138,6 +138,19 @@ final class NotificationSchedulerTests: XCTestCase {
         XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: yearly, from: date(2026, 10, 7), calendar: calendar).count, 1, "a year away is one request")
     }
 
+    /// A tap and the actions need to know which expense a notification is
+    /// about, for both kinds of reminder.
+    func testEveryRequestNamesItsExpenseAndCarriesTheActions() {
+        let gym = Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 20, reminderDate: date(2026, 10, 20, 9, 30))
+        let requests = NotificationScheduler.allRequests(for: [gym], enabled: true, now: date(2026, 10, 7), discreet: false, calendar: calendar)
+        XCTAssertTrue(requests.contains { $0.identifier.hasPrefix(NotificationScheduler.expensePrefix) })
+        XCTAssertTrue(requests.contains { $0.identifier.hasPrefix(NotificationScheduler.identifierPrefix) })
+        for request in requests {
+            XCTAssertEqual(NotificationRouter.expenseID(in: request.content.userInfo), gym.id, request.identifier)
+            XCTAssertEqual(request.content.categoryIdentifier, NotificationRouter.categoryIdentifier, request.identifier)
+        }
+    }
+
     func testExpenseNotificationsDoNotNeedTheDayBeforeSetting() {
         let gym = Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 20, reminderDate: date(2026, 10, 20, 9, 30))
         let off = NotificationScheduler.allRequests(for: [gym, rent], enabled: false, now: date(2026, 10, 7), discreet: false, calendar: calendar)

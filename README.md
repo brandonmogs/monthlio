@@ -23,7 +23,10 @@ cost broken down by category.
   from Mail, Messages, AirDrop and Files), CSV import, and CSV export
   (Monthlio Pro)
 - Automatic backups: one a week while the app is used and one before every
-  restore, the last ten kept in Files under On My iPhone › Monthlio › Backups
+  restore or erase, the last ten kept in Files under On My iPhone › Monthlio ›
+  Backups
+- Erase All Data (Settings › Data): a typed confirmation, a copy saved first,
+  and with sync on it reaches every device
 - iCloud sync (Monthlio Pro, a one-time purchase; free on every device
   for anyone who downloaded Monthlio before Pro existed)
 - Custom expense colors (Monthlio Pro), shown on every screen and in widgets
@@ -248,7 +251,7 @@ Monthlio/
                   BaseCurrencyConversion
                 files: BackupDocument (and the .monthliobackup type), BackupService,
                   AutomaticBackups, CSVParser, CSVImporter, CSVAliases, CSVExporter
-                store: StoreOpener, StoreMaintenance, RowCommit, ModelContext+Save,
+                store: StoreOpener, StoreMaintenance, DataErasure, RowCommit, ModelContext+Save,
                   SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,
                   DeletedExpenseBuffer (undo)
                 device: AppLockService, PrivacyShield, NotificationScheduler,

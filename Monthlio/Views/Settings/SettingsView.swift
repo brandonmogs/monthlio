@@ -96,6 +96,7 @@ struct SettingsView: View {
     SettingsView()
         .modelContainer(PreviewContainer.shared)
         .environment(CurrencyStore())
+        .environment(DeletedExpenseBuffer())
         .environment(AppLockService(isEnabled: false))
         .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(LaunchState())

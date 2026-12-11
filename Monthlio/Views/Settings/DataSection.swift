@@ -3,13 +3,14 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The "Data" rows of Settings: CSV export (Monthlio Pro), backup and
-/// restore, the automatic backups, and CSV import. Backups are built when
-/// tapped, not on every render.
+/// restore, the automatic backups, CSV import, and Erase All Data. Backups
+/// are built when tapped, not on every render.
 struct DataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(ProStore.self) private var pro
     @Environment(LaunchState.self) private var launch
+    @Environment(DeletedExpenseBuffer.self) private var deleted
     @Query(sort: \Expense.createdAt) private var expenses: [Expense]
     /// Owned by the Form so the alert isn't tied to a list row.
     @Binding var notice: DataNotice?
@@ -29,6 +30,10 @@ struct DataSection: View {
     @State private var keptFiles: [StoreRecovery.KeptFile] = []
     @State private var showingRecoverDialog = false
     @State private var showingDeleteKeptDialog = false
+    @State private var showingEraseDialog = false
+    @State private var showingEraseConfirmation = false
+    /// What the user has typed into the erase confirmation.
+    @State private var eraseConfirmation = ""
     /// How many skipped rows the import dialog names before counting the rest.
     static let skippedRowsShown = 3
     /// How many kept files the recover dialog offers, newest first.
@@ -151,6 +156,38 @@ struct DataSection: View {
                     Text("Monthlio kept these files when they couldn't be opened, or after their rows were merged in. They take up \(keptSize) here and in your device backups. Deleting them can't be undone.")
                 }
             }
+
+            // Starting over, or taking the iCloud copy down before handing a
+            // device on; typed, because nothing else here is this final.
+            Button(role: .destructive) {
+                showingEraseDialog = true
+            } label: {
+                Label("Erase All Data…", systemImage: "trash.slash")
+            }
+            .accessibilityIdentifier("data-erase")
+            // Running in memory, an erase would not outlast the launch.
+            .disabled(launch.storeRecoveryNotice?.isTemporary ?? false)
+            .confirmationDialog("Erase all data?", isPresented: $showingEraseDialog, titleVisibility: .visible) {
+                Button("Back Up to File First…") { backUp() }
+                Button("Continue to Erase", role: .destructive) {
+                    eraseConfirmation = ""
+                    showingEraseConfirmation = true
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                eraseWarning
+            }
+            .alert("Type \(DataErasure.confirmationWord) to confirm", isPresented: $showingEraseConfirmation) {
+                TextField(DataErasure.confirmationWord, text: $eraseConfirmation)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("data-erase-confirmation")
+                Button("Erase Everything", role: .destructive) { eraseAll() }
+                    .disabled(!DataErasure.confirms(eraseConfirmation))
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Monthlio saves a copy to Automatic Backups first. Erasing can't be undone.")
+            }
         } header: {
             Text("Data")
         } footer: {
@@ -163,9 +200,20 @@ struct DataSection: View {
     }
 
     private var footer: Text {
-        let backups = Text("Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.")
-        guard !keptFiles.isEmpty else { return backups }
-        return backups + Text(verbatim: " ") + Text("Monthlio also keeps ^[\(keptFiles.count) old data file](inflect: true) (\(keptSize)) on this device.")
+        var parts = [Text("Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.")]
+        if launch.isCloudSyncEnabled {
+            parts.append(Text("Erase All Data removes it from every device signed in to your iCloud."))
+        }
+        if !keptFiles.isEmpty {
+            parts.append(Text("Monthlio also keeps ^[\(keptFiles.count) old data file](inflect: true) (\(keptSize)) on this device."))
+        }
+        return parts.dropFirst().reduce(parts[0]) { $0 + Text(verbatim: " ") + $1 }
+    }
+
+    private var eraseWarning: Text {
+        let what = Text("Every expense, budget, exchange rate and month of history is deleted, and income and base currency are reset. Reminders and the app lock stay as they are.")
+        guard launch.isCloudSyncEnabled else { return what }
+        return what + Text(verbatim: " ") + Text("With iCloud sync on, the erase reaches every device signed in to your iCloud.")
     }
 
     private var keptSize: String {
@@ -189,6 +237,36 @@ struct DataSection: View {
         case .success(let url):
             apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, notice: $notice)
         }
+    }
+
+    // MARK: Erase
+
+    private func eraseAll() {
+        guard DataErasure.confirms(eraseConfirmation) else { return }
+        let copy: AutomaticBackups.File?
+        do {
+            // What is here now, in case the erase was a mistake.
+            copy = try AutomaticBackups.write(from: modelContext, reason: .beforeErase)
+        } catch {
+            Haptics.warning()
+            notice = DataNotice(title: String(localized: "Couldn't erase"), message: Text("A copy of the current data couldn't be saved first (\(error.localizedDescription)), so nothing was erased."))
+            return
+        }
+        do {
+            let summary = try DataErasure.erase(in: modelContext)
+            // An undo offer still up would put one expense back.
+            deleted.dismiss()
+            Haptics.success()
+            var message = Text("Removed ^[\(summary.expenses) expense](inflect: true), ^[\(summary.budgets) budget](inflect: true), ^[\(summary.rates) exchange rate](inflect: true) and ^[\(summary.snapshots) month](inflect: true) of history.")
+            if copy != nil {
+                message = message + Text(verbatim: " ") + Text("A copy from just before is in Automatic Backups.")
+            }
+            notice = DataNotice(title: String(localized: "Everything was erased"), message: message)
+        } catch {
+            Haptics.warning()
+            notice = DataNotice(title: String(localized: "Couldn't erase"), message: Text(error.localizedDescription))
+        }
+        backupCount = AutomaticBackups.files().count
     }
 
     // MARK: Kept data files
@@ -337,6 +415,7 @@ struct BackupFileDocument: FileDocument {
     }
     .modelContainer(PreviewContainer.shared)
     .environment(CurrencyStore())
+    .environment(DeletedExpenseBuffer())
     .environment(ProStore(defaults: UserDefaults(suiteName: "preview")!))
     .environment(LaunchState())
 }

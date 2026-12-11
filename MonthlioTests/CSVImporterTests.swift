@@ -132,6 +132,14 @@ final class CSVImporterTests: XCTestCase {
         XCTAssertNotNil(preview.expenses[1].chargeDate)
     }
 
+    func testADueDayBesideAChargeDateTakesTheDateDay() throws {
+        let preview = try CSVImporter.preview("Name,Amount,Cadence,Due Day,Charge Date\nGym,40,monthly,5,2026-12-20\nInsurance,420,quarterly,5,2026-12-20\n", baseCurrency: "USD")
+        XCTAssertEqual(preview.expenses[0].dueDay, 20, "the full date is the more exact of the two")
+        let anchor = try XCTUnwrap(preview.expenses[0].chargeDate)
+        XCTAssertEqual(Calendar.gregorianLocal.dateComponents([.year, .month, .day], from: ChargeDay.local(anchor)), DateComponents(year: 2026, month: 12, day: 20))
+        XCTAssertEqual(preview.expenses[1].dueDay, 5, "a date-stepped cadence keeps the day as the hint it is")
+    }
+
     func testHeaderlessFileUsesNameThenAmountThenGuesses() throws {
         let preview = try CSVImporter.preview("Rent,1850,USD,monthly,housing\nSpotify,10.99\nBooks,25,yearly\n", baseCurrency: "GBP")
 

@@ -119,6 +119,15 @@ enum CSVImporter {
                 continue
             }
 
+            let chargeDate = (cell(.chargeDate).flatMap(parseDate) ?? dueDate).map { ChargeDay.stored($0) }
+            // "Due day 5" beside "Charge date 2026-12-20": the full date is
+            // the more exact of the two, and a monthly schedule stepping on
+            // the 5th from a first payment on the 20th would be two
+            // schedules at once.
+            if resolvedCadence == .monthly, dueDay != nil, let chargeDate {
+                dueDay = Calendar.gregorianLocal.component(.day, from: ChargeDay.local(chargeDate))
+            }
+
             expenses.append(ImportedExpense(
                 name: name,
                 amount: amount,
@@ -129,7 +138,7 @@ enum CSVImporter {
                 isActive: cell(.active).flatMap(parseActive) ?? true,
                 notes: cell(.notes).map(MoneyLimits.clampedNotes).flatMap { $0.isEmpty ? nil : $0 },
                 createdAt: cell(.created).flatMap(parseDate),
-                chargeDate: (cell(.chargeDate).flatMap(parseDate) ?? dueDate).map { ChargeDay.stored($0) },
+                chargeDate: chargeDate,
                 colorHex: ExpenseColor.canonicalHex(cell(.color))
             ))
         }

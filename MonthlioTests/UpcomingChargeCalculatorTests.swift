@@ -20,6 +20,21 @@ final class UpcomingChargeCalculatorTests: XCTestCase {
         XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 15, anchor: date(2026, 1, 15), from: date(2026, 11, 1), calendar: calendar), [date(2026, 11, 15)], "a start date in the past changes nothing")
     }
 
+    /// "Due day 5, charge date 20 December": nextCharge said the 20th while
+    /// the timeline stepped on the 5th and never listed the first payment,
+    /// so it got no reminder either.
+    func testAMonthlyFirstPaymentOnAnotherDayIsListedAndNothingBefore() {
+        let first = date(2026, 12, 20)
+        XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 5, anchor: first, from: date(2026, 12, 1), calendar: calendar), [first], "not the 5th before the first payment")
+        XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 5, anchor: first, from: date(2026, 12, 1), days: 60, calendar: calendar), [first, date(2027, 1, 5)])
+        XCTAssertEqual(UpcomingChargeCalculator.nextCharge(cadence: .monthly, dueDay: 5, anchor: first, after: date(2026, 12, 1), calendar: calendar), first)
+        XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 5, anchor: first, from: date(2027, 2, 1), calendar: calendar), [date(2027, 2, 5)], "once it has passed, the due day rules")
+        // A first payment months out: its month lists nothing before it.
+        let march = date(2027, 3, 20)
+        XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 15, anchor: march, from: date(2027, 3, 1), calendar: calendar), [march])
+        XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 15, anchor: march, from: date(2027, 4, 1), calendar: calendar), [date(2027, 4, 15)])
+    }
+
     func testMonthlyChargeLaterThisMonthAppearsOnce() {
         let dates = UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 20, anchor: nil, from: date(2026, 9, 7), calendar: calendar)
         XCTAssertEqual(dates, [date(2026, 9, 20)])

@@ -50,17 +50,18 @@ enum UpcomingChargeCalculator {
             return oneTimeOccurrence(chargeDate: anchor, from: start, days: days, calendar: calendar)
         case .monthly:
             guard let day = dueDay ?? anchor.map({ calendar.component(.day, from: $0) }) else { return [] }
-            // A known charge date in the future (a subscription that starts
-            // next March, from a "next payment" column) means nothing is
-            // charged before it.
-            return monthlyOccurrences(day: day, everyMonths: 1, fromMonthOf: anchor ?? startDay, start: startDay, end: end, calendar: calendar)
+            // A known charge date (a subscription that starts next March,
+            // from a "next payment" column) is the first charge: nothing is
+            // charged before it, and it is listed itself even when the due
+            // day falls on another day of the month.
+            return monthlyOccurrences(day: day, everyMonths: 1, anchor: anchor, start: startDay, end: end, calendar: calendar)
         case .weekly, .biweekly:
             guard let anchor else { return [] }
             return dayStepOccurrences(anchor: anchor, everyDays: cadence == .weekly ? 7 : 14, start: startDay, end: end, calendar: calendar)
         case .quarterly, .yearly:
             guard let anchor else { return [] }
             let day = calendar.component(.day, from: anchor)
-            return monthlyOccurrences(day: day, everyMonths: cadence == .quarterly ? 3 : 12, fromMonthOf: anchor, start: startDay, end: end, calendar: calendar)
+            return monthlyOccurrences(day: day, everyMonths: cadence == .quarterly ? 3 : 12, anchor: anchor, start: startDay, end: end, calendar: calendar)
         }
     }
 
@@ -128,20 +129,30 @@ enum UpcomingChargeCalculator {
     // MARK: Stepping
 
     /// `day` of every `everyMonths`-th month counted from the month of
-    /// `anchor`, within [start, end). Day 31 clamps to shorter months.
-    private static func monthlyOccurrences(day: Int, everyMonths: Int, fromMonthOf anchor: Date, start: Date, end: Date, calendar: Calendar) -> [Date] {
+    /// `anchor` (of `start`, without one), within [start, end). Day 31
+    /// clamps to shorter months. The anchor is a charge itself, the first:
+    /// nothing is listed before it, and a monthly schedule whose due day
+    /// is another day of the month ("due on the 5th, first payment on the
+    /// 20th") lists the 20th and then the 5th of each month after it.
+    private static func monthlyOccurrences(day: Int, everyMonths: Int, anchor: Date?, start: Date, end: Date, calendar: Calendar) -> [Date] {
         guard (1...31).contains(day), everyMonths > 0,
-              let anchorMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: anchor)),
+              let anchorMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: anchor ?? start)),
               let startMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: start)) else { return [] }
+        let anchorDay = anchor.map { calendar.startOfDay(for: $0) }
+        let lowerBound = max(start, anchorDay ?? start)
         // Jump close to the window rather than stepping from an old anchor.
         let monthsAhead = calendar.dateComponents([.month], from: anchorMonth, to: startMonth).month ?? 0
         var step = max(0, monthsAhead / everyMonths - 1)
         var results: [Date] = []
         while let monthStart = calendar.date(byAdding: .month, value: step * everyMonths, to: anchorMonth), monthStart < end {
-            if let date = date(inMonthOf: monthStart, day: day, calendar: calendar), date >= start, date < end {
+            if let date = date(inMonthOf: monthStart, day: day, calendar: calendar), date >= lowerBound, date < end {
                 results.append(date)
             }
             step += 1
+        }
+        if let anchorDay, anchorDay >= start, anchorDay < end, !results.contains(anchorDay) {
+            results.append(anchorDay)
+            results.sort()
         }
         return results
     }

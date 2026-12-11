@@ -23,10 +23,10 @@ enum CSVExporter {
         fields.append(plain(expense.amount))
         fields.append(expense.currencyCode)
         fields.append(expense.cadence.rawValue)
-        // A one-time charge counts in its own month only; outside it the
-        // column is blank so a spreadsheet sum of it is this month's cost.
-        let countsThisMonth = expense.cadence != .oneTime || expense.counts(inMonthOf: now)
-        fields.append(countsThisMonth ? plain(converter.monthlyCostInBase(of: expense).rounded(for: converter.baseCode)) : "")
+        // Blank unless the row is in this month's total (a paused expense,
+        // a one-time charge outside its month), so a spreadsheet sum of
+        // the column is this month's cost, as the app shows it.
+        fields.append(expense.counts(inMonthOf: now) ? plain(converter.monthlyCostInBase(of: expense).rounded(for: converter.baseCode)) : "")
         fields.append(converter.baseCode)
         fields.append(expense.category.rawValue)
         fields.append(expense.dueDay.map { String($0) } ?? "")

@@ -35,6 +35,14 @@ final class CSVExporterTests: XCTestCase {
         XCTAssertTrue(lines[2].hasPrefix("Repair,240,USD,oneTime,240,USD,"), lines[2])
     }
 
+    func testAPausedExpenseHasNoMonthlyEquivalent() {
+        let paused = Expense(name: "HBO Max", amount: Decimal(string: "15.99")!, currencyCode: "USD", category: .subscriptions, cadence: .monthly, dueDay: 9, isActive: false)
+        let active = Expense(name: "Netflix", amount: Decimal(string: "15.49")!, currencyCode: "USD", category: .subscriptions, cadence: .monthly, dueDay: 12)
+        let lines = CSVExporter.csv(from: [paused, active], converter: CurrencyConverter(baseCode: "USD")).split(separator: "\n").map(String.init)
+        XCTAssertTrue(lines[1].hasPrefix("HBO Max,15.99,USD,monthly,,USD,"), lines[1])
+        XCTAssertTrue(lines[2].hasPrefix("Netflix,15.49,USD,monthly,15.49,USD,"), lines[2])
+    }
+
     func testRendersHeaderAndRows() {
         let expenses = [
             Expense(name: "Rent, downtown", amount: 1500, currencyCode: "USD", category: .housing, cadence: .monthly, dueDay: 1),
@@ -47,7 +55,7 @@ final class CSVExporterTests: XCTestCase {
         XCTAssertEqual(lines.count, 4)
         XCTAssertEqual(lines[0], CSVExporter.header)
         XCTAssertTrue(lines[1].hasPrefix("\"Rent, downtown\",1500,USD,monthly,1500,USD,housing,1,true,,"), lines[1])
-        XCTAssertTrue(lines[2].hasPrefix("Groceries,140,USD,weekly,606.67,USD,food,,false,weekly run,"), lines[2])
+        XCTAssertTrue(lines[2].hasPrefix("Groceries,140,USD,weekly,,USD,food,,false,weekly run,"), "a paused expense is out of the total, so its equivalent is blank: \(lines[2])")
         XCTAssertTrue(lines[3].hasPrefix("VPN,12,EUR,monthly,18,USD,subscriptions,,true,,"), lines[3])
     }
 

@@ -59,10 +59,12 @@ final class ExpenseListViewModel {
     private func filtered(_ expenses: [Expense]) -> [Expense] {
         let query = trimmedQuery
         guard !query.isEmpty else { return expenses }
+        // Case and diacritics folded, as Finder and Mail search: "cafe"
+        // finds Café. The case-only fold missed it.
         return expenses.filter {
-            $0.name.localizedCaseInsensitiveContains(query)
-                || $0.category.title.localizedCaseInsensitiveContains(query)
-                || ($0.notes?.localizedCaseInsensitiveContains(query) ?? false)
+            $0.name.localizedStandardContains(query)
+                || $0.category.title.localizedStandardContains(query)
+                || ($0.notes?.localizedStandardContains(query) ?? false)
         }
     }
 

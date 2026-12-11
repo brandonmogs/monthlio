@@ -40,6 +40,18 @@ final class ExpenseListViewModelTests: XCTestCase {
         XCTAssertTrue(model.sections(from: expenses, converter: converter).isEmpty)
     }
 
+    /// Finder and Mail fold diacritics; the case-only fold missed Café.
+    func testSearchIgnoresDiacriticsLikeFinderAndMail() {
+        let model = ExpenseListViewModel()
+        let cafe = Expense(name: "Café", amount: 4, category: .food)
+        model.searchText = "cafe"
+        XCTAssertEqual(names(model, [cafe]), ["Café"])
+        model.searchText = "CAFÉ"
+        XCTAssertEqual(names(model, [cafe]), ["Café"])
+        model.searchText = "cafes"
+        XCTAssertTrue(model.sections(from: [cafe], converter: converter).isEmpty)
+    }
+
     func testCategorySortGroupsBySectionTotalDescending() {
         let model = ExpenseListViewModel()
         let sections = model.sections(from: sampleExpenses(), converter: converter)

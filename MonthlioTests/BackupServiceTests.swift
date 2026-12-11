@@ -183,6 +183,22 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(staleRate.rateToBase, Decimal(string: "1.08"))
     }
 
+    /// decode read the whole file before looking at format and version, so
+    /// a version-2 file that drops a field the current struct needs was
+    /// reported as "not a Monthlio backup" instead of as needing a newer app.
+    func testANewerBackupWithAChangedShapeIsReportedAsNewer() throws {
+        let newer = Data(#"{"format": "monthlio-backup", "version": 2, "expenses": [], "categories": []}"#.utf8)
+        XCTAssertThrowsError(try BackupService.decode(newer)) { XCTAssertEqual($0 as? BackupError, .unsupportedVersion(2)) }
+
+        let damaged = Data(#"{"format": "monthlio-backup", "version": 1, "expenses": []}"#.utf8)
+        XCTAssertThrowsError(try BackupService.decode(damaged)) { error in
+            guard case .damaged(let detail) = error as? BackupError else { return XCTFail("\(error)") }
+            XCTAssertEqual(detail, "the exportedAt field is missing")
+            XCTAssertEqual(error.localizedDescription, "This Monthlio backup is damaged: the exportedAt field is missing.")
+        }
+        XCTAssertThrowsError(try BackupService.decode(Data("[1, 2]".utf8))) { XCTAssertEqual($0 as? BackupError, .notABackup) }
+    }
+
     func testDecodeRejectsForeignFilesAndNewerVersions() throws {
         XCTAssertThrowsError(try BackupService.decode(Data("not json".utf8))) { XCTAssertEqual($0 as? BackupError, .unreadable) }
         XCTAssertThrowsError(try BackupService.decode(Data("{\"hello\": 1}".utf8))) { XCTAssertEqual($0 as? BackupError, .notABackup) }

@@ -79,18 +79,38 @@ enum BackupService {
     }
 
     static func decode(_ data: Data) throws -> BackupDocument {
-        let document: BackupDocument
+        // Format and version first, from a two-field read: a file from a
+        // newer format may drop or rename a field the current struct needs,
+        // and reading the whole file first reported such a file as "not a
+        // backup" instead of as needing a newer app.
+        let header: BackupDocument.Header
         do {
-            document = try BackupDocument.makeDecoder().decode(BackupDocument.self, from: data)
+            header = try JSONDecoder().decode(BackupDocument.Header.self, from: data)
         } catch {
-            // A JSON file that decodes as something else is "not a backup";
+            // A JSON file that is something else is "not a backup";
             // anything that isn't JSON at all is unreadable.
             if (try? JSONSerialization.jsonObject(with: data)) != nil { throw BackupError.notABackup }
             throw BackupError.unreadable
         }
-        guard document.format == BackupDocument.format else { throw BackupError.notABackup }
-        guard document.version <= BackupDocument.currentVersion else { throw BackupError.unsupportedVersion(document.version) }
-        return document
+        guard header.format == BackupDocument.format else { throw BackupError.notABackup }
+        guard header.version <= BackupDocument.currentVersion else { throw BackupError.unsupportedVersion(header.version) }
+        do {
+            return try BackupDocument.makeDecoder().decode(BackupDocument.self, from: data)
+        } catch {
+            throw BackupError.damaged(detail(of: error))
+        }
+    }
+
+    /// Which field a known-format backup fails on, for the error.
+    private static func detail(of error: Error) -> String {
+        switch error as? DecodingError {
+        case .keyNotFound(let key, _):
+            String(localized: "the \(key.stringValue) field is missing")
+        case .typeMismatch(_, let context), .valueNotFound(_, let context), .dataCorrupted(let context):
+            context.codingPath.last.map { String(localized: "the \($0.stringValue) field has the wrong form") } ?? context.debugDescription
+        default:
+            error.localizedDescription
+        }
     }
 
     /// True when nothing has been entered yet, so a restore can skip the

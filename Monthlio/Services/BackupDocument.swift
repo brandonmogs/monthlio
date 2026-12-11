@@ -17,6 +17,14 @@ struct BackupDocument: Codable, Equatable {
     var exchangeRates: [ExchangeRateRecord]
     var snapshots: [SnapshotRecord]
 
+    /// The two fields read before the rest, so a file from a newer format
+    /// that drops or renames a field the current struct needs is reported
+    /// as newer, not as "not a backup".
+    struct Header: Codable {
+        var format: String
+        var version: Int
+    }
+
     struct SettingsRecord: Codable, Equatable {
         var monthlyIncome: String
         var baseCurrencyCode: String
@@ -104,6 +112,9 @@ enum BackupError: LocalizedError, Equatable {
     case notABackup
     case unsupportedVersion(Int)
     case unreadable
+    /// The right format and version, yet a field is missing or malformed:
+    /// the file was edited or damaged.
+    case damaged(String)
 
     var errorDescription: String? {
         switch self {
@@ -113,6 +124,8 @@ enum BackupError: LocalizedError, Equatable {
             String(localized: "This backup was made by a newer version of Monthlio (format \(version)). Update the app to restore it.")
         case .unreadable:
             String(localized: "The file couldn't be read.")
+        case .damaged(let detail):
+            String(localized: "This Monthlio backup is damaged: \(detail).")
         }
     }
 }

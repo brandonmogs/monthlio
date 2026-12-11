@@ -333,7 +333,9 @@ private struct InlineWidgetView: View {
                     .privacySensitive()
             }
         } else if let total = content.totalText, !content.isDiscreet {
+            // Redacted on the locked Lock Screen like every other family's total.
             Text("\(total) per month")
+                .privacySensitive()
         } else {
             Text("Monthlio")
         }

@@ -247,7 +247,9 @@ Monthlio/
                 Cadence, ExpenseCategory, MonthlioSchema (versioned schemas, migration plan)
   ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
                 ExpenseListViewModel (search, sort)
-  Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/, Shared/,
+  Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/,
+                Shared/ (CurrencyAmountField and RateField, the text-backed fields;
+                  FieldDraft, the state of a Settings field that writes when left),
                 Settings/ (SettingsView plus one file per section; BackupRestore is
                   the restore flow the Data section and RootTabView share)
   Services/     figures: ExpenseCalculator, UpcomingChargeCalculator, BudgetEvaluator,
@@ -265,7 +267,7 @@ Monthlio/
   Widgets/      WidgetSnapshot (model, timeline builder), MonthlioWidgetViews,
                 CategoryTile, ColorHex, Calendar+Monthlio; compiled into the app
                 and the extension
-  Utilities/    CurrencyFormatting, CurrencyInput (money field text), CurrencyCatalog,
+  Utilities/    CurrencyFormatting, CurrencyInput and RateInput (field text), CurrencyCatalog,
                 Decimal+Extensions, MoneyLimits, SupportLinks, PreviewContainer
   Resources/    asset catalog, string catalogs, privacy manifest
 MonthlioWidget/ WidgetKit extension (bundle, provider)

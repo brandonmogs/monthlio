@@ -138,12 +138,9 @@ private struct RateRow: View {
                 }
             }
             Spacer()
-            // Up to ten places: 1 VND is 0.0000385 USD, and six would round it.
-            TextField("0.00", value: value, format: .number.precision(.fractionLength(2...10)))
-                .keyboardType(.decimalPad)
+            RateField(rate: value, focus: $isFocused, equals: true)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
-                .focused($isFocused)
                 .onSubmit(commit)
             Text(base)
                 .foregroundStyle(.secondary)

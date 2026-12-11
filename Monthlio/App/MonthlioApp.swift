@@ -126,17 +126,37 @@ struct MonthlioApp: App {
             return mergeGroupStore(at: groupURL, into: appURL)
         }
         do {
-            try files.createDirectory(at: appURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            for suffix in ["", "-wal", "-shm"] {
-                let source = URL(fileURLWithPath: groupURL.path + suffix)
-                guard files.fileExists(atPath: source.path) else { continue }
-                try files.moveItem(at: source, to: URL(fileURLWithPath: appURL.path + suffix))
-            }
+            try moveStoreFiles(from: groupURL, to: appURL)
             log.notice("Adopted the group container store")
             return GroupStoreAdoption(adopted: true)
         } catch {
             log.fault("Couldn't adopt the group store: \(error.localizedDescription, privacy: .public)")
             return GroupStoreAdoption()
+        }
+    }
+
+    /// Moves a store's files, the journals first and the database last.
+    /// iOS never closes a store cleanly, so the `-wal` journal holds the
+    /// last committed rows; the database's presence is what says the move
+    /// happened. Moved database-first, a kill between two renames left the
+    /// database at its destination and the journal stranded at the source,
+    /// and the next launch opened the database without those rows and never
+    /// looked back. Journals-first, the same kill leaves the database where
+    /// it was and the next attempt finishes the move. A journal the source
+    /// has replaces a stale one at the destination; a journal already there
+    /// that the source lacks is the one an interrupted attempt moved and
+    /// stays. A database already at the destination is never touched.
+    static func moveStoreFiles(from source: URL, to destination: URL) throws {
+        let files = FileManager.default
+        try files.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        for suffix in ["-wal", "-shm", ""] {
+            let from = URL(fileURLWithPath: source.path + suffix)
+            let to = URL(fileURLWithPath: destination.path + suffix)
+            guard files.fileExists(atPath: from.path) else { continue }
+            if !suffix.isEmpty, files.fileExists(atPath: to.path) {
+                try files.removeItem(at: to)
+            }
+            try files.moveItem(at: from, to: to)
         }
     }
 
@@ -189,26 +209,24 @@ struct MonthlioApp: App {
 
     /// Renames `default.store` and its journal files to a timestamped
     /// `.broken` (or other `label`) name so a fresh store can be created
-    /// next to them.
+    /// next to them. The notice names the kept database, or nothing when
+    /// there was none to move or the move failed.
     @discardableResult
     static func setAsideStore(in directory: URL, label: String = "broken", now: Date = .now) -> StoreRecoveryNotice? {
         let stamp = now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().time(includingFractionalSeconds: false).dateSeparator(.dash).timeSeparator(.omitted))
         let files = FileManager.default
-        var kept: [String] = []
-        for suffix in ["", "-wal", "-shm"] {
-            let source = directory.appending(path: "default.store" + suffix)
-            guard files.fileExists(atPath: source.path) else { continue }
-            let target = directory.appending(path: "default.store.\(label)-\(stamp)" + suffix)
-            do {
-                try files.moveItem(at: source, to: target)
-                kept.append(target.lastPathComponent)
-            } catch {
-                // Never delete: the file is the user's only copy. The open
-                // fails again and the app runs in memory until it is sorted out.
-                log.fault("Couldn't set aside \(source.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            }
+        let source = directory.appending(path: "default.store")
+        let target = directory.appending(path: "default.store.\(label)-\(stamp)")
+        let hadDatabase = files.fileExists(atPath: source.path)
+        do {
+            try moveStoreFiles(from: source, to: target)
+        } catch {
+            // Never delete: the file is the user's only copy. The open
+            // fails again and the app runs in memory until it is sorted out.
+            log.fault("Couldn't set aside \(source.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
-        return kept.isEmpty ? StoreRecoveryNotice(keptFileName: nil) : StoreRecoveryNotice(keptFileName: kept[0])
+        let kept = hadDatabase && files.fileExists(atPath: target.path)
+        return StoreRecoveryNotice(keptFileName: kept ? target.lastPathComponent : nil)
     }
 
     var body: some Scene {

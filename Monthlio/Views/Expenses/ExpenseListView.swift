@@ -90,10 +90,17 @@ struct ExpenseListView: View {
 
             if !viewModel.isSearching {
                 Section {
-                    LabeledContent("Monthly total") {
+                    LabeledContent {
                         Text(ExpenseCalculator.monthlyTotal(expenses, converter: currencyStore.converter).roundedForBase.currencyString)
                             .font(.body.weight(.semibold))
                             .monospacedDigit()
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Monthly total")
+                            // A total summed 1:1 for want of a rate says so
+                            // here too, not only on the other tabs.
+                            MissingRatesNote(codes: ExpenseCalculator.missingRateCodes(expenses, converter: currencyStore.converter))
+                        }
                     }
                 }
             }

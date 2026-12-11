@@ -4,18 +4,20 @@ import XCTest
 
 @MainActor
 final class MonthlioSchemaTests: XCTestCase {
-    func testTheCurrentModelsAreVersionFour() {
+    func testTheCurrentModelsAreVersionFive() {
         XCTAssertEqual(MonthlioSchemaV1.versionIdentifier, Schema.Version(1, 0, 0))
         XCTAssertEqual(MonthlioSchemaV2.versionIdentifier, Schema.Version(2, 0, 0))
         XCTAssertEqual(MonthlioSchemaV3.versionIdentifier, Schema.Version(3, 0, 0))
         XCTAssertEqual(MonthlioSchemaV4.versionIdentifier, Schema.Version(4, 0, 0))
-        for version in [MonthlioSchemaV1.self, MonthlioSchemaV2.self, MonthlioSchemaV3.self, MonthlioSchemaV4.self] as [any VersionedSchema.Type] {
+        XCTAssertEqual(MonthlioSchemaV5.versionIdentifier, Schema.Version(5, 0, 0))
+        for version in [MonthlioSchemaV1.self, MonthlioSchemaV2.self, MonthlioSchemaV3.self, MonthlioSchemaV4.self, MonthlioSchemaV5.self] as [any VersionedSchema.Type] {
             XCTAssertEqual(version.models.count, 5)
         }
         XCTAssertTrue(MonthlioMigrationPlan.schemas.first == MonthlioSchemaV1.self)
-        XCTAssertTrue(MonthlioMigrationPlan.schemas.last == MonthlioSchemaV4.self)
-        XCTAssertEqual(MonthlioMigrationPlan.stages.count, 3)
+        XCTAssertTrue(MonthlioMigrationPlan.schemas.last == MonthlioSchemaV5.self)
+        XCTAssertEqual(MonthlioMigrationPlan.stages.count, 4)
         XCTAssertTrue(MonthlioApp.schema.entities.contains { $0.name == "MonthSnapshot" && $0.attributes.contains { $0.name == "currencyCode" } })
+        XCTAssertTrue(MonthlioApp.schema.entities.contains { $0.name == "AppSettings" && $0.attributes.contains { $0.name == "updatedAt" } })
     }
 
     /// V1's classes are the live models for everything but Expense, so an
@@ -40,13 +42,22 @@ final class MonthlioSchemaTests: XCTestCase {
         XCTAssertEqual(MonthlioSchemaTests.shape(of: MonthlioSchemaV3.self), MonthlioSchemaTests.frozenV3Shape)
     }
 
-    /// V4: V3 plus `MonthSnapshot.currencyCode`.
+    /// V4 shipped in 1.6: V3 plus `MonthSnapshot.currencyCode`.
     func testVersionFourShapeIsFrozen() {
-        let expected = MonthlioSchemaTests.frozenV3Shape.replacingOccurrences(
-            of: "MonthSnapshot{key:String",
-            with: "MonthSnapshot{currencyCode:String,key:String"
+        XCTAssertEqual(MonthlioSchemaTests.shape(of: MonthlioSchemaV4.self), MonthlioSchemaTests.frozenV4Shape)
+    }
+
+    /// V5: V4 plus `AppSettings.updatedAt`.
+    func testVersionFiveShapeIsFrozen() {
+        let expected = MonthlioSchemaTests.frozenV4Shape.replacingOccurrences(
+            of: "requireAuthentication:Bool}",
+            with: "requireAuthentication:Bool,updatedAt:Optional<Date>?}"
         )
-        XCTAssertEqual(MonthlioSchemaTests.shape(of: MonthlioSchemaV4.self), expected)
+        XCTAssertEqual(MonthlioSchemaTests.shape(of: MonthlioSchemaV5.self), expected)
+    }
+
+    static var frozenV4Shape: String {
+        frozenV3Shape.replacingOccurrences(of: "MonthSnapshot{key:String", with: "MonthSnapshot{currencyCode:String,key:String")
     }
 
     static var frozenV3Shape: String {
@@ -106,6 +117,28 @@ final class MonthlioSchemaTests: XCTestCase {
         XCTAssertEqual(rows.map(\.total), [3410])
         XCTAssertEqual(rows.first?.currencyCode, "", "an old month has no currency of its own and reads as the base")
         XCTAssertTrue(rows.first?.isIn(base: "USD") ?? false)
+    }
+
+    func testAVersionFourStoreMigratesToVersionFive() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "migrate-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "default.store")
+
+        // A store written by 1.6.
+        let old = try ModelContainer(for: Schema(versionedSchema: MonthlioSchemaV4.self), configurations: [ModelConfiguration(url: url, cloudKitDatabase: .none)])
+        old.mainContext.insert(MonthlioSchemaV1.AppSettings(monthlyIncome: 5200, baseCurrencyCode: "USD"))
+        try old.mainContext.save()
+
+        let current = try ModelContainer(for: MonthlioApp.schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: url, cloudKitDatabase: .none)])
+        let settings = try XCTUnwrap(AppSettings.existing(in: current.mainContext))
+        XCTAssertEqual(settings.monthlyIncome, 5200)
+        XCTAssertEqual(settings.baseCurrencyCode, "USD")
+        XCTAssertNil(settings.updatedAt, "a row no stamping build has edited")
+        let edited = Date(timeIntervalSince1970: 1_800_000_000)
+        settings.updatedAt = edited
+        try current.mainContext.save()
+        XCTAssertEqual(AppSettings.existing(in: current.mainContext)?.updatedAt, edited)
     }
 
     func testAVersionOneStoreMigratesToTheCurrentVersion() throws {

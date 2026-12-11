@@ -47,9 +47,21 @@ enum MonthlioSchemaV4: VersionedSchema {
     }
 }
 
+/// V5 adds `AppSettings.updatedAt`, when income or base was last edited,
+/// so two settings rows merging after a device's first import keep the
+/// most recent edit. CloudKit needs `CD_updatedAt` on `CD_AppSettings`
+/// deployed to the Production schema before this ships.
+enum MonthlioSchemaV5: VersionedSchema {
+    static let versionIdentifier = Schema.Version(5, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [MonthlioSchemaV3.Expense.self, AppSettings.self, MonthlioSchemaV1.CategoryBudget.self, MonthlioSchemaV4.MonthSnapshot.self, MonthlioSchemaV1.ExchangeRate.self]
+    }
+}
+
 enum MonthlioMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [MonthlioSchemaV1.self, MonthlioSchemaV2.self, MonthlioSchemaV3.self, MonthlioSchemaV4.self]
+        [MonthlioSchemaV1.self, MonthlioSchemaV2.self, MonthlioSchemaV3.self, MonthlioSchemaV4.self, MonthlioSchemaV5.self]
     }
 
     static var stages: [MigrationStage] {
@@ -57,6 +69,7 @@ enum MonthlioMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: MonthlioSchemaV1.self, toVersion: MonthlioSchemaV2.self),
             .lightweight(fromVersion: MonthlioSchemaV2.self, toVersion: MonthlioSchemaV3.self),
             .lightweight(fromVersion: MonthlioSchemaV3.self, toVersion: MonthlioSchemaV4.self),
+            .lightweight(fromVersion: MonthlioSchemaV4.self, toVersion: MonthlioSchemaV5.self),
         ]
     }
 }

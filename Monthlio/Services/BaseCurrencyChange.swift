@@ -31,7 +31,9 @@ enum BaseCurrencyChange {
         for (code, value) in rebased.rates where !rates.contains(where: { $0.code == code && $0.applies(to: newBase) }) {
             context.insert(ExchangeRate(code: code, rateToBase: value, baseCode: newBase))
         }
-        AppSettings.current(in: context).baseCurrencyCode = newBase
+        let settings = AppSettings.current(in: context)
+        settings.baseCurrencyCode = newBase
+        settings.updatedAt = .now
         if let error = context.saveReporting("the base currency") {
             return .failed(error.localizedDescription)
         }

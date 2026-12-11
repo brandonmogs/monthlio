@@ -59,7 +59,9 @@ enum RowCommit {
         guard MoneyLimits.isValidOrZero(value) else { return .invalid }
         let amount = value ?? 0
         guard amount != (AppSettings.existing(in: context)?.monthlyIncome ?? 0) else { return .unchanged }
-        AppSettings.current(in: context).monthlyIncome = amount
+        let settings = AppSettings.current(in: context)
+        settings.monthlyIncome = amount
+        settings.updatedAt = .now
         try context.save()
         return .written
     }

@@ -249,13 +249,18 @@ enum BackupService {
 
         if let record = document.settings {
             let settings = AppSettings.current(in: context)
+            var edited = false
             if let income = Decimal(backupString: record.monthlyIncome), MoneyLimits.isValidOrZero(income),
-               mode == .replace || settings.monthlyIncome == 0 {
+               mode == .replace || settings.monthlyIncome == 0, settings.monthlyIncome != income {
                 settings.monthlyIncome = income
+                edited = true
             }
-            if mode == .replace || settings.baseCurrencyCode.isEmpty {
+            if mode == .replace || settings.baseCurrencyCode.isEmpty, settings.baseCurrencyCode != record.baseCurrencyCode {
                 settings.baseCurrencyCode = record.baseCurrencyCode
+                edited = true
             }
+            // A restore is an edit: it must win over another device's older row.
+            if edited { settings.updatedAt = .now }
         }
 
         try context.save()

@@ -206,8 +206,9 @@ Things App Store Connect needs that the code can't do for you:
   runs on a device or simulator signed in to iCloud; after a model change
   run such a build once, confirm the new fields (1.4: `CD_colorHex` on
   `CD_Expense`; 1.5: `CD_reminderDate` on `CD_Expense` and
-  `CD_currencyCode` on `CD_MonthSnapshot`) in CloudKit Console, and
-  deploy Development to Production.
+  `CD_currencyCode` on `CD_MonthSnapshot`; the release after 1.6:
+  `CD_updatedAt` on `CD_AppSettings`) in CloudKit Console, and deploy
+  Development to Production.
   As of 2026-10-05 the container had never had a schema in either
   environment, and the 1.5 release notes still record that no shipped
   build has synced: Production has yet to be deployed, so this step is

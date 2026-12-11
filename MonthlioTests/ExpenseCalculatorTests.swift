@@ -77,23 +77,31 @@ final class ExpenseCalculatorTests: XCTestCase {
 
     /// A monthly gym at 40 with a first payment next March (the "next
     /// payment" import case) added 40 to every month before it, and the
-    /// frozen months kept money that was never charged.
-    func testARecurringChargeThatStartsInALaterMonthCountsFromThatMonth() {
+    /// frozen months kept money that was never charged. A charge date
+    /// within one billing period is the next charge of an expense already
+    /// running (Netflix imported in December with "next payment 12
+    /// January"; a yearly policy renewing in February) and stays in.
+    func testAFirstPaymentMoreThanAPeriodAwayCountsFromAPeriodBeforeIt() {
         let gym = TestExpense(amount: 40, cadence: .monthly, category: .health, chargeDate: day(2027, 3, 15))
-        let insurance = TestExpense(amount: 1200, cadence: .yearly, category: .insurance, chargeDate: day(2027, 2, 1))
         let rent = TestExpense(amount: 1500, cadence: .monthly, category: .housing)
-        let expenses = [gym, insurance, rent]
+        let netflix = TestExpense(amount: 15, cadence: .monthly, category: .subscriptions, chargeDate: day(2027, 1, 12))
+        let insurance = TestExpense(amount: 1200, cadence: .yearly, category: .insurance, chargeDate: day(2027, 2, 1))
+        let newPolicy = TestExpense(amount: 2400, cadence: .yearly, category: .insurance, chargeDate: day(2028, 2, 1))
+        let expenses = [gym, rent, netflix, insurance, newPolicy]
+        let december = day(2026, 12, 10)
 
-        XCTAssertEqual(ExpenseCalculator.counted(expenses, now: day(2026, 12, 10), calendar: calendar).map(\.amount), [1500])
-        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2026, 12, 10), calendar: calendar), 1500)
-        XCTAssertEqual(ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: day(2026, 12, 10), calendar: calendar).map(\.category), [.housing])
-        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 2, 20), calendar: calendar), 1600)
-        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 3, 1), calendar: calendar), 1640, "from the first day of its month, whatever the charge day")
-        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2028, 1, 1), calendar: calendar), 1640, "a start in the past changes nothing")
+        XCTAssertEqual(ExpenseCalculator.counted(expenses, now: december, calendar: calendar).map(\.amount), [1500, 15, 1200], "the gym and the new policy have not started; Netflix and the running policy renew")
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: december, calendar: calendar), 1615)
+        XCTAssertEqual(ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: december, calendar: calendar).map(\.category), [.housing, .insurance, .subscriptions])
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 1, 20), calendar: calendar), 1615, "January is still more than a month before the gym's first payment")
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 2, 20), calendar: calendar), 1855, "a period before their first payments the gym and the new policy join")
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2028, 6, 1), calendar: calendar), 1855, "a start in the past changes nothing")
 
-        XCTAssertEqual(gym.laterStart(than: day(2026, 12, 10), calendar: calendar), day(2027, 3, 15))
-        XCTAssertNil(gym.laterStart(than: day(2027, 3, 1), calendar: calendar))
-        XCTAssertNil(rent.laterStart(than: day(2026, 12, 10), calendar: calendar))
+        XCTAssertEqual(gym.laterStart(than: december, calendar: calendar), day(2027, 3, 15))
+        XCTAssertNil(gym.laterStart(than: day(2027, 2, 20), calendar: calendar))
+        XCTAssertNil(netflix.laterStart(than: december, calendar: calendar), "within a period it is a renewal")
+        XCTAssertEqual(newPolicy.laterStart(than: december, calendar: calendar), day(2028, 2, 1))
+        XCTAssertNil(rent.laterStart(than: december, calendar: calendar))
         XCTAssertNil(TestExpense(amount: 1, cadence: .oneTime, category: .other, chargeDate: day(2027, 3, 15)).laterStart(than: day(2026, 12, 10), calendar: calendar), "a one-time charge has no schedule to start")
         XCTAssertEqual(ExpenseCalculator.missingRateCodes([TestExpense(amount: 1, cadence: .monthly, category: .other, currencyCode: "CHF", chargeDate: day(2027, 3, 15))], converter: usd, now: day(2026, 12, 10), calendar: calendar), [], "no rate is needed before it counts")
     }

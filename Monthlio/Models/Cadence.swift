@@ -57,4 +57,29 @@ enum Cadence: String, CaseIterable, Codable, Identifiable {
         let fraction = monthlyFraction
         return (amount * fraction.numerator) / fraction.denominator
     }
+
+    /// One billing period back from `date`: where the charge before a known
+    /// one fell, if the expense was already running. Nil for one-time.
+    func periodBefore(_ date: Date, calendar: Calendar) -> Date? {
+        switch self {
+        case .monthly: calendar.date(byAdding: .month, value: -1, to: date)
+        case .weekly: calendar.date(byAdding: .day, value: -7, to: date)
+        case .biweekly: calendar.date(byAdding: .day, value: -14, to: date)
+        case .quarterly: calendar.date(byAdding: .month, value: -3, to: date)
+        case .yearly: calendar.date(byAdding: .year, value: -1, to: date)
+        case .oneTime: nil
+        }
+    }
+
+    /// Whether a charge known to fall on `chargeDay` is the first of this
+    /// cadence as seen from the month containing `date`: one billing period
+    /// back from it is still a later month, so no charge can have fallen in
+    /// or before that month. The form asks for the next charge and a CSV
+    /// column says "next payment", so a date within one period ("12
+    /// January", entered in December) is the next charge of an expense
+    /// already running; "15 March", entered in December, has not started.
+    func isFirstCharge(_ chargeDay: Date, asOf date: Date, calendar: Calendar) -> Bool {
+        guard let previous = periodBefore(chargeDay, calendar: calendar) else { return false }
+        return calendar.compare(previous, to: date, toGranularity: .month) == .orderedDescending
+    }
 }

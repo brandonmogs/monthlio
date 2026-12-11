@@ -149,7 +149,7 @@ final class SnapshotServiceTests: XCTestCase {
         let expenses = [
             Expense(name: "Rent", amount: 1500, currencyCode: "USD", category: .housing, cadence: .monthly, dueDay: 1),
             Expense(name: "Repair", amount: 240, currencyCode: "USD", category: .other, cadence: .oneTime, chargeDate: ChargeDay.stored(date(2026, 10, 10), calendar: calendar)),
-            Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 15, chargeDate: ChargeDay.stored(date(2026, 11, 15), calendar: calendar)),
+            Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 15, chargeDate: ChargeDay.stored(date(2026, 12, 15), calendar: calendar)),
             Expense(name: "Old gym", amount: 99, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 15, isActive: false),
         ]
         let usd = CurrencyConverter(baseCode: "USD")
@@ -158,7 +158,7 @@ final class SnapshotServiceTests: XCTestCase {
         XCTAssertEqual(added, ["2026-09", "2026-10"])
         let rows = try context.fetch(FetchDescriptor<MonthSnapshot>(sortBy: [SortDescriptor(\.key)]))
         XCTAssertEqual(rows.map(\.key), ["2026-08", "2026-09", "2026-10", "2026-11"], "the current month is record's")
-        XCTAssertEqual(rows.map(\.total), [1500, 1500, 1740, 1700], "October has the repair; the gym starts in November; the paused one never counts")
+        XCTAssertEqual(rows.map(\.total), [1500, 1500, 1740, 1700], "October has the repair; the gym's first payment is in December; the paused one never counts")
         XCTAssertEqual(rows[1].updatedAt, calendar.date(from: DateComponents(year: 2026, month: 9, day: 30, hour: 23, minute: 59, second: 59)), "as of the month's end")
         XCTAssertEqual(rows.map(\.currencyCode), ["USD", "USD", "USD", "USD"])
 

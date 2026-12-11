@@ -192,11 +192,12 @@ final class ExpenseFormViewModel {
         return UpcomingChargeCalculator.nextCharge(cadence: cadence, dueDay: resolvedDueDay, anchor: resolvedChargeDate)
     }
 
-    /// The first charge when it falls in a later month than today: the
-    /// expense is on the books but out of the monthly total until then.
+    /// The charge date when it is a first payment more than a billing
+    /// period away (`Cadence.isFirstCharge`): the expense is on the books
+    /// but out of the monthly total until then.
     var laterStart: Date? {
         guard cadence.isRecurring, let start = resolvedChargeDate,
-              Calendar.gregorianLocal.compare(start, to: .now, toGranularity: .month) == .orderedDescending else { return nil }
+              cadence.isFirstCharge(start, asOf: .now, calendar: .gregorianLocal) else { return nil }
         return start
     }
 

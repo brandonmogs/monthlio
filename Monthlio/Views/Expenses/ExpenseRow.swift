@@ -26,9 +26,15 @@ struct ExpenseRow: View {
                             .background(.quaternary, in: Capsule())
                     }
                 }
-                Text(ExpenseRowDetail.text(for: expense, showsCategory: showsCategory))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    if notificationsBlocked {
+                        Image(systemName: "bell.slash")
+                            .accessibilityHidden(true)
+                    }
+                    Text(ExpenseRowDetail.text(for: expense, showsCategory: showsCategory, canNotify: !notificationsBlocked))
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 8)
@@ -63,6 +69,14 @@ struct ExpenseRow: View {
         }
         .opacity(expense.isActive ? 1 : 0.55)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The expense asks to notify and this device can't: the permission
+    /// was refused, or never asked for because the reminder was set on
+    /// another device. Unknown until the system has been asked this run.
+    private var notificationsBlocked: Bool {
+        let scheduler = NotificationScheduler.shared
+        return expense.isActive && expense.reminderDate != nil && scheduler.isAuthorizationKnown && !scheduler.isAuthorized
     }
 }
 

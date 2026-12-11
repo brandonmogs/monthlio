@@ -18,6 +18,10 @@ final class NotificationScheduler {
     /// enabled reminders means they switched Monthlio off in the Settings
     /// app; Settings and the Upcoming bell say so instead of pretending.
     private(set) var authorization: UNAuthorizationStatus = .notDetermined
+    /// Whether `authorization` has been read from the system this run;
+    /// before that it holds the `.notDetermined` default, which is not an
+    /// answer, and the rows don't show a slashed bell on it.
+    private(set) var isAuthorizationKnown = false
 
     private let center = UNUserNotificationCenter.current()
     /// Bumped by every `reschedule`; a run that sees a newer generation
@@ -70,6 +74,18 @@ final class NotificationScheduler {
     /// Re-reads the permission; called on every sync and when Settings opens.
     func refreshAuthorization() async {
         authorization = await center.notificationSettings().authorizationStatus
+        isAuthorizationKnown = true
+    }
+
+    /// Asks for the permission when this device has never been asked. The
+    /// toggle that asks lives in the form, on the device the reminder was
+    /// set on; a reminder synced from another device scheduled nothing
+    /// here while its row promised a date.
+    func requestAuthorizationIfUndetermined() async {
+        if LaunchOptions.current.inMemory { return }
+        await refreshAuthorization()
+        guard authorization == .notDetermined else { return }
+        _ = await requestAuthorization()
     }
 
     /// Replaces all pending charge reminders. Pass `enabled: false` to clear.

@@ -270,6 +270,11 @@ struct RootTabView: View {
         // With the lock on, widgets and reminders hide names and amounts.
         let discreet = lock.isEnabled
         WidgetSnapshotWriter.update(expenses: expenses, discreet: discreet, converter: converter)
+        // A reminder set on another device arrives by sync and never asked
+        // this device for the permission; ask once, the first time one is seen.
+        if expenses.contains(where: { $0.isActive && $0.reminderDate != nil }) {
+            await NotificationScheduler.shared.requestAuthorizationIfUndetermined()
+        }
         await NotificationScheduler.shared.reschedule(for: expenses, enabled: remindersEnabled, discreet: discreet, hour: DeviceSettings.validReminderHour(reminderHour))
     }
 }

@@ -34,4 +34,18 @@ final class ExpenseRowDetailTests: XCTestCase {
         XCTAssertNotEqual(reminded, later, "a changed field rebuilds the text")
         XCTAssertTrue(reminded.contains("Notifies"), reminded)
     }
+
+    /// A reminder synced from another device is a date this device can't
+    /// keep while the permission is missing; the row says so instead.
+    func testWithoutThePermissionTheLineSaysNotificationsOff() {
+        let noon = calendar.date(from: DateComponents(year: 2026, month: 3, day: 2, hour: 12))!
+        let gym = Expense(name: "Gym", amount: 40, category: .health, cadence: .monthly, dueDay: 20, reminderDate: calendar.date(byAdding: .day, value: 6, to: noon))
+        let allowed = ExpenseRowDetail.text(for: gym, showsCategory: false, now: noon)
+        XCTAssertTrue(allowed.contains("Notifies"), allowed)
+
+        let blocked = ExpenseRowDetail.text(for: gym, showsCategory: false, canNotify: false, now: noon)
+        XCTAssertFalse(blocked.contains("Notifies"), blocked)
+        XCTAssertTrue(blocked.hasSuffix("Notifications off"), blocked)
+        XCTAssertEqual(ExpenseRowDetail.text(for: gym, showsCategory: false, now: noon), allowed, "the permission is part of what the kept text depends on")
+    }
 }

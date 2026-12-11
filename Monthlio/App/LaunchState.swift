@@ -22,6 +22,10 @@ final class LaunchState {
     /// `DeviceSettings.migrateIfNeeded` one release after 1.5 has reached
     /// every active device (README, shipping checklist); the model fields stay.
     var mergedLegacyFlags: (lock: Bool, reminders: Bool) = (false, false)
+    /// Why the 1.3 group store couldn't be merged into the app's store on
+    /// this launch; RootTabView tells the user, and the merge is tried
+    /// again next launch.
+    var groupMergeFailure: String?
     /// The lock was on but this device no longer has a passcode; RootTabView
     /// tells the user once.
     var lockTurnedOffForMissingPasscode = false

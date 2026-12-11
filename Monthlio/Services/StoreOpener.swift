@@ -52,9 +52,10 @@ enum StoreOpener {
     }
 
     /// One pass through the ladder: CloudKit with the plan, CloudKit without,
-    /// local with, local without.
-    static func openStore(at storeURL: URL, cloud wantsCloud: Bool, schema: Schema) -> (container: ModelContainer?, isCloud: Bool, cloudFailure: String?) {
+    /// local with, local without. `error` is the last rung's, when none held.
+    static func openStore(at storeURL: URL, cloud wantsCloud: Bool, schema: Schema) -> (container: ModelContainer?, isCloud: Bool, cloudFailure: String?, error: Error?) {
         var cloudFailure: String?
+        var lastError: Error?
         func attempt(_ configuration: ModelConfiguration, label: String, plan: Bool) -> ModelContainer? {
             do {
                 return plan
@@ -63,16 +64,20 @@ enum StoreOpener {
             } catch {
                 log.error("Couldn't open the \(label, privacy: .public) store (plan \(plan)): \(error.localizedDescription, privacy: .public)")
                 if label == "iCloud" { cloudFailure = error.localizedDescription }
+                lastError = error
                 return nil
             }
         }
         if wantsCloud {
             let cloud = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .automatic)
             if let container = attempt(cloud, label: "iCloud", plan: true) ?? attempt(cloud, label: "iCloud", plan: false) {
-                return (container, true, nil)
+                return (container, true, nil, nil)
             }
         }
         let local = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
-        return (attempt(local, label: "local", plan: true) ?? attempt(local, label: "local", plan: false), false, cloudFailure)
+        if let container = attempt(local, label: "local", plan: true) ?? attempt(local, label: "local", plan: false) {
+            return (container, false, cloudFailure, nil)
+        }
+        return (nil, false, cloudFailure, lastError)
     }
 }

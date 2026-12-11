@@ -21,6 +21,7 @@ struct MonthlioApp: App {
         if !options.inMemory {
             let adoption = MonthlioApp.adoptGroupStoreIfNeeded()
             launch.mergedLegacyFlags = (adoption.legacyLock, adoption.legacyReminders)
+            launch.groupMergeFailure = adoption.mergeFailure
         }
         var storeExists = MonthlioApp.defaultStoreExists
         #if DEBUG
@@ -115,6 +116,9 @@ struct MonthlioApp: App {
         /// The lock and reminder flags a merged store carried.
         var legacyLock = false
         var legacyReminders = false
+        /// Why a merge failed, when it did. The group store stays where it
+        /// is and the merge is tried again at the next launch.
+        var mergeFailure: String?
     }
 
     @MainActor
@@ -183,28 +187,38 @@ struct MonthlioApp: App {
 
     /// Copies every row the group store has and the app store lacks (same
     /// UUID, category, rate or month) into the app store, then renames the
-    /// group store so this runs once. Both stores are opened without
-    /// CloudKit; the app store syncs the merged rows afterwards, and the
-    /// launch dedupe collapses any copy iCloud sends back.
+    /// group store so this runs once. Both stores are opened through the
+    /// opener's ladder (with the migration plan, then without) and never
+    /// through CloudKit: an app store from 1.0 build 1 matches no version in
+    /// the plan, and opened with the plan alone it made the merge fail, and
+    /// be retried, at every launch while the 1.3 rows sat in the group file.
+    /// The app store syncs the merged rows afterwards, and the launch dedupe
+    /// collapses any copy iCloud sends back.
     @MainActor
     private static func mergeGroupStore(at groupURL: URL, into appURL: URL) -> GroupStoreAdoption {
         var adoption = GroupStoreAdoption(adopted: true)
         do {
-            let source = try ModelContainer(for: schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: groupURL, cloudKitDatabase: .none)])
+            let source = try openForMerge(at: groupURL)
             let document = try BackupService.document(from: source.mainContext)
             if let settings = document.settings {
                 adoption.legacyLock = settings.requireAuthentication
                 adoption.legacyReminders = settings.notificationsEnabled
             }
-            let target = try ModelContainer(for: schema, migrationPlan: MonthlioMigrationPlan.self, configurations: [ModelConfiguration(url: appURL, cloudKitDatabase: .none)])
+            let target = try openForMerge(at: appURL)
             let summary = try BackupService.restore(document, into: target.mainContext, mode: .merge)
             log.notice("Merged the group store into the app store: \(summary.expensesAdded) expenses, \(summary.budgetsAdded) budgets, \(summary.ratesAdded) rates, \(summary.snapshotsAdded) months")
         } catch {
             log.fault("Couldn't merge the group store: \(error.localizedDescription, privacy: .public)")
-            return GroupStoreAdoption()
+            return GroupStoreAdoption(mergeFailure: error.localizedDescription)
         }
         setAsideStore(in: groupURL.deletingLastPathComponent(), label: "merged")
         return adoption
+    }
+
+    private static func openForMerge(at url: URL) throws -> ModelContainer {
+        let attempt = StoreOpener.openStore(at: url, cloud: false, schema: schema)
+        if let container = attempt.container { return container }
+        throw attempt.error ?? CocoaError(.fileReadUnknown)
     }
 
     /// Renames `default.store` and its journal files to a timestamped

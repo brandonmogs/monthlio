@@ -101,6 +101,56 @@ final class StoreLocationTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: group.appending(path: "default.store").path), "the database stays until its journals have moved")
     }
 
+    /// The app store a 1.0 build 1 install wrote matches no version in the
+    /// migration plan. Opened with the plan alone, the merge failed and was
+    /// retried at every launch while the 1.3 rows sat in the group file.
+    func testAnUnversionedAppStoreStillTakesTheMerge() throws {
+        let group = directory.appending(path: "group")
+        let app = directory.appending(path: "app")
+        try FileManager.default.createDirectory(at: group, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        let appURL = app.appending(path: "default.store")
+        let groupURL = group.appending(path: "default.store")
+        do {
+            let plain = Schema([MonthlioSchemaV1.Expense.self, MonthlioSchemaV1.AppSettings.self, MonthlioSchemaV1.CategoryBudget.self, MonthlioSchemaV1.MonthSnapshot.self, MonthlioSchemaV1.ExchangeRate.self])
+            let old = try ModelContainer(for: plain, configurations: [ModelConfiguration(url: appURL, cloudKitDatabase: .none)])
+            old.mainContext.insert(MonthlioSchemaV1.Expense(name: "Rent", amount: 1850, category: .housing))
+            try old.mainContext.save()
+        }
+        do {
+            let container = try ModelContainer(for: MonthlioApp.schema, configurations: [ModelConfiguration(url: groupURL, cloudKitDatabase: .none)])
+            container.mainContext.insert(Expense(name: "Gym", amount: 45, category: .health))
+            try container.mainContext.save()
+        }
+
+        let adoption = MonthlioApp.adoptGroupStoreIfNeeded(appURL: appURL, groupURL: groupURL)
+
+        XCTAssertTrue(adoption.adopted)
+        XCTAssertNil(adoption.mergeFailure)
+        let merged = StoreOpener.open(at: appURL, cloud: false, schema: MonthlioApp.schema)
+        XCTAssertEqual(try merged.container.mainContext.fetch(FetchDescriptor<Expense>(sortBy: [SortDescriptor(\.name)])).map(\.name), ["Gym", "Rent"])
+        XCTAssertTrue(try names(in: group).contains { $0.hasPrefix("default.store.merged-") })
+    }
+
+    func testAGroupStoreThatCannotBeReadIsReportedAndLeftForNextLaunch() throws {
+        let group = directory.appending(path: "group")
+        let app = directory.appending(path: "app")
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        let appURL = app.appending(path: "default.store")
+        do {
+            let container = try ModelContainer(for: MonthlioApp.schema, configurations: [ModelConfiguration(url: appURL, cloudKitDatabase: .none)])
+            container.mainContext.insert(Expense(name: "Rent", amount: 1850, category: .housing))
+            try container.mainContext.save()
+        }
+        try write("default.store", in: group, contents: "not a database")
+
+        let adoption = MonthlioApp.adoptGroupStoreIfNeeded(appURL: appURL, groupURL: group.appending(path: "default.store"))
+
+        XCTAssertFalse(adoption.adopted)
+        XCTAssertNotNil(adoption.mergeFailure, "the user is told")
+        XCTAssertEqual(try names(in: group), ["default.store"], "nothing is moved or deleted")
+    }
+
     func testBothStoresMergeIntoTheAppStore() throws {
         let group = directory.appending(path: "group")
         let app = directory.appending(path: "app")

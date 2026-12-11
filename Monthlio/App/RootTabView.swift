@@ -18,6 +18,7 @@ struct RootTabView: View {
     @State private var selectedTab = Tab.initial
     @Environment(LaunchState.self) private var launch
     @State private var showingRecoveryNotice = false
+    @State private var showingMergeNotice = false
     @State private var showingLockNotice = false
     private let syncStatus = SyncStatusMonitor.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
@@ -85,12 +86,18 @@ struct RootTabView: View {
             // What launch found out is told once, when the root first appears.
             .onAppear {
                 showingRecoveryNotice = launch.storeRecoveryNotice != nil
+                showingMergeNotice = launch.groupMergeFailure != nil
                 showingLockNotice = launch.lockTurnedOffForMissingPasscode
             }
             .alert("Monthlio couldn't open your data", isPresented: $showingRecoveryNotice) {
                 Button("OK") {}
             } message: {
                 Text(launch.storeRecoveryNotice?.message ?? "")
+            }
+            .alert("Some of your data couldn't be merged", isPresented: $showingMergeNotice) {
+                Button("OK") {}
+            } message: {
+                Text("Expenses added while Monthlio 1.3 was installed are in a second data file on this device that couldn't be read (\(launch.groupMergeFailure ?? "")). Nothing was deleted; Monthlio will try again the next time it opens.")
             }
             .alert("The app lock is off", isPresented: $showingLockNotice) {
                 Button("OK") {}

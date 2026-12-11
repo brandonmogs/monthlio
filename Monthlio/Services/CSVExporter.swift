@@ -33,7 +33,7 @@ enum CSVExporter {
         fields.append(expense.isActive ? "true" : "false")
         fields.append(expense.notes ?? "")
         fields.append(expense.createdAt.formatted(.iso8601))
-        fields.append((expense.oneTimeDate ?? expense.chargeDate).map(chargeDay) ?? "")
+        fields.append((expense.oneTimeDate ?? expense.chargeDate.map { ChargeDay.local($0) }).map(chargeDay) ?? "")
         fields.append(expense.colorHex ?? "")
         return fields.map(escape).joined(separator: ",")
     }

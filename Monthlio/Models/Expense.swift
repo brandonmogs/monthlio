@@ -23,11 +23,12 @@ extension MonthlioSchemaV3 {
         var cadenceRaw: String = Cadence.monthly.rawValue
         /// Day of month (1–31) the charge hits, if known. Unused for one-time.
         var dueDay: Int?
-        /// A date this charge hits. For a one-time expense it is the only
-        /// charge (nil, on rows from before the field, means `createdAt`). For
-        /// recurring cadences it is a known charge date the timeline steps
-        /// from, which weekly, biweekly, quarterly and yearly need; monthly
-        /// uses `dueDay` instead.
+        /// The day this charge hits, stored as a civil day (`ChargeDay`: noon
+        /// UTC of the day, read back by its UTC calendar day in any zone).
+        /// For a one-time expense it is the only charge (nil, on rows from
+        /// before the field, means `createdAt`). For recurring cadences it is
+        /// a known charge date the timeline steps from, which weekly,
+        /// biweekly, quarterly and yearly need; monthly uses `dueDay` instead.
         var chargeDate: Date?
         /// Paused or cancelled expenses stay in history but drop out of totals.
         var isActive: Bool = true
@@ -138,6 +139,22 @@ extension Expense {
         guard let rows = try? context.fetch(descriptor), !rows.isEmpty else { return }
         for row in rows { row.currencyCode = base }
         context.saveReporting("the currency backfill")
+    }
+
+    /// One-time migration: charge dates written as local noon (1.4 to 1.6)
+    /// become civil days, read in this device's zone, which is how they
+    /// were read until now. Runs at every launch and finds nothing to do
+    /// after the first, apart from rows a device still on 1.6 synced since.
+    static func adoptCivilChargeDays(in context: ModelContext) {
+        let descriptor = FetchDescriptor<Expense>(predicate: #Predicate { $0.chargeDate != nil })
+        guard let rows = try? context.fetch(descriptor) else { return }
+        var changed = false
+        for row in rows {
+            guard let date = row.chargeDate, !ChargeDay.isCivil(date) else { continue }
+            row.chargeDate = ChargeDay.stored(date)
+            changed = true
+        }
+        if changed { context.saveReporting("the charge dates") }
     }
 }
 

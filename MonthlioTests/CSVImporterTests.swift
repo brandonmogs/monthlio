@@ -41,7 +41,8 @@ final class CSVImporterTests: XCTestCase {
         XCTAssertEqual(preview.expenses[1].notes, "renews in May")
         XCTAssertNotNil(preview.expenses[0].createdAt)
         let chargeDate = try XCTUnwrap(preview.expenses[3].chargeDate)
-        XCTAssertTrue(Calendar.current.isDate(chargeDate, inSameDayAs: expenses[3].chargeDate!), "a one-time expense keeps its charge month")
+        XCTAssertTrue(ChargeDay.isCivil(chargeDate), "charge dates are stored as civil days")
+        XCTAssertTrue(Calendar.current.isDate(ChargeDay.local(chargeDate), inSameDayAs: expenses[3].chargeDate!), "a one-time expense keeps its charge day")
     }
 
     func testEuropeanExportsWithSemicolonsAndDotThousandsImportCorrectly() throws {
@@ -125,7 +126,8 @@ final class CSVImporterTests: XCTestCase {
         let preview = try CSVImporter.preview("Name,Amount,Billing,Next Payment\nInsurance,420,quarterly,2026-10-15\nTicket,30,once,2026-10-20\n", baseCurrency: "USD")
         XCTAssertEqual(preview.expenses[0].dueDay, 15)
         let anchor = try XCTUnwrap(preview.expenses[0].chargeDate)
-        XCTAssertEqual(Calendar.current.dateComponents([.year, .month, .day], from: anchor).day, 15)
+        XCTAssertTrue(ChargeDay.isCivil(anchor))
+        XCTAssertEqual(Calendar.current.dateComponents([.year, .month, .day], from: ChargeDay.local(anchor)).day, 15)
         XCTAssertNil(preview.expenses[1].dueDay)
         XCTAssertNotNil(preview.expenses[1].chargeDate)
     }

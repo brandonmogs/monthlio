@@ -18,18 +18,22 @@ extension ExpenseCosting {
         cadence.monthlyEquivalent(of: amount)
     }
 
-    /// The single day a one-time expense hits. Nil for recurring cadences.
-    var oneTimeDate: Date? {
+    /// The single day a one-time expense hits, as a date in `calendar`
+    /// (`chargeDate` is a civil day, see `ChargeDay`). Nil for recurring
+    /// cadences.
+    func oneTimeDate(calendar: Calendar) -> Date? {
         guard cadence == .oneTime else { return nil }
-        return chargeDate ?? createdAt
+        return chargeDate.map { ChargeDay.local($0, calendar: calendar) } ?? createdAt
     }
+
+    var oneTimeDate: Date? { oneTimeDate(calendar: .gregorianLocal) }
 
     /// Whether this expense contributes to the month containing `date`.
     /// Recurring expenses always do while active; one-time expenses only in
     /// the month they hit.
     func counts(inMonthOf date: Date, calendar: Calendar = .gregorianLocal) -> Bool {
         guard isActive else { return false }
-        guard let oneTimeDate else { return true }
+        guard let oneTimeDate = oneTimeDate(calendar: calendar) else { return true }
         return calendar.isDate(oneTimeDate, equalTo: date, toGranularity: .month)
     }
 }

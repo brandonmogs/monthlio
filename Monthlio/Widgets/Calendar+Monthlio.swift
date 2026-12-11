@@ -12,9 +12,10 @@ extension Calendar {
         return calendar
     }
 
-    /// Noon of the day containing `date`. Charge dates are days, and a
-    /// day stored at midnight becomes the day before when the device
-    /// moves east; noon stays the same day in every time zone.
+    /// Noon of the day containing `date`: a day read from a file lands
+    /// here before it is stored as a civil day (`ChargeDay`). Noon holds
+    /// the day for a time-zone difference of up to 11 hours, as far as a
+    /// local instant can; the civil day holds it everywhere.
     func noon(of date: Date) -> Date {
         self.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }

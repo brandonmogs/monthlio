@@ -32,10 +32,11 @@ enum UpcomingChargeCalculator {
         canPlace(cadence: expense.cadence, dueDay: expense.dueDay, anchor: scheduleAnchor(for: expense))
     }
 
-    /// The date a schedule steps from: a one-time charge's date, or the
-    /// known charge date of a recurring expense.
-    static func scheduleAnchor(for expense: Expense) -> Date? {
-        expense.cadence == .oneTime ? expense.oneTimeDate : expense.chargeDate
+    /// The date a schedule steps from, in `calendar`: a one-time charge's
+    /// day, or the known charge day of a recurring expense (`chargeDate` is
+    /// a civil day, see `ChargeDay`).
+    static func scheduleAnchor(for expense: Expense, calendar: Calendar = .gregorianLocal) -> Date? {
+        expense.cadence == .oneTime ? expense.oneTimeDate(calendar: calendar) : expense.chargeDate.map { ChargeDay.local($0, calendar: calendar) }
     }
 
     /// Dates a charge hits in the `days`-day window starting at `start`
@@ -64,7 +65,7 @@ enum UpcomingChargeCalculator {
     }
 
     static func occurrences(for expense: Expense, from start: Date = .now, days: Int = windowDays, calendar: Calendar = .gregorianLocal) -> [Date] {
-        occurrences(cadence: expense.cadence, dueDay: expense.dueDay, anchor: scheduleAnchor(for: expense), from: start, days: days, calendar: calendar)
+        occurrences(cadence: expense.cadence, dueDay: expense.dueDay, anchor: scheduleAnchor(for: expense, calendar: calendar), from: start, days: days, calendar: calendar)
     }
 
     /// The single date a one-time charge hits, if it falls in the window.
@@ -96,7 +97,7 @@ enum UpcomingChargeCalculator {
     }
 
     static func nextCharge(for expense: Expense, after start: Date = .now, calendar: Calendar = .gregorianLocal) -> Date? {
-        nextCharge(cadence: expense.cadence, dueDay: expense.dueDay, anchor: scheduleAnchor(for: expense), after: start, calendar: calendar)
+        nextCharge(cadence: expense.cadence, dueDay: expense.dueDay, anchor: scheduleAnchor(for: expense, calendar: calendar), after: start, calendar: calendar)
     }
 
     /// All charges in the window across active expenses, sorted by date then amount.

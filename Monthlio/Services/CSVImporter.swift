@@ -129,7 +129,7 @@ enum CSVImporter {
                 isActive: cell(.active).flatMap(parseActive) ?? true,
                 notes: cell(.notes).map(MoneyLimits.clampedNotes).flatMap { $0.isEmpty ? nil : $0 },
                 createdAt: cell(.created).flatMap(parseDate),
-                chargeDate: cell(.chargeDate).flatMap(parseDate) ?? dueDate,
+                chargeDate: (cell(.chargeDate).flatMap(parseDate) ?? dueDate).map { ChargeDay.stored($0) },
                 colorHex: ExpenseColor.canonicalHex(cell(.color))
             ))
         }
@@ -148,7 +148,7 @@ enum CSVImporter {
                 category: item.category,
                 cadence: item.cadence,
                 dueDay: item.dueDay,
-                chargeDate: item.cadence == .oneTime ? (item.chargeDate ?? item.createdAt ?? .now) : item.chargeDate,
+                chargeDate: item.cadence == .oneTime ? (item.chargeDate ?? ChargeDay.stored(item.createdAt ?? .now)) : item.chargeDate,
                 isActive: item.isActive,
                 notes: item.notes,
                 createdAt: item.createdAt ?? .now,
@@ -330,8 +330,8 @@ enum CSVImporter {
         let text = raw.trimmingCharacters(in: .whitespaces)
         if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text) { return date }
         if let date = try? Date.ISO8601FormatStyle().parse(text) { return date }
-        // A bare day is stored at local noon, like the form does, so it stays
-        // the same day in every time zone.
+        // A bare day is read at local noon, the day it names here; a charge
+        // date is then stored as a civil day (`ChargeDay`) by `preview`.
         return dayFormatter.date(from: text).map(Calendar.gregorianLocal.noon)
     }
 

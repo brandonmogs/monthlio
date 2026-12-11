@@ -47,6 +47,7 @@ struct MonthlioApp: App {
         let baseCode = settings?.resolvedBaseCurrencyCode ?? CurrencyFormat.localeCode
         CurrencyFormat.baseCode = baseCode
         Expense.backfillCurrencyCodes(in: container.mainContext, base: baseCode)
+        Expense.adoptCivilChargeDays(in: container.mainContext)
         ExchangeRate.backfillBaseCodes(in: container.mainContext, base: baseCode)
 
         // The lock and reminders are device settings; adopt what the synced

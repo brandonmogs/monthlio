@@ -46,12 +46,15 @@ final class ExpenseFormViewModel {
         currencyCode = expense?.currencyCode ?? CurrencyFormat.baseCode
         category = expense?.category ?? .subscriptions
         cadence = expense?.cadence ?? .monthly
+        // Charge dates are stored as civil days; the form works in the
+        // device's calendar (`ChargeDay`).
+        let chargeDay = expense?.chargeDate.map { ChargeDay.local($0) }
         // A monthly expense imported with a charge date but no due day is
         // edited as its day of month, so saving doesn't lose the schedule.
         let importedDay = expense
-            .flatMap { $0.cadence == .monthly && $0.dueDay == nil ? $0.chargeDate : nil }
+            .flatMap { $0.cadence == .monthly && $0.dueDay == nil ? chargeDay : nil }
             .map { Calendar.gregorianLocal.component(.day, from: $0) }
-        let anchorDay = expense?.chargeDate.map { Calendar.gregorianLocal.component(.day, from: $0) }
+        let anchorDay = chargeDay.map { Calendar.gregorianLocal.component(.day, from: $0) }
         hasDueDay = expense?.dueDay != nil || importedDay != nil
         // Switching a dated schedule to monthly offers its day of month.
         dueDay = expense?.dueDay ?? importedDay ?? anchorDay ?? 1
@@ -64,7 +67,7 @@ final class ExpenseFormViewModel {
         }
         // A one-time row from before charge dates existed hits on the day it
         // was created; seeding today would move it on an unrelated edit.
-        chargeDate = expense?.chargeDate ?? expense?.oneTimeDate ?? dayOnlyAnchor ?? .now
+        chargeDate = chargeDay ?? expense?.oneTimeDate ?? dayOnlyAnchor ?? .now
         hasChargeDate = (expense?.cadence.isRecurring ?? false) && expense?.chargeDate != nil
         notes = expense?.notes ?? ""
         isActive = expense?.isActive ?? true
@@ -161,15 +164,16 @@ final class ExpenseFormViewModel {
         case .oneTime: chargeDate
         // An imported "next payment" date months away stays until the
         // schedule itself is edited; the form has no field for it.
-        case .monthly: existing?.cadence == .monthly && existing?.dueDay == resolvedDueDay ? existing?.chargeDate : nil
+        case .monthly: existing?.cadence == .monthly && existing?.dueDay == resolvedDueDay ? existing?.chargeDate.map { ChargeDay.local($0) } : nil
         case .weekly, .biweekly, .quarterly, .yearly: hasChargeDate ? chargeDate : nil
         }
     }
 
-    /// What is written: the picked day at local noon, so a trip across
-    /// time zones can't shift the schedule or a one-time charge's month.
+    /// What is written: the picked day as a civil day (`ChargeDay`), so a
+    /// trip across time zones, or a second device in a distant one, can't
+    /// shift the schedule or a one-time charge's month.
     var storedChargeDate: Date? {
-        resolvedChargeDate.map(Calendar.gregorianLocal.noon)
+        resolvedChargeDate.map { ChargeDay.stored($0) }
     }
 
     /// The next date this schedule hits, for the form's footer.

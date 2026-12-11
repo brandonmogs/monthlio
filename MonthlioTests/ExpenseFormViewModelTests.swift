@@ -61,7 +61,7 @@ final class ExpenseFormViewModelTests: XCTestCase {
 
         let saved = try XCTUnwrap(try container.mainContext.fetch(FetchDescriptor<Expense>()).first)
         let picked = Date(timeIntervalSince1970: 1_800_000_000)
-        XCTAssertEqual(saved.chargeDate, Calendar.gregorianLocal.noon(of: picked), "stored at local noon so the day holds in every time zone")
+        XCTAssertEqual(saved.chargeDate, ChargeDay.stored(picked), "stored as a civil day so it holds in every time zone")
         XCTAssertNil(saved.dueDay, "a yearly charge is placed by its date, not a day of month")
         XCTAssertNotNil(vm.nextChargeDate)
 
@@ -186,7 +186,7 @@ final class ExpenseFormViewModelTests: XCTestCase {
         vm.name = "Concert tickets"
         XCTAssertTrue(try vm.save(in: container.mainContext))
 
-        let day = try XCTUnwrap(tickets.chargeDate)
+        let day = try XCTUnwrap(tickets.chargeDate.map { ChargeDay.local($0) })
         XCTAssertTrue(Calendar.gregorianLocal.isDate(day, inSameDayAs: created), "a name edit must not move the charge to today")
         XCTAssertFalse(tickets.counts(inMonthOf: .now))
     }

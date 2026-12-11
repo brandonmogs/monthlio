@@ -91,7 +91,7 @@ final class NotificationSchedulerTests: XCTestCase {
         XCTAssertEqual(later, [date(2026, 12, 20, 9, 30), date(2027, 1, 20, 9, 30)], "it keeps going after the chosen day")
 
         let weekly = Expense(name: "Groceries", amount: 120, currencyCode: "USD", category: .food, cadence: .weekly, chargeDate: date(2026, 10, 9), reminderDate: date(2026, 10, 8, 20, 0))
-        XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: weekly, from: date(2026, 10, 7), calendar: calendar), [date(2026, 10, 8, 20), date(2026, 10, 15, 20)])
+        XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: weekly, from: date(2026, 10, 7), calendar: calendar).prefix(2), [date(2026, 10, 8, 20), date(2026, 10, 15, 20)])
 
         let paused = Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 20, isActive: false, reminderDate: date(2026, 10, 20, 9, 30))
         XCTAssertTrue(NotificationScheduler.reminderOccurrences(for: paused, from: date(2026, 10, 7), calendar: calendar).isEmpty, "a paused expense is quiet")
@@ -112,12 +112,30 @@ final class NotificationSchedulerTests: XCTestCase {
         // A weekly expense charged on Fridays, reminded on Thursdays.
         let groceries = Expense(name: "Groceries", amount: 120, currencyCode: "USD", category: .food, cadence: .weekly, chargeDate: date(2026, 10, 9), reminderDate: date(2026, 10, 8, 20))
         XCTAssertEqual(NotificationScheduler.reminderLead(for: groceries, calendar: calendar), 1)
-        XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: groceries, from: date(2026, 10, 7), calendar: calendar), [date(2026, 10, 8, 20), date(2026, 10, 15, 20)])
+        XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: groceries, from: date(2026, 10, 7), calendar: calendar).prefix(2), [date(2026, 10, 8, 20), date(2026, 10, 15, 20)])
 
         // Far from any charge the reminder is its own schedule, as before.
         let loose = Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 20, reminderDate: date(2026, 10, 1, 9, 30))
         XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: loose, from: date(2026, 9, 7), calendar: calendar), [date(2026, 10, 1, 9, 30), date(2026, 11, 1, 9, 30)])
         XCTAssertNil(NotificationScheduler.reminderLead(for: loose, calendar: calendar))
+    }
+
+    /// Two requests per expense, whatever the cadence, covered a weekly
+    /// reminder for two weeks without a launch while the day-before
+    /// reminders for the same expense covered 45 days.
+    func testAWeeklyReminderCoversSixWeeksWithoutALaunch() {
+        let weekly = Expense(name: "Groceries", amount: 120, currencyCode: "USD", category: .food, cadence: .weekly, chargeDate: date(2026, 10, 9), reminderDate: date(2026, 10, 8, 20))
+        let dates = NotificationScheduler.reminderOccurrences(for: weekly, from: date(2026, 10, 7), calendar: calendar)
+        XCTAssertEqual(dates.count, 7)
+        XCTAssertEqual(dates.last, date(2026, 11, 19, 20), "six weeks after the first")
+        let requests = NotificationScheduler.allRequests(for: [weekly], enabled: false, now: date(2026, 10, 7), discreet: false, calendar: calendar)
+        XCTAssertEqual(requests.count, 7)
+
+        let fortnightly = Expense(name: "Cleaner", amount: 80, currencyCode: "USD", category: .other, cadence: .biweekly, chargeDate: date(2026, 10, 9), reminderDate: date(2026, 10, 8, 20))
+        XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: fortnightly, from: date(2026, 10, 7), calendar: calendar).count, 4)
+
+        let yearly = Expense(name: "Domain", amount: 12, currencyCode: "USD", category: .other, cadence: .yearly, chargeDate: date(2026, 12, 1), reminderDate: date(2026, 11, 24, 9))
+        XCTAssertEqual(NotificationScheduler.reminderOccurrences(for: yearly, from: date(2026, 10, 7), calendar: calendar).count, 1, "a year away is one request")
     }
 
     func testExpenseNotificationsDoNotNeedTheDayBeforeSetting() {

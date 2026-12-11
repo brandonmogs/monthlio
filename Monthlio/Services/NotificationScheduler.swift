@@ -31,8 +31,20 @@ final class NotificationScheduler {
     /// How far ahead an expense's own notification is scheduled. A one-off
     /// months away must not wait for a launch within the charge window.
     nonisolated static let expenseLookaheadDays = 400
-    /// Pending requests per expense for a repeating notification.
-    nonisolated static let expenseRequestsEach = 2
+    /// Pending requests per expense for a repeating notification, by how
+    /// often it fires: enough that a weekly reminder doesn't go silent
+    /// after two weeks without a launch, as two of everything did, while
+    /// the monthly and slower ones, whose charges the day-before reminders
+    /// cover for 45 days anyway, don't crowd the cap. `allRequests` keeps
+    /// the soonest `maxPending` of all of them.
+    nonisolated static func expenseRequestsEach(for cadence: Cadence) -> Int {
+        switch cadence {
+        case .weekly: 7
+        case .biweekly: 4
+        case .monthly: 2
+        case .quarterly, .yearly, .oneTime: 1
+        }
+    }
     /// How far ahead of its charge a reminder may sit and still mean "this
     /// many days before each charge" rather than a schedule of its own.
     nonisolated static let maxReminderLeadDays = 14
@@ -111,7 +123,8 @@ final class NotificationScheduler {
     /// 12th to the 20th moves the reminder too. Further away, or with no
     /// schedule to follow (a weekly expense without a charge date), it
     /// repeats with the cadence from the chosen day, as before.
-    nonisolated static func reminderOccurrences(for expense: Expense, from now: Date = .now, limit: Int = expenseRequestsEach, calendar: Calendar = .gregorianLocal) -> [Date] {
+    nonisolated static func reminderOccurrences(for expense: Expense, from now: Date = .now, limit: Int? = nil, calendar: Calendar = .gregorianLocal) -> [Date] {
+        let limit = limit ?? expenseRequestsEach(for: expense.cadence)
         guard let reminderDate = expense.reminderDate, expense.isActive, limit > 0 else { return [] }
         guard expense.cadence.isRecurring else { return reminderDate > now ? [reminderDate] : [] }
         let time = calendar.dateComponents([.hour, .minute], from: reminderDate)

@@ -17,15 +17,31 @@ enum CSVParser {
         return best.0
     }
 
+    /// A row and the line it starts on, counted through blank lines and
+    /// the line breaks inside quoted fields, so a skipped row can be named
+    /// by the line the file shows. The importer counted rows after
+    /// filtering, so every blank line or multi-line field above a bad row
+    /// shifted its number.
+    struct Row: Equatable {
+        let line: Int
+        let fields: [String]
+    }
+
     static func parse(_ text: String, delimiter: Character = ",") -> [[String]] {
+        parseRows(text, delimiter: delimiter).map(\.fields)
+    }
+
+    static func parseRows(_ text: String, delimiter: Character = ",") -> [Row] {
         var input = Substring(text)
         if input.hasPrefix("\u{FEFF}") { input = input.dropFirst() }
 
-        var rows: [[String]] = []
+        var rows: [Row] = []
         var row: [String] = []
         var field = ""
         var inQuotes = false
         var index = input.startIndex
+        var line = 1
+        var rowStart = 1
 
         func endField() {
             row.append(field)
@@ -33,7 +49,7 @@ enum CSVParser {
         }
         func endRow() {
             endField()
-            if !(row.count == 1 && row[0].isEmpty) { rows.append(row) }
+            if !(row.count == 1 && row[0].isEmpty) { rows.append(Row(line: rowStart, fields: row)) }
             row = []
         }
 
@@ -50,6 +66,7 @@ enum CSVParser {
                     }
                 } else {
                     field.append(character)
+                    if character.isNewline { line += 1 }
                 }
             } else {
                 switch character {
@@ -59,6 +76,8 @@ enum CSVParser {
                     endField()
                 case _ where character.isNewline:
                     endRow()
+                    line += 1
+                    rowStart = line
                 default:
                     field.append(character)
                 }

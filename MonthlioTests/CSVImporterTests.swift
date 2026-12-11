@@ -157,6 +157,36 @@ final class CSVImporterTests: XCTestCase {
         XCTAssertEqual(preview.skipped.map(\.line), [2, 3, 5])
     }
 
+    /// "line N" counted the kept rows, so a blank line or a multi-line
+    /// quoted field above a bad row shifted its number.
+    func testSkippedRowsAreNamedByTheLineTheFileShows() throws {
+        let preview = try CSVImporter.preview("Name,Amount\n\n\"Multi\nline\",abc\nOK,5\nBad,x\n", baseCurrency: "USD")
+
+        XCTAssertEqual(preview.expenses.map(\.name), ["OK"])
+        XCTAssertEqual(preview.skipped.map(\.line), [3, 6])
+    }
+
+    /// Numbers and Excel write U+2212 for a minus in several locales, and
+    /// accounting formats wrap a negative in parentheses; both imported as
+    /// charges of the amount instead of being refused like "-12.50".
+    func testAUnicodeMinusAndAccountingParenthesesAreRefusedLikeAMinus() {
+        XCTAssertNil(CSVImporter.parseAmount("\u{2212}12.50").amount)
+        XCTAssertNil(CSVImporter.parseAmount("(12.50)").amount)
+        XCTAssertNil(CSVImporter.parseAmount("($12.50)").amount)
+        XCTAssertNil(CSVImporter.parseAmount("'\u{2212}12.50").amount)
+        XCTAssertEqual(CSVImporter.parseAmount("(12.50").amount, Decimal(string: "12.5"), "only a closed pair means negative")
+    }
+
+    /// In a file sniffed as comma-decimal, thousands take a dot, so the one
+    /// comma in "4,005" (a KWD price) is the decimal whatever the digit count.
+    func testOneCommaIsTheDecimalInACommaDecimalFile() throws {
+        XCTAssertEqual(CSVImporter.parseAmount("4,005", style: .commaDecimal).amount, Decimal(string: "4.005"))
+        XCTAssertEqual(CSVImporter.parseAmount("4,005", style: .dotDecimal).amount, 4005, "a dot-decimal file groups thousands with it")
+        XCTAssertEqual(CSVImporter.parseAmount("1,234,567", style: .commaDecimal).amount, 1234567, "two commas can only group")
+        let preview = try CSVImporter.preview("Name;Amount\nCoffee;12,50\nDinar;4,005\n", baseCurrency: "KWD")
+        XCTAssertEqual(preview.expenses.map(\.amount), [Decimal(string: "12.5"), Decimal(string: "4.005")])
+    }
+
     func testDetectsDuplicatesAgainstExistingExpenses() throws {
         let existing = [Expense(name: "Netflix", amount: Decimal(string: "15.49")!, category: .subscriptions, cadence: .monthly)]
         let preview = try CSVImporter.preview("Name,Amount,Cadence\n netflix ,15.49,monthly\nNetflix,15.49,yearly\n", baseCurrency: "USD", existing: existing)

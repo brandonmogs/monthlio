@@ -57,15 +57,15 @@ enum CSVImporter {
     // MARK: Preview
 
     static func preview(_ text: String, baseCurrency: String, existing: [Expense] = []) throws -> CSVImportPreview {
-        let rows = CSVParser.parse(text, delimiter: CSVParser.sniffDelimiter(text)).filter { row in row.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty } }
+        let rows = CSVParser.parseRows(text, delimiter: CSVParser.sniffDelimiter(text)).filter { row in row.fields.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty } }
         guard !rows.isEmpty else { throw CSVImportError.empty }
 
-        let columns = detectColumns(in: rows[0])
+        let columns = detectColumns(in: rows[0].fields)
         let hadHeader = columns != nil
         let mapping = columns ?? [.name: 0, .amount: 1]
         guard mapping[.name] != nil, let amountIndex = mapping[.amount] else { throw CSVImportError.noUsableColumns }
-        let style = amountStyle(of: rows, amountIndex: amountIndex, skippingHeader: hadHeader)
-        if !hadHeader, rows[0].count < 2 || parseAmount(rows[0][1], style: style).amount == nil {
+        let style = amountStyle(of: rows.map(\.fields), amountIndex: amountIndex, skippingHeader: hadHeader)
+        if !hadHeader, rows[0].fields.count < 2 || parseAmount(rows[0].fields[1], style: style).amount == nil {
             throw CSVImportError.noUsableColumns
         }
 
@@ -76,8 +76,10 @@ enum CSVImporter {
         var skipped: [CSVImportPreview.SkippedRow] = []
         var duplicates = 0
 
-        for (offset, row) in rows.enumerated() where hadHeader ? offset > 0 : true {
-            let line = offset + 1
+        for (offset, parsed) in rows.enumerated() where hadHeader ? offset > 0 : true {
+            let row = parsed.fields
+            // The line the file shows, not the row's place among the kept ones.
+            let line = parsed.line
             func cell(_ column: Column) -> String? {
                 guard let index = mapping[column], index < row.count else { return nil }
                 let value = unescapeFormula(row[index].trimmingCharacters(in: .whitespacesAndNewlines))
@@ -238,14 +240,18 @@ enum CSVImporter {
     }
 
     /// Reads "1,850.00", "$15.49", "1.234,56", "12,5", "1.234.567", "'-12.50"
-    /// (our own CSV escape). Negative, scientific and non-numeric values
-    /// come back nil.
+    /// (our own CSV escape). Negative (a minus of either kind, or accounting
+    /// parentheses), scientific and non-numeric values come back nil.
     static func parseAmount(_ raw: String, style: AmountStyle = .dotDecimal) -> (amount: Decimal?, currency: String?) {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("'") { text.removeFirst() }
         let currency = symbolCurrencies.first { text.contains($0.0) }?.1
         // "1.5e3" is not a price; stripping the letter would read it as 1.53.
         if text.range(of: #"[0-9][eE][+-]?[0-9]"#, options: .regularExpression) != nil { return (nil, currency) }
+        // "−12.50" (Numbers and Excel write U+2212 in several locales) and
+        // "(12.50)" are money owed back, refused like "-12.50"; the filter
+        // below would have kept only the digits and read a charge.
+        if text.contains("\u{2212}") || (text.hasPrefix("(") && text.hasSuffix(")")) { return (nil, currency) }
         var digits = String(text.filter { "0123456789.,-".contains($0) })
         guard !digits.isEmpty, !digits.contains("-") else { return (nil, currency) }
 
@@ -260,7 +266,11 @@ enum CSVImporter {
             }
         } else if commas > 0 {
             let parts = digits.split(separator: ",", omittingEmptySubsequences: false)
-            if parts.count == 2, (1...2).contains(parts[1].count) {
+            // One comma is the decimal separator in a comma-decimal file
+            // whatever follows it ("4,005" is a KWD price there, where
+            // thousands take a dot), and in any file when one or two digits
+            // follow ("12,5"); otherwise commas group thousands.
+            if parts.count == 2, style == .commaDecimal || (1...2).contains(parts[1].count) {
                 digits = digits.replacingOccurrences(of: ",", with: ".")
             } else {
                 digits.removeAll { $0 == "," }

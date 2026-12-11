@@ -49,6 +49,10 @@ final class CurrencyInputTests: XCTestCase {
         XCTAssertEqual(CurrencyInput.amount(from: "1.500", code: "USD", locale: enUS), Decimal(string: "1.5"))
         XCTAssertEqual(CurrencyInput.amount(from: "1,500", code: "USD", locale: enUS), 1500)
         XCTAssertEqual(CurrencyInput.amount(from: "1500,", code: "EUR", locale: deDE), 1500, "a decimal separator with nothing after it yet")
+        XCTAssertEqual(CurrencyInput.amount(from: "00.50", code: "USD", locale: enUS), Decimal(string: "0.5"))
+        XCTAssertEqual(CurrencyInput.amount(from: "4.005", code: "KWD", locale: enUS), Decimal(string: "4.005"), "every typed place is kept; the currency's minor units are applied on save")
+        XCTAssertEqual(CurrencyInput.amount(from: "USD 1,234,567.50", code: "USD", locale: Locale(identifier: "es_MX")), Decimal(string: "1234567.5"), "what iOS 17 shows for Mexican Spanish")
+        XCTAssertEqual(CurrencyInput.amount(from: "١٬٢٣٤٫٥", code: "KWD", locale: Locale(identifier: "ar_KW")), Decimal(string: "1234.5"), "digits of any script")
     }
 
     func testSignsParenthesesAndExponentsAreNotAnAmount() {

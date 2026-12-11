@@ -123,6 +123,11 @@ struct WidgetEntryContent: Equatable {
     var daysUntilNext: Int?
     /// The next few charges from `date`, `nextCharge` first.
     var upcoming: [WidgetSnapshot.Charge]
+    /// The large family's list: the charges within
+    /// `WidgetTimelineBuilder.listWindowDays` of `date`, the first
+    /// `listCount` of them, and how many there are in all.
+    var thirtyDays: [WidgetSnapshot.Charge] = []
+    var thirtyDayCount = 0
     var isDiscreet: Bool
     /// The app hasn't refreshed the snapshot in a long time.
     var isStale: Bool
@@ -136,6 +141,9 @@ struct WidgetEntryContent: Equatable {
             WidgetSnapshot.Charge(id: "rent", name: "Rent", amount: "1850", currencyCode: "USD", date: day(3), category: ExpenseCategory.housing.rawValue),
             WidgetSnapshot.Charge(id: "netflix", name: "Netflix", amount: "15.49", currencyCode: "USD", date: day(5), category: ExpenseCategory.subscriptions.rawValue),
             WidgetSnapshot.Charge(id: "electric", name: "Electric", amount: "95", currencyCode: "USD", date: day(9), category: ExpenseCategory.utilities.rawValue),
+            WidgetSnapshot.Charge(id: "gym", name: "Gym", amount: "45", currencyCode: "USD", date: day(12), category: ExpenseCategory.health.rawValue),
+            WidgetSnapshot.Charge(id: "phone", name: "Phone", amount: "60", currencyCode: "USD", date: day(15), category: ExpenseCategory.phone.rawValue),
+            WidgetSnapshot.Charge(id: "internet", name: "Internet", amount: "70", currencyCode: "USD", date: day(22), category: ExpenseCategory.utilities.rawValue),
         ]
         return WidgetEntryContent(
             date: now,
@@ -144,7 +152,9 @@ struct WidgetEntryContent: Equatable {
             activeCount: 13,
             nextCharge: charges[0],
             daysUntilNext: 3,
-            upcoming: charges,
+            upcoming: Array(charges.prefix(WidgetTimelineBuilder.upcomingCount)),
+            thirtyDays: charges,
+            thirtyDayCount: charges.count,
             isDiscreet: false,
             isStale: false,
             hasData: true
@@ -157,6 +167,10 @@ struct WidgetEntryContent: Equatable {
 enum WidgetTimelineBuilder {
     static let staleAfterDays = 60
     static let upcomingCount = 3
+    /// The large family lists the next 30 days, as the Upcoming tab does,
+    /// up to what fits.
+    static let listWindowDays = 30
+    static let listCount = 6
 
     /// One entry for now, then one per midnight for `days` days.
     static func entries(from snapshot: WidgetSnapshot?, now: Date = .now, days: Int = 14, calendar: Calendar = .gregorianLocal) -> [WidgetEntryContent] {
@@ -186,6 +200,8 @@ enum WidgetTimelineBuilder {
         let today = calendar.startOfDay(for: date)
         let upcoming = snapshot.charges.filter { calendar.startOfDay(for: $0.date) >= today }
         let next = upcoming.first
+        let windowEnd = calendar.date(byAdding: .day, value: listWindowDays, to: today) ?? today
+        let thirtyDays = upcoming.filter { calendar.startOfDay(for: $0.date) < windowEnd }
         let days = next.map { calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: $0.date)).day ?? 0 }
         let entryMonth = WidgetSnapshot.monthKey(for: date, calendar: calendar)
         let totalText: String
@@ -212,6 +228,8 @@ enum WidgetTimelineBuilder {
             nextCharge: next,
             daysUntilNext: days,
             upcoming: Array(upcoming.prefix(upcomingCount)),
+            thirtyDays: Array(thirtyDays.prefix(listCount)),
+            thirtyDayCount: thirtyDays.count,
             isDiscreet: snapshot.discreet,
             isStale: age > staleAfterDays,
             hasData: true

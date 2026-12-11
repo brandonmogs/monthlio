@@ -43,8 +43,8 @@ struct MonthlioWidget: Widget {
             MonthlioWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Upcoming & Total")
-        .description("Your next charge and your true monthly cost.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .description("Your next charge and your true monthly cost; the large size lists the next 30 days.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -64,6 +64,12 @@ struct MonthlioWidgetEntryView: View {
 }
 
 #Preview("Medium", as: .systemMedium) {
+    MonthlioWidget()
+} timeline: {
+    MonthlioWidgetEntry(date: .now, content: .placeholder())
+}
+
+#Preview("Large", as: .systemLarge) {
     MonthlioWidget()
 } timeline: {
     MonthlioWidgetEntry(date: .now, content: .placeholder())

@@ -19,6 +19,8 @@ struct MonthlioWidgetView: View {
             switch family {
             case .systemSmall:
                 SmallWidgetView(content: content)
+            case .systemLarge:
+                LargeWidgetView(content: content)
             case .accessoryCircular:
                 CircularWidgetView(content: content)
             case .accessoryRectangular:
@@ -75,13 +77,22 @@ private struct HiddenAmount: View {
 }
 
 private struct ChargeRow: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let content: WidgetEntryContent
     let charge: WidgetSnapshot.Charge
     var compact = false
 
+    /// In the tinted Home Screen mode every colour flattens to the tint
+    /// or to white; the tile keeps its shape as a faint square, and its
+    /// glyph, marked accentable in `CategoryTile`, takes the tint.
+    private var tileColor: Color? {
+        if renderingMode == .accented { return Color.primary.opacity(0.2) }
+        return content.isDiscreet ? nil : charge.color
+    }
+
     var body: some View {
         HStack(spacing: 8) {
-            CategoryTile(category: content.isDiscreet ? .other : charge.categoryValue, color: content.isDiscreet ? nil : charge.color, size: compact ? 22 : 26)
+            CategoryTile(category: content.isDiscreet ? .other : charge.categoryValue, color: tileColor, size: compact ? 22 : 26)
             VStack(alignment: .leading, spacing: 1) {
                 content.nameText(charge)
                     .font(compact ? .caption : .subheadline)
@@ -114,6 +125,7 @@ private struct EmptyContent: View {
             Image(systemName: "chart.pie")
                 .font(.title2)
                 .foregroundStyle(MonthlioBrand.green)
+                .widgetAccentable()
             Text("Add expenses in Monthlio to see them here.")
                 .font(.caption)
                 .multilineTextAlignment(.center)
@@ -160,6 +172,7 @@ private struct SmallWidgetView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "chart.pie.fill")
                         .foregroundStyle(MonthlioBrand.green)
+                        .widgetAccentable()
                     Spacer()
                     if content.isStale {
                         Image(systemName: "arrow.clockwise")
@@ -199,6 +212,7 @@ private struct MediumWidgetView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "chart.pie.fill")
                             .foregroundStyle(MonthlioBrand.green)
+                            .widgetAccentable()
                         Text("Monthlio")
                             .font(.caption.weight(.semibold))
                     }
@@ -232,6 +246,60 @@ private struct MediumWidgetView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        } else {
+            EmptyContent()
+        }
+    }
+}
+
+/// The month's total and the next 30 days, as the Upcoming tab lists them.
+private struct LargeWidgetView: View {
+    let content: WidgetEntryContent
+
+    var body: some View {
+        if content.hasData {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chart.pie.fill")
+                        .foregroundStyle(MonthlioBrand.green)
+                        .widgetAccentable()
+                    Text("Monthlio")
+                        .font(.caption.weight(.semibold))
+                    Spacer()
+                    if content.isStale {
+                        Label { Text("Open to refresh") } icon: { Image(systemName: "arrow.clockwise") }
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    TotalBlock(content: content, font: .title)
+                    Spacer()
+                    Text("^[\(content.activeCount) active expense](inflect: true)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Text("Next 30 days")
+                    .font(.caption2.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
+                if content.thirtyDays.isEmpty {
+                    Text("Nothing scheduled")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(content.thirtyDays) { charge in
+                    ChargeRow(content: content, charge: charge, compact: true)
+                }
+                if content.thirtyDayCount > content.thirtyDays.count {
+                    Text("^[\(content.thirtyDayCount - content.thirtyDays.count) more charge](inflect: true)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
             EmptyContent()
         }

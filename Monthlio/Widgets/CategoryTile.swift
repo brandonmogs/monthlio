@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// The rounded square with a symbol that starts every category row: 32
 /// points in the app's lists, smaller in the widget. The glyph is light or
@@ -42,6 +43,10 @@ struct CategoryTile: View {
         Image(systemName: symbol)
             .font(font ?? (isCompact ? .system(size: size * 0.5, weight: .semibold) : .subheadline))
             .foregroundStyle(glyph ?? color.glyphColor)
+            // In a widget's tinted mode the glyph takes the tint while the
+            // square stays plain, so the row keeps its hierarchy; no effect
+            // in the app.
+            .widgetAccentable()
             .frame(width: side, height: side)
             .background(color, in: RoundedRectangle(cornerRadius: isCompact ? size * 0.28 : 8 * scale))
             .accessibilityHidden(true)

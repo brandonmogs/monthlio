@@ -19,7 +19,8 @@ cost broken down by category.
   reminders
 - Face ID / Touch ID / passcode lock with a privacy shield in the app switcher
 - Multi-currency with a base currency and manual rates
-- Home Screen and Lock Screen widgets: next charge and monthly total
+- Home Screen and Lock Screen widgets: next charge and monthly total; the
+  large size lists the next 30 days; glyphs follow the tinted Home Screen
 - JSON backup and restore (`.monthliobackup` files, which open in Monthlio
   from Mail, Messages, AirDrop and Files), CSV import, and CSV export
   (Monthlio Pro)

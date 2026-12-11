@@ -100,6 +100,23 @@ final class WidgetTimelineBuilderTests: XCTestCase {
         XCTAssertEqual(hidden.nextMonthTotal, "", "nothing under the lock")
     }
 
+    /// The large family lists the next 30 days up to what fits, and says
+    /// how many more there are.
+    func testTheLargeListHoldsThirtyDaysUpToItsCap() {
+        let today = date(2026, 9, 24)
+        let charges: [WidgetSnapshot.Charge] = (0..<10).map { index in
+            .init(id: "\(index)", name: "Bill \(index)", amount: "10", currencyCode: "USD", date: calendar.date(byAdding: .day, value: 1 + index * 4, to: today)!, category: "other")
+        }
+        var withMany = snapshot(generatedAt: today)
+        withMany.charges = charges
+        let content = WidgetTimelineBuilder.content(from: withMany, at: date(2026, 9, 24, 9), calendar: calendar)
+
+        XCTAssertEqual(content.upcoming.count, WidgetTimelineBuilder.upcomingCount)
+        XCTAssertEqual(content.thirtyDays.map(\.name), ["Bill 0", "Bill 1", "Bill 2", "Bill 3", "Bill 4", "Bill 5"])
+        XCTAssertEqual(content.thirtyDayCount, 8, "days 1 to 29 hold eight charges; days 33 and 37 are past the window")
+        XCTAssertEqual(WidgetEntryContent.placeholder().thirtyDays.count, 6, "the gallery shows a full list")
+    }
+
     func testRunsOutOfChargesGracefullyAndFlagsStaleSnapshots() {
         let content = WidgetTimelineBuilder.content(from: snapshot(generatedAt: date(2026, 9, 24)), at: date(2026, 12, 1), calendar: calendar)
 

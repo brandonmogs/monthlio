@@ -196,8 +196,14 @@ struct RootTabView: View {
         // Past months freeze, so never record a total that is known to be
         // wrong: an empty store (a new device before its first iCloud
         // import) or a currency still counting 1:1 for want of a rate.
-        if !expenses.isEmpty, ExpenseCalculator.missingRateCodes(expenses, converter: converter).isEmpty, !syncStatus.isImporting {
+        let recordable = !expenses.isEmpty && !syncStatus.isImporting
+        if recordable, ExpenseCalculator.missingRateCodes(expenses, converter: converter).isEmpty {
             SnapshotService.record(total: total, currencyCode: converter.baseCode, in: modelContext)
+        }
+        // Months the app was not opened in have no row; the data to
+        // reckon them is still here. Rates are checked month by month.
+        if recordable {
+            SnapshotService.backfill(expenses: expenses, snapshots: snapshots, converter: converter, in: modelContext)
         }
         // With the lock on, widgets and reminders hide names and amounts.
         let discreet = lock.isEnabled

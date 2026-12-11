@@ -139,6 +139,55 @@ final class SnapshotServiceTests: XCTestCase {
         XCTAssertEqual(stored.updatedAt, now.addingTimeInterval(7200))
     }
 
+    @MainActor
+    func testBackfillFillsTheMonthsTheAppWasNotOpenedIn() throws {
+        let container = try TestContainer.make()
+        let context = container.mainContext
+        context.insert(MonthSnapshot(year: 2026, month: 8, total: 1500, updatedAt: date(2026, 8, 20), currencyCode: "USD"))
+        context.insert(MonthSnapshot(year: 2026, month: 11, total: 1700, updatedAt: date(2026, 11, 20), currencyCode: "USD"))
+        try context.save()
+        let expenses = [
+            Expense(name: "Rent", amount: 1500, currencyCode: "USD", category: .housing, cadence: .monthly, dueDay: 1),
+            Expense(name: "Repair", amount: 240, currencyCode: "USD", category: .other, cadence: .oneTime, chargeDate: ChargeDay.stored(date(2026, 10, 10), calendar: calendar)),
+            Expense(name: "Gym", amount: 40, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 15, chargeDate: ChargeDay.stored(date(2026, 11, 15), calendar: calendar)),
+            Expense(name: "Old gym", amount: 99, currencyCode: "USD", category: .health, cadence: .monthly, dueDay: 15, isActive: false),
+        ]
+        let usd = CurrencyConverter(baseCode: "USD")
+
+        let added = SnapshotService.backfill(expenses: expenses, snapshots: try context.fetch(FetchDescriptor<MonthSnapshot>()), converter: usd, in: context, now: date(2026, 12, 10), calendar: calendar)
+        XCTAssertEqual(added, ["2026-09", "2026-10"])
+        let rows = try context.fetch(FetchDescriptor<MonthSnapshot>(sortBy: [SortDescriptor(\.key)]))
+        XCTAssertEqual(rows.map(\.key), ["2026-08", "2026-09", "2026-10", "2026-11"], "the current month is record's")
+        XCTAssertEqual(rows.map(\.total), [1500, 1500, 1740, 1700], "October has the repair; the gym starts in November; the paused one never counts")
+        XCTAssertEqual(rows[1].updatedAt, calendar.date(from: DateComponents(year: 2026, month: 9, day: 30, hour: 23, minute: 59, second: 59)), "as of the month's end")
+        XCTAssertEqual(rows.map(\.currencyCode), ["USD", "USD", "USD", "USD"])
+
+        XCTAssertTrue(SnapshotService.backfill(expenses: expenses, snapshots: rows, converter: usd, in: context, now: date(2026, 12, 10), calendar: calendar).isEmpty, "a second pass adds nothing")
+        XCTAssertEqual(rows[0].total, 1500, "an existing row is never overwritten")
+        XCTAssertEqual(SnapshotService.history(from: rows, months: 6, now: date(2026, 12, 10), calendar: calendar, base: "USD").map(\.key), ["2026-08", "2026-09", "2026-10", "2026-11"])
+    }
+
+    @MainActor
+    func testBackfillLeavesAMonthWhoseRateIsMissingAndNeedsAMonthToStartFrom() throws {
+        let container = try TestContainer.make()
+        let context = container.mainContext
+        let expenses = [
+            Expense(name: "Rent", amount: 1500, currencyCode: "USD", category: .housing, cadence: .monthly, dueDay: 1),
+            Expense(name: "Hotel", amount: 400, currencyCode: "CHF", category: .other, cadence: .oneTime, chargeDate: ChargeDay.stored(date(2026, 10, 10), calendar: calendar)),
+        ]
+        let usd = CurrencyConverter(baseCode: "USD")
+        XCTAssertTrue(SnapshotService.backfill(expenses: expenses, snapshots: [], converter: usd, in: context, now: date(2026, 12, 10), calendar: calendar).isEmpty, "nothing to start from")
+
+        context.insert(MonthSnapshot(year: 2026, month: 8, total: 1500, updatedAt: date(2026, 8, 20), currencyCode: "USD"))
+        try context.save()
+        let added = SnapshotService.backfill(expenses: expenses, snapshots: try context.fetch(FetchDescriptor<MonthSnapshot>()), converter: usd, in: context, now: date(2026, 12, 10), calendar: calendar)
+        XCTAssertEqual(added, ["2026-09", "2026-11"], "October waits for a CHF rate; a 1:1 guess would freeze")
+
+        let withRate = CurrencyConverter(baseCode: "USD", rates: ["CHF": Decimal(string: "1.25")!])
+        XCTAssertEqual(SnapshotService.backfill(expenses: expenses, snapshots: try context.fetch(FetchDescriptor<MonthSnapshot>()), converter: withRate, in: context, now: date(2026, 12, 10), calendar: calendar), ["2026-10"])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<MonthSnapshot>()).first { $0.key == "2026-10" }?.total, 2000)
+    }
+
     func testTheHistoryWindowIsTheSameUnderABuddhistCalendar() {
         // Month keys are Gregorian; a device that displays the Buddhist or
         // Japanese calendar must get the same window and span.

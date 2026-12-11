@@ -69,6 +69,43 @@ enum SnapshotService {
         context.saveReporting("the month snapshot")
     }
 
+    /// Writes a row for every month between the oldest snapshot and the
+    /// current month that has none, with the total the calculator would
+    /// have reckoned at that month's end: the recurring charges that had
+    /// started and were active, plus the one-time charges dated in it.
+    /// A month gets a row from `record` only if the app was opened in it;
+    /// without this a skipped month was a hole in the History chart and
+    /// a missing "vs last month" for good, although the data to reckon it
+    /// is still in the store. Rows are never overwritten, the current
+    /// month is `record`'s, and a month whose charges lack a rate is left
+    /// for later, as `record` leaves the current one. Returns the keys
+    /// added, oldest first.
+    @discardableResult
+    static func backfill<E: ExpenseCosting>(expenses: [E], snapshots: [MonthSnapshot], converter: CurrencyConverter, in context: ModelContext, now: Date = .now, calendar: Calendar = .gregorianLocal) -> [String] {
+        let calendar = gregorian(calendar)
+        guard !expenses.isEmpty,
+              let oldest = snapshots.min(by: { ($0.year, $0.month) < ($1.year, $1.month) }),
+              var month = calendar.date(from: DateComponents(year: oldest.year, month: oldest.month, day: 1)),
+              let currentMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) else { return [] }
+        let present = Set(snapshots.map(\.key))
+        var added: [String] = []
+
+        while month < currentMonth, let next = calendar.date(byAdding: .month, value: 1, to: month) {
+            defer { month = next }
+            let components = calendar.dateComponents([.year, .month], from: month)
+            guard let year = components.year, let monthNumber = components.month else { continue }
+            let key = MonthSnapshot.key(year: year, month: monthNumber)
+            guard !present.contains(key) else { continue }
+            let monthEnd = calendar.date(byAdding: .second, value: -1, to: next) ?? month
+            guard ExpenseCalculator.missingRateCodes(expenses, converter: converter, now: monthEnd, calendar: calendar).isEmpty else { continue }
+            let total = ExpenseCalculator.monthlyTotal(expenses, converter: converter, now: monthEnd, calendar: calendar).rounded(for: converter.baseCode)
+            context.insert(MonthSnapshot(year: year, month: monthNumber, total: total, updatedAt: monthEnd, currencyCode: converter.baseCode))
+            added.append(key)
+        }
+        if !added.isEmpty { context.saveReporting("the month history") }
+        return added
+    }
+
     /// The most recent `months` snapshots ending at `now`, oldest first.
     /// Months with no snapshot are omitted rather than zero-filled, and so
     /// are months recorded in a currency other than `base` (a backup from

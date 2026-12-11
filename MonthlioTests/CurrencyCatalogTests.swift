@@ -2,6 +2,19 @@ import XCTest
 @testable import Monthlio
 
 final class CurrencyCatalogTests: XCTestCase {
+    /// Finding VND meant scrolling a wheel of forty; the picker's list
+    /// searches code and name.
+    func testSearchMatchesCodeOrNameInCatalogOrder() {
+        XCTAssertEqual(CurrencyCatalog.search("vnd"), ["VND"])
+        XCTAssertEqual(CurrencyCatalog.search(" ZAR "), ["ZAR"])
+        XCTAssertTrue(CurrencyCatalog.search("dollar").contains("USD"), "the name matches too")
+        XCTAssertEqual(CurrencyCatalog.search(""), CurrencyCatalog.codes(), "an empty query lists everything")
+        XCTAssertTrue(CurrencyCatalog.search("zzzz").isEmpty)
+        XCTAssertEqual(CurrencyCatalog.search("kwd", including: ["KWD"]), ["KWD"], "a code outside the common set is searched when it is in use")
+        let order = CurrencyCatalog.search("d")
+        XCTAssertEqual(order, CurrencyCatalog.codes().filter(order.contains), "catalog order, not alphabetical")
+    }
+
     func testCodesKeepTheCommonOrderAndAddExtrasOnce() {
         let codes = CurrencyCatalog.codes(including: ["USD", "XTS", "XTS", "EUR"])
         XCTAssertEqual(Array(codes.prefix(CurrencyCatalog.common.count)), CurrencyCatalog.common, "the common set comes first, in its order")

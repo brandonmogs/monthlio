@@ -18,11 +18,7 @@ struct CurrencySettingsView: View {
 
         Form {
             Section {
-                Picker("Base currency", selection: baseBinding) {
-                    ForEach(CurrencyCatalog.codes(including: [base] + inUse), id: \.self) { code in
-                        Text(CurrencyCatalog.label(for: code)).tag(code)
-                    }
-                }
+                CurrencyPicker("Base currency", selection: baseBinding, inUse: [base] + inUse)
             } footer: {
                 Text("Totals, charts, budgets and income are shown in the base currency. Rates you've entered are kept per base, so switching back restores them.")
             }

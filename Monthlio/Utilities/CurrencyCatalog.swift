@@ -19,4 +19,13 @@ enum CurrencyCatalog {
     static func label(for code: String) -> String {
         "\(code) · \(CurrencyFormat.name(for: code))"
     }
+
+    /// The codes whose code or name contains `query`, case and diacritics
+    /// folded, in catalog order; every code for an empty query.
+    static func search(_ query: String, including extra: [String] = []) -> [String] {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let all = codes(including: extra)
+        guard !query.isEmpty else { return all }
+        return all.filter { $0.localizedStandardContains(query) || CurrencyFormat.name(for: $0).localizedStandardContains(query) }
+    }
 }

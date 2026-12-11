@@ -22,6 +22,9 @@ struct ExpenseFormView: View {
     /// The row was deleted underneath the sheet (a sync import landed, or
     /// another screen removed it); the sheet says so and closes.
     @State private var expenseGone = false
+    /// The base and the currencies the expenses already use, listed first
+    /// in the picker; read once, when the sheet opens.
+    @State private var codesInUse: [String] = []
     @FocusState private var focusedField: Field?
 
     private enum Field { case name, amount, notes }
@@ -57,6 +60,7 @@ struct ExpenseFormView: View {
             }
             .onAppear {
                 if !viewModel.isEditing { focusedField = .name }
+                codesInUse = Expense.currencyCodesInUse(in: modelContext, base: currencyStore.baseCode)
             }
             .onChange(of: viewModel.reminderEnabled) { _, enabled in
                 guard enabled else { notificationsDenied = false; return }
@@ -111,11 +115,7 @@ struct ExpenseFormView: View {
             )
             .accessibilityIdentifier("expense-amount")
 
-            Picker("Currency", selection: $viewModel.currencyCode) {
-                ForEach(CurrencyCatalog.codes(including: [viewModel.currencyCode, currencyStore.baseCode]), id: \.self) { code in
-                    Text(CurrencyCatalog.label(for: code)).tag(code)
-                }
-            }
+            CurrencyPicker("Currency", selection: $viewModel.currencyCode, inUse: codesInUse)
 
             Picker("Category", selection: $viewModel.category) {
                 ForEach(ExpenseCategory.allCases) { category in

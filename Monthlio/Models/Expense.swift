@@ -133,6 +133,14 @@ typealias Expense = MonthlioSchemaV3.Expense
 extension Expense: ExpenseCosting {}
 
 extension Expense {
+    /// The base followed by every currency an expense uses, each once, for
+    /// the top of the currency picker.
+    static func currencyCodesInUse(in context: ModelContext, base: String) -> [String] {
+        let codes = (try? context.fetch(FetchDescriptor<Expense>()))?.map(\.currencyCode) ?? []
+        var seen = Set<String>()
+        return ([base] + codes.sorted()).filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
     /// One-time migration: rows saved before multi-currency get the base code.
     static func backfillCurrencyCodes(in context: ModelContext, base: String) {
         let descriptor = FetchDescriptor<Expense>(predicate: #Predicate { $0.currencyCode == "" })

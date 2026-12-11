@@ -5,7 +5,6 @@ import SwiftUI
 struct RootTabView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query private var expenses: [Expense]
     @Query(sort: \AppSettings.createdAt) private var settingsRows: [AppSettings]
     @Query private var rates: [ExchangeRate]
@@ -41,12 +40,9 @@ struct RootTabView: View {
 
     var body: some View {
         tabs
-            // The overlay must sit inside the environment modifiers below,
-            // or the undo bar can't find the buffer.
-            .overlay(alignment: .bottom) {
-                UndoDeleteBar()
-                    .padding(.bottom, undoBarBottomPadding)
-            }
+            // The undo strip must sit inside the environment modifiers
+            // below, or it can't find the buffer.
+            .modifier(UndoBarPlacement())
             // A tapped reminder opens its expense here, on the root, so it
             // works whichever tab or sheet was up. Inside the environment
             // modifiers below, like the undo bar, for the same reason.
@@ -126,13 +122,6 @@ struct RootTabView: View {
             }
             .restoreBackupFlow(pending: $pendingRestore, notice: $dataNotice)
             .dataNoticeAlert($dataNotice)
-    }
-
-    /// Above the bottom tab bar; an iPad draws its tabs at the top only
-    /// from iOS 18, so on iOS 17 it needs the same room as an iPhone.
-    private var undoBarBottomPadding: CGFloat {
-        if #available(iOS 18, *), sizeClass == .regular { return 16 }
-        return 60
     }
 
     /// Widgets open `monthlio://upcoming` or `monthlio://dashboard`; a
@@ -278,6 +267,38 @@ struct RootTabView: View {
             await NotificationScheduler.shared.requestAuthorizationIfUndetermined()
         }
         await NotificationScheduler.shared.reschedule(for: expenses, enabled: remindersEnabled, discreet: discreet, hour: DeviceSettings.validReminderHour(reminderHour))
+    }
+}
+
+/// Where the undo strip goes. From iOS 26 the tab bar floats and has a
+/// slot above it for exactly this, the bottom accessory, which follows
+/// the bar as it minimises; the overlay with a fixed 60 points of padding,
+/// tuned for the old bar, sat just clear of the floating one on the
+/// simulator, but as a second pill of its own. The accessory is shown
+/// through `isEnabled`, which is iOS 26.1: an empty accessory on 26.0 is
+/// not reliably hidden, so 26.0 keeps the overlay with iOS 17 and 18. An
+/// iPad draws its tabs at the top only from iOS 18, so on iOS 17 the
+/// overlay needs the same room as on an iPhone.
+private struct UndoBarPlacement: ViewModifier {
+    @Environment(DeletedExpenseBuffer.self) private var deleted
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) {
+            content.tabViewBottomAccessory(isEnabled: !deleted.pending.isEmpty) {
+                UndoDeleteBar(inAccessory: true)
+            }
+        } else {
+            content.overlay(alignment: .bottom) {
+                UndoDeleteBar()
+                    .padding(.bottom, overlayBottomPadding)
+            }
+        }
+    }
+
+    private var overlayBottomPadding: CGFloat {
+        if #available(iOS 18, *), sizeClass == .regular { return 16 }
+        return 60
     }
 }
 

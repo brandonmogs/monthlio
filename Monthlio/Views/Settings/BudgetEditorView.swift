@@ -35,24 +35,31 @@ struct BudgetEditorView: View {
 /// Starts from the stored cap and writes when the field is left, not on
 /// every keystroke (see `RowCommit`). With duplicate rows from a sync merge
 /// it edits the one the dashboard uses, the largest cap, and removes the
-/// others on save.
+/// others on save. Only a cap the user typed is written (`FieldDraft`): a
+/// cap another device changed while this screen was open shows up here
+/// instead of being overwritten by the stale seed when the row leaves the
+/// screen.
 private struct BudgetRow: View {
     @Environment(\.modelContext) private var modelContext
     let category: ExpenseCategory
     let rows: [CategoryBudget]
     let spent: Decimal
 
-    @State private var cap: Decimal?
+    @State private var draft: FieldDraft<Decimal?>
     @FocusState private var isFocused: Bool
 
     init(category: ExpenseCategory, rows: [CategoryBudget], spent: Decimal) {
         self.category = category
         self.rows = rows
         self.spent = spent
-        _cap = State(initialValue: rows.primary?.cap)
+        _draft = State(initialValue: FieldDraft(stored: rows.primary?.cap))
     }
 
     private var budget: CategoryBudget? { rows.primary }
+
+    private var cap: Binding<Decimal?> {
+        Binding(get: { draft.value }, set: { draft.typed($0) })
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -67,13 +74,18 @@ private struct BudgetRow: View {
 
             Spacer()
 
-            CurrencyAmountField("None", amount: $cap, currencyCode: CurrencyFormat.baseCode, focus: $isFocused, equals: true)
+            CurrencyAmountField("None", amount: cap, currencyCode: CurrencyFormat.baseCode, focus: $isFocused, equals: true)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
                 .onSubmit(commit)
         }
         .onChange(of: isFocused) { _, focused in
             if !focused { commit() }
+        }
+        // The stored cap changed underneath (an import landed); shown
+        // unless this field is being typed in.
+        .onChange(of: budget?.cap) { _, stored in
+            draft.storeChanged(to: stored, editing: isFocused)
         }
         .onDisappear(perform: commit)
     }
@@ -96,13 +108,16 @@ private struct BudgetRow: View {
     }
 
     private func commit() {
+        guard draft.isEdited else { return }
         do {
-            if try RowCommit.budget(cap: cap, category: category, rows: rows, in: modelContext) == .invalid {
-                cap = budget?.cap
+            if try RowCommit.budget(cap: draft.value, category: category, rows: rows, in: modelContext) == .invalid {
+                draft.reset(to: budget?.cap)
                 Haptics.warning()
+            } else {
+                draft.committed()
             }
         } catch {
-            cap = budget?.cap
+            draft.reset(to: budget?.cap)
             Haptics.warning()
         }
     }

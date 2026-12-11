@@ -31,12 +31,19 @@ struct CategoryTile: View {
     /// glyph follows Dynamic Type like the row beside it.
     private var isCompact: Bool { size < 32 }
 
+    /// The app's square grows with its glyph: at accessibility sizes the
+    /// subheadline glyph grew and the 32 points didn't, and it spilled out
+    /// of the tile in every list, legend and budget row. The widget's
+    /// compact tiles keep their fixed sizes.
+    @ScaledMetric(relativeTo: .subheadline) private var scale: CGFloat = 1
+    private var side: CGFloat { isCompact ? size : size * scale }
+
     var body: some View {
         Image(systemName: symbol)
             .font(font ?? (isCompact ? .system(size: size * 0.5, weight: .semibold) : .subheadline))
             .foregroundStyle(glyph ?? color.glyphColor)
-            .frame(width: size, height: size)
-            .background(color, in: RoundedRectangle(cornerRadius: isCompact ? size * 0.28 : 8))
+            .frame(width: side, height: side)
+            .background(color, in: RoundedRectangle(cornerRadius: isCompact ? size * 0.28 : 8 * scale))
             .accessibilityHidden(true)
     }
 }

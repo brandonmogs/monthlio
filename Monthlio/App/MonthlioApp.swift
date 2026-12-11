@@ -35,6 +35,10 @@ struct MonthlioApp: App {
         }
         #endif
         SyncPreference.migrateIfNeeded(storeExists: storeExists)
+        // Before the container: its first CloudKit import can start as it
+        // comes up, and the monitor must see that start to hold off
+        // recording the month until the import ends.
+        SyncStatusMonitor.shared.start()
         container = MonthlioApp.makeContainer(cloud: SyncPreference.isEnabled(), launch: launch)
         _pro = State(initialValue: ProStore())
 
@@ -255,7 +259,6 @@ struct MonthlioApp: App {
                 .environment(pro)
                 .environment(launch)
                 .task {
-                    SyncStatusMonitor.shared.start()
                     DiagnosticsLog.shared.start()
                     await pro.start()
                 }

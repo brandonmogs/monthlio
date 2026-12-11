@@ -16,7 +16,7 @@ import Observation
 @MainActor
 @Observable
 final class SyncStatusMonitor {
-    enum Kind: Equatable {
+    enum Kind: Hashable {
         case setup
         case importing
         case exporting
@@ -33,7 +33,20 @@ final class SyncStatusMonitor {
     nonisolated static let lastErrorKey = "sync.lastError"
     nonisolated static let lastErrorAtKey = "sync.lastErrorAt"
 
-    private(set) var phase: Phase = .idle
+    /// The kinds of event running right now. CloudKit runs imports and
+    /// exports side by side, so one phase could not hold both: an export
+    /// that started and ended mid-import marked the import finished, and
+    /// `RootTabView.sync` recorded a partial month total.
+    private(set) var running: Set<Kind> = []
+
+    /// What is happening, for the footer: an import outranks an export,
+    /// which outranks setup, so setup shows only while nothing else runs.
+    var phase: Phase {
+        if running.contains(.importing) { return .running(.importing) }
+        if running.contains(.exporting) { return .running(.exporting) }
+        if running.contains(.setup) { return .running(.setup) }
+        return .idle
+    }
     /// When the last import or export finished successfully.
     private(set) var lastSynced: Date?
     /// The most recent failure, cleared by the next successful import or
@@ -43,7 +56,7 @@ final class SyncStatusMonitor {
 
     /// True while CloudKit is bringing rows in. A month total recorded
     /// mid-import would freeze a partial figure into history.
-    var isImporting: Bool { phase == .running(.importing) }
+    var isImporting: Bool { running.contains(.importing) }
 
     private let defaults: UserDefaults
     private var observer: NSObjectProtocol?
@@ -56,6 +69,9 @@ final class SyncStatusMonitor {
     }
 
     /// Starts listening for CloudKit events. Safe to call more than once.
+    /// Called before the container is made: a warm relaunch's first import
+    /// can start as the container comes up, and one missed here was an
+    /// import nobody knew was running.
     func start() {
         guard observer == nil else { return }
         observer = NotificationCenter.default.addObserver(
@@ -87,10 +103,10 @@ final class SyncStatusMonitor {
     /// state, so tests drive it without an iCloud account.
     func record(kind: Kind, succeeded: Bool, error: Error?, endDate: Date?) {
         guard let endDate else {
-            phase = .running(kind)
+            running.insert(kind)
             return
         }
-        phase = .idle
+        running.remove(kind)
         if succeeded {
             guard kind != .setup else { return }
             lastSynced = endDate

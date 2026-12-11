@@ -55,7 +55,7 @@ final class PaywallCompletionTests: XCTestCase {
         client.entitled = true
         client.transactionArrived()
         let deadline = ContinuousClock.now + .seconds(3)
-        while unlocks.count == 0, ContinuousClock.now < deadline {
+        while unlocks.isEmpty, ContinuousClock.now < deadline {
             try? await Task.sleep(for: .milliseconds(50))
         }
         XCTAssertEqual(unlocks.count, 1, "the completion ran, once")

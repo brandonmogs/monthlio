@@ -42,9 +42,28 @@ final class ExpenseFormViewModel {
 
     /// Non-nil when editing an existing expense.
     let existing: Expense?
+    /// The row's identity, kept apart from the model: a sync import can
+    /// delete the row under an open sheet, after which the model's
+    /// properties can't be read (SwiftData ends the app on the attempt)
+    /// but its identity still says what is gone.
+    private let existingID: PersistentIdentifier?
+
+    enum SaveError: LocalizedError, Equatable {
+        /// The row was deleted while the sheet was open.
+        case expenseDeleted
+
+        var errorDescription: String? {
+            String(localized: "This expense was deleted on another device while you were editing it, so your changes can't be saved.")
+        }
+    }
 
     init(expense: Expense? = nil) {
+        // A sheet re-rendered after its row was deleted builds a view model
+        // it then discards (the first stays in @State); reading the deleted
+        // row's properties here would end the app, so a gone row reads as none.
+        let expense = expense.flatMap { Self.isGone($0) ? nil : $0 }
         existing = expense
+        existingID = expense?.persistentModelID
         name = expense?.name ?? ""
         amount = expense?.amount
         currencyCode = expense?.currencyCode ?? CurrencyFormat.baseCode
@@ -123,6 +142,34 @@ final class ExpenseFormViewModel {
     var storedReminderDate: Date? { reminderEnabled ? reminderDate : nil }
 
     var isEditing: Bool { existing != nil }
+
+    /// Deleted from its context, or saved to a store once and no longer
+    /// registered with any context: the two states a row passes through
+    /// when another screen or a sync import removes it. A row never
+    /// inserted anywhere (previews, tests) has no store identifier and is
+    /// not gone. Neither check reads a stored property.
+    private static func isGone(_ expense: Expense) -> Bool {
+        expense.isDeleted || (expense.modelContext == nil && expense.persistentModelID.storeIdentifier != nil)
+    }
+
+    /// The row being edited, or nil once it has been deleted underneath
+    /// the sheet, so nothing here reads a deleted row's properties.
+    private var liveExisting: Expense? {
+        existing.flatMap { Self.isGone($0) ? nil : $0 }
+    }
+
+    /// Whether the row being edited has been deleted since the sheet
+    /// opened: by a sync import landing, or by another screen. The store
+    /// is asked by identity, so a row deleted and saved away is noticed
+    /// even when the model still looks registered.
+    func isExistingGone(in context: ModelContext) -> Bool {
+        guard let existing, let existingID else { return false }
+        if Self.isGone(existing) { return true }
+        // A row never saved has nothing in the store to ask about.
+        guard existingID.storeIdentifier != nil else { return false }
+        let descriptor = FetchDescriptor<Expense>(predicate: #Predicate { $0.persistentModelID == existingID })
+        return ((try? context.fetchCount(descriptor)) ?? 1) == 0
+    }
     var title: String { isEditing ? String(localized: "Edit Expense") : String(localized: "New Expense") }
 
     var trimmedName: String {
@@ -165,7 +212,7 @@ final class ExpenseFormViewModel {
         case .oneTime: nil
         // A day-only schedule stays on the row until a charge date replaces
         // it, so editing the name doesn't silently drop it.
-        case .weekly, .biweekly, .quarterly, .yearly: hasChargeDate ? nil : existing?.dueDay
+        case .weekly, .biweekly, .quarterly, .yearly: hasChargeDate ? nil : liveExisting?.dueDay
         }
     }
 
@@ -174,7 +221,7 @@ final class ExpenseFormViewModel {
         case .oneTime: chargeDate
         // An imported "next payment" date months away stays until the
         // schedule itself is edited; the form has no field for it.
-        case .monthly: existing?.cadence == .monthly && existing?.dueDay == resolvedDueDay ? existing?.chargeDate.map { ChargeDay.local($0) } : nil
+        case .monthly: liveExisting?.cadence == .monthly && liveExisting?.dueDay == resolvedDueDay ? liveExisting?.chargeDate.map { ChargeDay.local($0) } : nil
         case .weekly, .biweekly, .quarterly, .yearly: hasChargeDate ? chargeDate : nil
         }
     }
@@ -202,10 +249,13 @@ final class ExpenseFormViewModel {
     }
 
     /// Writes the form into the model context. Returns false if invalid;
-    /// throws when the store refuses the save (nothing is then pretended).
+    /// throws when the store refuses the save (nothing is then pretended),
+    /// or `SaveError.expenseDeleted` when the row is gone, so nothing is
+    /// written into a deleted row.
     @discardableResult
     func save(in context: ModelContext) throws -> Bool {
         guard canSave, let typed = amount else { return false }
+        if isExistingGone(in: context) { throw SaveError.expenseDeleted }
         // Kept in the currency's minor units: a yen has no fraction.
         let amount = typed.rounded(for: currencyCode)
         let trimmedNotes = MoneyLimits.clampedNotes(notes)

@@ -19,6 +19,9 @@ struct ExpenseFormView: View {
     @State private var notificationsDenied = false
     /// The store refused a save or a delete.
     @State private var storeNotice: DataNotice?
+    /// The row was deleted underneath the sheet (a sync import landed, or
+    /// another screen removed it); the sheet says so and closes.
+    @State private var expenseGone = false
     @FocusState private var focusedField: Field?
 
     private enum Field { case name, amount, notes }
@@ -64,13 +67,23 @@ struct ExpenseFormView: View {
                 PaywallView()
             }
             .dataNoticeAlert($storeNotice)
+            // Read on every render, which the parent's query drives: the
+            // import that deletes the row re-renders the parent and so the sheet.
+            .onChange(of: viewModel.isExistingGone(in: modelContext), initial: true) { _, gone in
+                if gone { expenseGone = true }
+            }
+            .alert("This expense was deleted", isPresented: $expenseGone) {
+                Button("OK") { dismiss() }
+            } message: {
+                Text("It was removed on another device while this was open, so there's nothing to save.")
+            }
             .confirmationDialog(
                 "Delete this expense?",
                 isPresented: $showingDeleteConfirmation,
                 titleVisibility: .visible
             ) {
                 Button("Delete", role: .destructive) {
-                    guard let existing = viewModel.existing else { dismiss(); return }
+                    guard let existing = viewModel.existing, !viewModel.isExistingGone(in: modelContext) else { dismiss(); return }
                     storeNotice = ExpenseDeletion.perform(existing, in: modelContext, buffer: deleted)
                     if storeNotice == nil { dismiss() }
                 }
@@ -274,6 +287,9 @@ struct ExpenseFormView: View {
             } else {
                 Haptics.warning()
             }
+        } catch ExpenseFormViewModel.SaveError.expenseDeleted {
+            Haptics.warning()
+            expenseGone = true
         } catch {
             Haptics.warning()
             storeNotice = DataNotice(title: String(localized: "Couldn't save"), message: Text(error.localizedDescription))

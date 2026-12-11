@@ -11,6 +11,32 @@ final class ExpenseFormViewModelTests: XCTestCase {
         return vm
     }
 
+    /// The sheet's row can be deleted underneath it by a sync import.
+    /// Reading the row's properties then ends the app (SwiftData's
+    /// invalidation error), and a save would write into the deleted row.
+    func testARowDeletedUnderneathTheSheetIsNoticedAndNothingIsWritten() throws {
+        let container = try TestContainer.make()
+        let context = container.mainContext
+        let rent = Expense(name: "Rent", amount: 1850, category: .housing, cadence: .monthly, dueDay: 1)
+        context.insert(rent)
+        try context.save()
+        let vm = ExpenseFormViewModel(expense: rent)
+        XCTAssertTrue(vm.isEditing)
+        XCTAssertFalse(vm.isExistingGone(in: context))
+
+        context.delete(rent)
+        try context.save()
+
+        XCTAssertTrue(vm.isExistingGone(in: context))
+        XCTAssertNil(vm.resolvedChargeDate, "the schedule is read without touching the deleted row")
+        vm.amount = 1900
+        XCTAssertThrowsError(try vm.save(in: context)) { error in
+            XCTAssertEqual(error as? ExpenseFormViewModel.SaveError, .expenseDeleted)
+        }
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Expense>()), 0, "nothing was written")
+        XCTAssertNil(ExpenseFormViewModel(expense: rent).existing, "a sheet re-rendered after the delete builds its view model without the row instead of reading it")
+    }
+
     func testValidAmountCanSave() {
         XCTAssertTrue(viewModel(amount: Decimal(string: "15.49")!).canSave)
         XCTAssertNil(viewModel(amount: 1).amountError)

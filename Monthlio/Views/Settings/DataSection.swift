@@ -2,9 +2,9 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The "Data" rows of Settings: CSV export (Monthlio Pro), JSON backup and
-/// restore, and CSV import. Backups are built when tapped, not on every
-/// render.
+/// The "Data" rows of Settings: CSV export (Monthlio Pro), backup and
+/// restore, the automatic backups, and CSV import. Backups are built when
+/// tapped, not on every render.
 struct DataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(CurrencyStore.self) private var currencyStore
@@ -23,6 +23,8 @@ struct DataSection: View {
     @State private var showingImportPicker = false
     @State private var pendingRestore: BackupDocument?
     @State private var pendingImport: CSVImportPreview?
+    /// How many backups the app has written by itself, read when the section appears.
+    @State private var backupCount = 0
     /// Data files the app kept instead of deleting, read when the section appears.
     @State private var keptFiles: [StoreRecovery.KeptFile] = []
     @State private var showingRecoverDialog = false
@@ -82,6 +84,15 @@ struct DataSection: View {
                 handleRestorePick(result)
             }
             .restoreBackupFlow(pending: $pendingRestore, notice: $notice)
+
+            NavigationLink(value: SettingsDestination.backups) {
+                LabeledContent {
+                    Text(backupCount, format: .number)
+                } label: {
+                    Label("Automatic Backups", systemImage: "clock.arrow.2.circlepath")
+                }
+            }
+            .accessibilityIdentifier("data-automatic-backups")
 
             Button {
                 showingImportPicker = true
@@ -145,7 +156,10 @@ struct DataSection: View {
         } footer: {
             footer
         }
-        .onAppear { keptFiles = StoreRecovery.keptFiles() }
+        .onAppear {
+            keptFiles = StoreRecovery.keptFiles()
+            backupCount = AutomaticBackups.files().count
+        }
     }
 
     private var footer: Text {

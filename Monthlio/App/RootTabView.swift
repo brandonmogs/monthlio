@@ -239,6 +239,9 @@ struct RootTabView: View {
         // reckon them is still here. Rates are checked month by month.
         if recordable {
             SnapshotService.backfill(expenses: expenses, snapshots: snapshots, converter: converter, in: modelContext)
+            // Once a week, a copy of what is here goes to Documents/Backups,
+            // where Files shows it; not mid-import, when it would be partial.
+            AutomaticBackups.writeIfDue(from: modelContext)
         }
         // With the lock on, widgets and reminders hide names and amounts.
         let discreet = lock.isEnabled

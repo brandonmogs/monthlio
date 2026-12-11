@@ -115,10 +115,16 @@ struct BackupDocument: Codable, Equatable {
     /// before 1.7 end in `.json`; the picker still accepts those.
     static let fileExtension = "monthliobackup"
 
-    /// Filename like "Monthlio Backup 2026-09-24.monthliobackup".
-    static func fileName(for date: Date = .now) -> String {
-        let day = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
-        return "Monthlio Backup \(day).\(fileExtension)"
+    /// Filename like "Monthlio Backup 2026-09-24.monthliobackup", or with
+    /// the time, "Monthlio Backup 2026-09-24 19-45-03.monthliobackup", for
+    /// the automatic backups, of which a day can hold several.
+    static func fileName(for date: Date = .now, withTime: Bool = false) -> String {
+        var stamp = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+        if withTime {
+            let parts = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
+            stamp += String(format: " %02d-%02d-%02d", parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)
+        }
+        return "Monthlio Backup \(stamp).\(fileExtension)"
     }
 }
 

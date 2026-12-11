@@ -56,7 +56,15 @@ enum BackupRestore {
     }
 
     /// Restores and says what happened; the context is rolled back on failure.
+    /// What is here now goes to the automatic backups first, in case this
+    /// was the wrong file; if that copy can't be written, nothing changes.
     static func perform(_ document: BackupDocument, mode: RestoreMode, in context: ModelContext) -> DataNotice {
+        do {
+            try AutomaticBackups.write(from: context, reason: .beforeRestore)
+        } catch {
+            Haptics.warning()
+            return DataNotice(title: String(localized: "Couldn't restore"), message: Text("A copy of the current data couldn't be saved first (\(error.localizedDescription)), so nothing was changed."))
+        }
         do {
             let summary = try BackupService.restore(document, into: context, mode: mode)
             Haptics.success()

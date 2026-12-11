@@ -4,6 +4,7 @@ import SwiftUI
 enum SettingsDestination: Hashable {
     case budgets
     case currency
+    case backups
 }
 
 /// The Settings sheet: one section per file (ProSection, IncomeSection,
@@ -58,6 +59,7 @@ struct SettingsView: View {
                 switch destination {
                 case .budgets: BudgetEditorView()
                 case .currency: CurrencySettingsView()
+                case .backups: AutomaticBackupsView()
                 }
             }
             .dataNoticeAlert($dataNotice)

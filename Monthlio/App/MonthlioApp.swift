@@ -27,10 +27,11 @@ struct MonthlioApp: App {
         #if DEBUG
         // A throwaway run (-MonthlioInMemory or -MonthlioFreshInstall) gets
         // its fresh preference suite from SyncPreference.standard; it also
-        // keeps the widget snapshot out of the App Group and counts as a
-        // new install.
+        // keeps the widget snapshot out of the App Group and its automatic
+        // backups out of Documents, and counts as a new install.
         if SyncPreference.isThrowawayRun {
             WidgetSnapshotWriter.storeURL = FileManager.default.temporaryDirectory.appending(path: "monthlio-test-widget-snapshot.json")
+            AutomaticBackups.directory = FileManager.default.temporaryDirectory.appending(path: "monthlio-test-backups")
             storeExists = false
         }
         #endif

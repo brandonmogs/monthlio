@@ -91,6 +91,28 @@ final class BackupRestoreTests: XCTestCase {
         XCTAssertEqual(missing.title, "Couldn't open the file")
     }
 
+    /// What was here goes to the automatic backups before a restore replaces
+    /// it, in case this was the wrong file.
+    func testARestoreSavesACopyOfWhatWasThereFirst() throws {
+        let backupsDirectory = directory.appending(path: "Backups")
+        let previous = AutomaticBackups.directory
+        AutomaticBackups.directory = backupsDirectory
+        defer { AutomaticBackups.directory = previous }
+        let url = try writeBackup(named: "Monthlio Backup.monthliobackup", expenses: 2)
+        let target = try makeContext()
+        target.insert(Expense(name: "Rent", amount: 1850, category: .housing))
+        try target.save()
+        let document = try BackupService.decode(try Data(contentsOf: url))
+
+        let notice = BackupRestore.perform(document, mode: .replace, in: target)
+
+        XCTAssertEqual(notice.title, "Restore complete")
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<Expense>()), 2)
+        let copies = AutomaticBackups.files(in: backupsDirectory)
+        XCTAssertEqual(copies.count, 1)
+        XCTAssertEqual(try BackupService.decode(try Data(contentsOf: copies[0].url)).expenses.map(\.name), ["Rent"])
+    }
+
     /// Mail, Messages and AirDrop leave a copy in Documents/Inbox that is
     /// the app's to delete; a file anywhere else is the user's.
     func testACopyLeftInTheInboxIsDeletedOnceReadAndNothingElseIs() throws {

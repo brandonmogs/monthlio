@@ -22,6 +22,8 @@ cost broken down by category.
 - JSON backup and restore (`.monthliobackup` files, which open in Monthlio
   from Mail, Messages, AirDrop and Files), CSV import, and CSV export
   (Monthlio Pro)
+- Automatic backups: one a week while the app is used and one before every
+  restore, the last ten kept in Files under On My iPhone › Monthlio › Backups
 - iCloud sync (Monthlio Pro, a one-time purchase; free on every device
   for anyone who downloaded Monthlio before Pro existed)
 - Custom expense colors (Monthlio Pro), shown on every screen and in widgets
@@ -245,7 +247,7 @@ Monthlio/
                 money: CurrencyConverter, CurrencyStore, BaseCurrencyChange,
                   BaseCurrencyConversion
                 files: BackupDocument (and the .monthliobackup type), BackupService,
-                  CSVParser, CSVImporter, CSVAliases, CSVExporter
+                  AutomaticBackups, CSVParser, CSVImporter, CSVAliases, CSVExporter
                 store: StoreOpener, StoreMaintenance, RowCommit, ModelContext+Save,
                   SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,
                   DeletedExpenseBuffer (undo)

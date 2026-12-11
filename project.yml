@@ -41,6 +41,10 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UIBackgroundModes:
           - remote-notification
+        # Documents, with the automatic backups in Documents/Backups, shows
+        # in the Files app, and a backup there opens in place.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         CFBundleURLTypes:
           - CFBundleURLName: com.monthlio.app
             CFBundleURLSchemes:

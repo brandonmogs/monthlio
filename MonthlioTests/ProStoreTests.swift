@@ -151,6 +151,25 @@ final class ProStoreTests: XCTestCase {
         XCTAssertEqual(store.lastError, "Network is down")
     }
 
+    /// Ask to Buy: the child taps Unlock and reads "waiting for approval";
+    /// the parent approves, and the transaction arrives through updates.
+    /// The note used to stay under a button that already said Unlocked.
+    func testAnEntitlementArrivingAfterAPendingPurchaseClearsTheMessage() async {
+        let client = FakeProClient()
+        let store = ProStore(client: client, defaults: defaults)
+        await store.start()
+        client.purchaseResult = .pending
+        await store.purchase()
+        XCTAssertEqual(store.lastError, "The purchase is waiting for approval.")
+        XCTAssertFalse(store.isEntitled)
+
+        client.entitled = true
+        client.transactionArrived()
+        await waitUntil("the approved purchase lands") { store.isEntitled }
+        XCTAssertNil(store.lastError, "nothing is waiting any more")
+        XCTAssertTrue(store.canSync)
+    }
+
     func testPurchaseIsIgnoredUntilTheProductLoaded() async {
         let client = FakeProClient()
         client.productError = StubError()

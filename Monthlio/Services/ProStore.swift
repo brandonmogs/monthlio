@@ -371,6 +371,13 @@ final class ProStore {
     /// revocation on record takes it away. A redeemed code is Pro on this
     /// device whatever the App Store says.
     func refreshEntitlement() async {
+        let wasEntitled = isEntitled
+        defer {
+            // The entitlement arriving from outside purchase(): an Ask to
+            // Buy approval, Family Sharing, a purchase on another device.
+            // "Waiting for approval" is stale the moment it has.
+            if !wasEntitled, isEntitled { lastError = nil }
+        }
         if await client.hasEntitlement(for: Self.productID) {
             setEntitled(true)
             return

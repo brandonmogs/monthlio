@@ -72,6 +72,9 @@ struct PaywallBody: View {
     @State private var showingCodeField = false
     @State private var code = ""
     @FocusState private var codeFocused: Bool
+    /// The unlock has been completed once; the entitlement change that a
+    /// purchase here causes must not complete it a second time.
+    @State private var unlocked = false
 
     var body: some View {
                 VStack(spacing: 28) {
@@ -179,6 +182,25 @@ struct PaywallBody: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                // The entitlement arriving from outside buy(): an Ask to Buy
+                // approval while the sheet is open, Family Sharing, a
+                // purchase on another device. The button flipped to
+                // Unlocked, the footnote still said waiting, the sheet
+                // stayed and sync was never turned on.
+                .onChange(of: pro.isEntitled) { _, entitled in
+                    if entitled { completeUnlock() }
+                }
+    }
+
+    /// Everything that follows an unlock, whichever way it came: sync on
+    /// where it should be, the caller's completion, the sheet closed.
+    private func completeUnlock() {
+        guard !unlocked else { return }
+        unlocked = true
+        Haptics.success()
+        pro.enableSyncAfterUnlock(purpose: purpose)
+        onUnlocked()
+        dismiss()
     }
 
     private func revealCodeField() {
@@ -216,10 +238,7 @@ struct PaywallBody: View {
             Haptics.warning()
             return
         }
-        Haptics.success()
-        pro.enableSyncAfterUnlock(purpose: purpose)
-        onUnlocked()
-        dismiss()
+        completeUnlock()
     }
 
     private func benefit(_ symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
@@ -246,24 +265,14 @@ struct PaywallBody: View {
             await pro.loadProduct()
             return
         }
-        if await pro.purchase() {
-            Haptics.success()
-            pro.enableSyncAfterUnlock(purpose: purpose)
-            onUnlocked()
-            dismiss()
-        }
+        if await pro.purchase() { completeUnlock() }
     }
 
     private func restore() async {
         await pro.restore()
         // Opened for sync, a free-sync account is done; opened as the Pro
         // page, only a found purchase closes it.
-        if purpose == .sync ? pro.canSync : pro.isEntitled {
-            Haptics.success()
-            pro.enableSyncAfterUnlock(purpose: purpose)
-            onUnlocked()
-            dismiss()
-        }
+        if purpose == .sync ? pro.canSync : pro.isEntitled { completeUnlock() }
     }
 }
 

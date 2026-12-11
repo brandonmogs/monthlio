@@ -15,6 +15,45 @@ final class PrivacyShield {
     private var window: UIWindow?
     private var mode: Mode = .hidden
 
+    /// What the shield shows for the app's state. The blur covers the
+    /// app-switcher snapshot and the inactive moment on the way there, but
+    /// not the app's own system presentations: the share sheet and the
+    /// Files pickers move the scene to inactive while they are up, and a
+    /// blur at alert level over them covered the picker and dropped its
+    /// keyboard. In the background the blur always stands, picker or not.
+    static func mode(locked: Bool, enabled: Bool, phase: ScenePhase, presentingSystemUI: Bool) -> Mode {
+        if locked { return .locked }
+        guard enabled else { return .hidden }
+        switch phase {
+        case .active: return .hidden
+        case .inactive: return presentingSystemUI ? .hidden : .blurred
+        default: return .blurred
+        }
+    }
+
+    /// Whether one of the app's windows has a system view up: a Files
+    /// picker (fileImporter, fileExporter) or the share sheet (ShareLink).
+    /// Checked by class and by class name, since the system presents them
+    /// through private subclasses.
+    static func isPresentingSystemUI() -> Bool {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows where !window.isHidden {
+                var presented = window.rootViewController?.presentedViewController
+                while let controller = presented {
+                    if isSystemPresentation(controller) { return true }
+                    presented = controller.presentedViewController
+                }
+            }
+        }
+        return false
+    }
+
+    static func isSystemPresentation(_ controller: UIViewController) -> Bool {
+        if controller is UIDocumentPickerViewController || controller is UIActivityViewController { return true }
+        let name = String(describing: type(of: controller))
+        return name.contains("DocumentPicker") || name.contains("ActivityViewController")
+    }
+
     func update(to newMode: Mode, lock: AppLockService) {
         guard newMode != mode else { return }
 

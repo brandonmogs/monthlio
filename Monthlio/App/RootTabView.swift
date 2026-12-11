@@ -191,9 +191,7 @@ struct RootTabView: View {
 
     /// What the privacy shield window should show right now.
     private var shieldMode: PrivacyShield.Mode {
-        if lock.isLocked { return .locked }
-        if lock.isEnabled, scenePhase != .active { return .blurred }
-        return .hidden
+        PrivacyShield.mode(locked: lock.isLocked, enabled: lock.isEnabled, phase: scenePhase, presentingSystemUI: PrivacyShield.isPresentingSystemUI())
     }
 
     /// Changes whenever anything that affects snapshots or reminders changes.

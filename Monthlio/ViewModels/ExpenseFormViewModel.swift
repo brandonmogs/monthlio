@@ -182,6 +182,14 @@ final class ExpenseFormViewModel {
         return UpcomingChargeCalculator.nextCharge(cadence: cadence, dueDay: resolvedDueDay, anchor: resolvedChargeDate)
     }
 
+    /// The first charge when it falls in a later month than today: the
+    /// expense is on the books but out of the monthly total until then.
+    var laterStart: Date? {
+        guard cadence.isRecurring, let start = resolvedChargeDate,
+              Calendar.gregorianLocal.compare(start, to: .now, toGranularity: .month) == .orderedDescending else { return nil }
+        return start
+    }
+
     /// Writes the form into the model context. Returns false if invalid;
     /// throws when the store refuses the save (nothing is then pretended).
     @discardableResult

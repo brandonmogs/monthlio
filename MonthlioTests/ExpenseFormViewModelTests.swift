@@ -243,6 +243,7 @@ final class ExpenseFormViewModelTests: XCTestCase {
         let imported = Expense(name: "Gym", amount: 40, category: .health, cadence: .monthly, dueDay: Calendar.gregorianLocal.component(.day, from: start), chargeDate: start)
         let vm = ExpenseFormViewModel(expense: imported)
         XCTAssertEqual(vm.resolvedChargeDate, start, "an unrelated edit keeps the first payment")
+        XCTAssertEqual(vm.laterStart, start, "the footer says when it starts counting")
         XCTAssertEqual(vm.nextChargeDate.map { Calendar.gregorianLocal.startOfDay(for: $0) }, Calendar.gregorianLocal.startOfDay(for: start))
         vm.dueDay = vm.dueDay == 28 ? 27 : 28
         XCTAssertNil(vm.resolvedChargeDate, "a new due day replaces the imported date")

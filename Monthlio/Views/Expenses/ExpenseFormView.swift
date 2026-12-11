@@ -157,7 +157,9 @@ struct ExpenseFormView: View {
         }
         var lines: [String] = []
         if let preview = monthlyPreviewText { lines.append(preview) }
-        if viewModel.cadence != .monthly {
+        if let start = viewModel.laterStart {
+            lines.append(String(localized: "Starts \(start.formatted(.dateTime.month(.abbreviated).day())). It joins your monthly total that month; Upcoming and reminders follow this date."))
+        } else if viewModel.cadence != .monthly {
             if let next = viewModel.nextChargeDate {
                 lines.append(String(localized: "Next charge \(next.formatted(.dateTime.month(.abbreviated).day())). Upcoming and reminders follow this date."))
             } else {

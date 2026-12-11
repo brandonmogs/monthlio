@@ -33,7 +33,9 @@ enum WidgetSnapshotWriter {
     nonisolated static func snapshot(expenses: [Expense], discreet: Bool, converter: CurrencyConverter, now: Date = .now, calendar: Calendar = .gregorianLocal) -> WidgetSnapshot {
         let counted = ExpenseCalculator.counted(expenses, now: now, calendar: calendar)
         let total = ExpenseCalculator.monthlyTotal(expenses, converter: converter, now: now, calendar: calendar)
-        let recurringExpenses = expenses.filter { $0.isActive && $0.cadence.isRecurring }
+        // The same rule as the total: a subscription that starts next March
+        // is not recurring money yet.
+        let recurringExpenses = expenses.filter { $0.cadence.isRecurring && $0.counts(inMonthOf: now, calendar: calendar) }
         let recurring = recurringExpenses.reduce(Decimal.zero) { $0 + converter.monthlyCostInBase(of: $1) }
         let charges = UpcomingChargeCalculator
             .charges(for: expenses, from: now, days: WidgetSnapshot.chargeWindowDays, calendar: calendar)

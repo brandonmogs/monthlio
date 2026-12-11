@@ -45,6 +45,10 @@ struct ExpenseRow: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                } else if let start = expense.laterStart(than: .now) {
+                    Text("Starts \(start.formatted(.dateTime.month(.abbreviated).day()))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 } else if !currencyStore.converter.hasRate(for: expense.currencyCode) {
                     Text("Rate needed")
                         .font(.caption)

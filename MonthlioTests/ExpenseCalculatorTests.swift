@@ -75,6 +75,29 @@ final class ExpenseCalculatorTests: XCTestCase {
         XCTAssertTrue(expense.counts(inMonthOf: day(2030, 1, 1), calendar: calendar))
     }
 
+    /// A monthly gym at 40 with a first payment next March (the "next
+    /// payment" import case) added 40 to every month before it, and the
+    /// frozen months kept money that was never charged.
+    func testARecurringChargeThatStartsInALaterMonthCountsFromThatMonth() {
+        let gym = TestExpense(amount: 40, cadence: .monthly, category: .health, chargeDate: day(2027, 3, 15))
+        let insurance = TestExpense(amount: 1200, cadence: .yearly, category: .insurance, chargeDate: day(2027, 2, 1))
+        let rent = TestExpense(amount: 1500, cadence: .monthly, category: .housing)
+        let expenses = [gym, insurance, rent]
+
+        XCTAssertEqual(ExpenseCalculator.counted(expenses, now: day(2026, 12, 10), calendar: calendar).map(\.amount), [1500])
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2026, 12, 10), calendar: calendar), 1500)
+        XCTAssertEqual(ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: day(2026, 12, 10), calendar: calendar).map(\.category), [.housing])
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 2, 20), calendar: calendar), 1600)
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 3, 1), calendar: calendar), 1640, "from the first day of its month, whatever the charge day")
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2028, 1, 1), calendar: calendar), 1640, "a start in the past changes nothing")
+
+        XCTAssertEqual(gym.laterStart(than: day(2026, 12, 10), calendar: calendar), day(2027, 3, 15))
+        XCTAssertNil(gym.laterStart(than: day(2027, 3, 1), calendar: calendar))
+        XCTAssertNil(rent.laterStart(than: day(2026, 12, 10), calendar: calendar))
+        XCTAssertNil(TestExpense(amount: 1, cadence: .oneTime, category: .other, chargeDate: day(2027, 3, 15)).laterStart(than: day(2026, 12, 10), calendar: calendar), "a one-time charge has no schedule to start")
+        XCTAssertEqual(ExpenseCalculator.missingRateCodes([TestExpense(amount: 1, cadence: .monthly, category: .other, currencyCode: "CHF", chargeDate: day(2027, 3, 15))], converter: usd, now: day(2026, 12, 10), calendar: calendar), [], "no rate is needed before it counts")
+    }
+
     func testTotalNormalizesMixedCadences() {
         let expenses = [
             TestExpense(amount: 1500, cadence: .monthly, category: .housing),   // 1500

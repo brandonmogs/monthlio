@@ -28,13 +28,28 @@ extension ExpenseCosting {
 
     var oneTimeDate: Date? { oneTimeDate(calendar: .gregorianLocal) }
 
+    /// The known charge day of a recurring expense when it falls after the
+    /// month containing `date`: the expense is on the books but costs
+    /// nothing yet (a subscription imported with a first payment next
+    /// March). Nil otherwise, and for one-time expenses, which have no
+    /// schedule to start.
+    func laterStart(than date: Date, calendar: Calendar = .gregorianLocal) -> Date? {
+        guard cadence.isRecurring, let start = chargeDate.map({ ChargeDay.local($0, calendar: calendar) }),
+              calendar.compare(start, to: date, toGranularity: .month) == .orderedDescending else { return nil }
+        return start
+    }
+
     /// Whether this expense contributes to the month containing `date`.
-    /// Recurring expenses always do while active; one-time expenses only in
-    /// the month they hit.
+    /// A one-time expense counts only in the month it hits. A recurring
+    /// one counts while active, from the month of its known charge date
+    /// on: before the first payment nothing is charged, and a month must
+    /// not freeze with money that never left.
     func counts(inMonthOf date: Date, calendar: Calendar = .gregorianLocal) -> Bool {
         guard isActive else { return false }
-        guard let oneTimeDate = oneTimeDate(calendar: calendar) else { return true }
-        return calendar.isDate(oneTimeDate, equalTo: date, toGranularity: .month)
+        if let oneTimeDate = oneTimeDate(calendar: calendar) {
+            return calendar.isDate(oneTimeDate, equalTo: date, toGranularity: .month)
+        }
+        return laterStart(than: date, calendar: calendar) == nil
     }
 }
 

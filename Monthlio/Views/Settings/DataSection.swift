@@ -63,7 +63,7 @@ struct DataSection: View {
             .fileExporter(
                 isPresented: Binding(get: { backupFile != nil }, set: { if !$0 { backupFile = nil } }),
                 document: backupFile,
-                contentType: .json,
+                contentType: .monthlioBackup,
                 defaultFilename: BackupDocument.fileName()
             ) { result in
                 if case .failure(let error) = result {
@@ -77,21 +77,11 @@ struct DataSection: View {
                 Label("Restore from Backup…", systemImage: "arrow.up.doc")
             }
             .accessibilityIdentifier("data-restore")
-            .fileImporter(isPresented: $showingRestorePicker, allowedContentTypes: [.json]) { result in
+            // Backups made before the type was declared end in .json.
+            .fileImporter(isPresented: $showingRestorePicker, allowedContentTypes: [.monthlioBackup, .json]) { result in
                 handleRestorePick(result)
             }
-            .confirmationDialog(
-                "Restore this backup?",
-                isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),
-                titleVisibility: .visible,
-                presenting: pendingRestore
-            ) { document in
-                Button("Replace everything", role: .destructive) { restore(document, mode: .replace) }
-                Button("Merge with current data") { restore(document, mode: .merge) }
-                Button("Cancel", role: .cancel) { pendingRestore = nil }
-            } message: { document in
-                restoreWarning(for: document)
-            }
+            .restoreBackupFlow(pending: $pendingRestore, notice: $notice)
 
             Button {
                 showingImportPicker = true
@@ -179,51 +169,12 @@ struct DataSection: View {
     }
 
     private func handleRestorePick(_ result: Result<URL, Error>) {
-        guard let data = readPickedFile(result) else { return }
-        do {
-            let document = try BackupService.decode(data)
-            // Skip the question only for a store that is empty and not
-            // syncing; with sync on, the first iCloud import may still be
-            // arriving and would duplicate a silent replace.
-            if BackupService.isEmpty(modelContext), !launch.isCloudSyncEnabled {
-                restore(document, mode: .replace)
-            } else {
-                pendingRestore = document
-            }
-        } catch {
-            notice = DataNotice(title: String(localized: "Couldn't restore"), message: Text(error.localizedDescription))
+        switch result {
+        case .failure(let error):
+            notice = DataNotice(title: String(localized: "Couldn't open the file"), message: Text(error.localizedDescription))
+        case .success(let url):
+            apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, notice: $notice)
         }
-    }
-
-    /// Replacing on a synced store deletes on every device; two devices
-    /// each restoring the same backup would double every expense.
-    private func restoreWarning(for document: BackupDocument) -> Text {
-        let summary = Text("Backup from \(document.exportedAt.formatted(date: .abbreviated, time: .shortened)) with ^[\(document.expenses.count) expense](inflect: true). Replacing deletes everything currently in Monthlio first.")
-        guard launch.isCloudSyncEnabled else { return summary }
-        return summary + Text(verbatim: " ") + Text("With iCloud sync on, that happens on every device signed in to your iCloud. Restore on one device only and let the others sync.")
-    }
-
-    private func restore(_ document: BackupDocument, mode: RestoreMode) {
-        pendingRestore = nil
-        do {
-            let summary = try BackupService.restore(document, into: modelContext, mode: mode)
-            Haptics.success()
-            notice = DataNotice(title: String(localized: "Restore complete"), message: summaryText(summary))
-        } catch {
-            modelContext.rollback()
-            Haptics.warning()
-            notice = DataNotice(title: String(localized: "Couldn't restore"), message: Text(error.localizedDescription))
-        }
-    }
-
-    private func summaryText(_ summary: RestoreSummary) -> Text {
-        var message = summary.ratesAdded > 0
-            ? Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true), ^[\(summary.ratesAdded) exchange rate](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
-            : Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
-        if summary.expensesSkipped > 0 {
-            message = message + Text(verbatim: " ") + Text("^[\(summary.expensesSkipped) expense](inflect: true) already existed or couldn't be read.")
-        }
-        return message
     }
 
     // MARK: Kept data files
@@ -234,7 +185,7 @@ struct DataSection: View {
         do {
             let summary = try StoreRecovery.recover(file, into: modelContext)
             Haptics.success()
-            notice = DataNotice(title: String(localized: "Recovery complete"), message: summaryText(summary))
+            notice = DataNotice(title: String(localized: "Recovery complete"), message: BackupRestore.summaryText(summary))
         } catch {
             modelContext.rollback()
             Haptics.warning()
@@ -347,7 +298,8 @@ extension View {
 
 /// Wraps backup JSON for `fileExporter`, which saves through the Files picker.
 struct BackupFileDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
+    static var readableContentTypes: [UTType] { [.monthlioBackup, .json] }
+    static var writableContentTypes: [UTType] { [.monthlioBackup] }
 
     let data: Data
 

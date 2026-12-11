@@ -19,7 +19,9 @@ cost broken down by category.
 - Face ID / Touch ID / passcode lock with a privacy shield in the app switcher
 - Multi-currency with a base currency and manual rates
 - Home Screen and Lock Screen widgets: next charge and monthly total
-- JSON backup and restore, CSV import, and CSV export (Monthlio Pro)
+- JSON backup and restore (`.monthliobackup` files, which open in Monthlio
+  from Mail, Messages, AirDrop and Files), CSV import, and CSV export
+  (Monthlio Pro)
 - iCloud sync (Monthlio Pro, a one-time purchase; free on every device
   for anyone who downloaded Monthlio before Pro existed)
 - Custom expense colors (Monthlio Pro), shown on every screen and in widgets
@@ -236,13 +238,14 @@ Monthlio/
   ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
                 ExpenseListViewModel (search, sort)
   Views/        Dashboard/, Expenses/, Subscriptions/, Upcoming/, Shared/,
-                Settings/ (SettingsView plus one file per section)
+                Settings/ (SettingsView plus one file per section; BackupRestore is
+                  the restore flow the Data section and RootTabView share)
   Services/     figures: ExpenseCalculator, UpcomingChargeCalculator, BudgetEvaluator,
                   SnapshotService
                 money: CurrencyConverter, CurrencyStore, BaseCurrencyChange,
                   BaseCurrencyConversion
-                files: BackupDocument, BackupService, CSVParser, CSVImporter, CSVAliases,
-                  CSVExporter
+                files: BackupDocument (and the .monthliobackup type), BackupService,
+                  CSVParser, CSVImporter, CSVAliases, CSVExporter
                 store: StoreOpener, StoreMaintenance, RowCommit, ModelContext+Save,
                   SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,
                   DeletedExpenseBuffer (undo)

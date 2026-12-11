@@ -1,4 +1,14 @@
 import Foundation
+import UniformTypeIdentifiers
+
+extension UTType {
+    /// A Monthlio backup: JSON under its own extension, declared in
+    /// project.yml (Info.plist) as an exported type conforming to JSON, so
+    /// Files shows it as a Monthlio Backup and a file from Mail, Messages or
+    /// AirDrop opens in Monthlio instead of only through the picker, whose
+    /// JSON filter showed every JSON file on the device.
+    static let monthlioBackup = UTType(exportedAs: "com.monthlio.backup", conformingTo: .json)
+}
 
 /// Versioned, self-describing JSON backup of everything the app stores.
 /// Money is written as strings so no reader has to guess how a JSON number
@@ -101,10 +111,14 @@ struct BackupDocument: Codable, Equatable {
         return decoder
     }
 
-    /// Filename like "Monthlio Backup 2026-09-24.json".
+    /// The extension `UTType.monthlioBackup` is declared with. Backups made
+    /// before 1.7 end in `.json`; the picker still accepts those.
+    static let fileExtension = "monthliobackup"
+
+    /// Filename like "Monthlio Backup 2026-09-24.monthliobackup".
     static func fileName(for date: Date = .now) -> String {
         let day = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
-        return "Monthlio Backup \(day).json"
+        return "Monthlio Backup \(day).\(fileExtension)"
     }
 }
 

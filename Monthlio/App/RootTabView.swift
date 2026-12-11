@@ -20,6 +20,10 @@ struct RootTabView: View {
     @State private var showingRecoveryNotice = false
     @State private var showingMergeNotice = false
     @State private var showingLockNotice = false
+    /// A backup file opened from Mail, Messages, AirDrop or Files, waiting
+    /// on replace or merge, and the outcome.
+    @State private var pendingRestore: BackupDocument?
+    @State private var dataNotice: DataNotice?
     private let syncStatus = SyncStatusMonitor.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
@@ -76,7 +80,11 @@ struct RootTabView: View {
                 if phase == .background { WidgetSnapshotWriter.flush() }
             }
             .onOpenURL { url in
-                openDeepLink(url)
+                if url.isFileURL {
+                    openBackupFile(url)
+                } else {
+                    openDeepLink(url)
+                }
             }
             // Reminder triggers carry the time zone they were made in; after
             // a move they are rebuilt in the new one as soon as the app runs.
@@ -104,6 +112,8 @@ struct RootTabView: View {
             } message: {
                 Text("This device has no passcode, so Monthlio can't lock. Set a passcode in the Settings app, then turn the lock back on in Monthlio's Settings.")
             }
+            .restoreBackupFlow(pending: $pendingRestore, notice: $dataNotice)
+            .dataNoticeAlert($dataNotice)
     }
 
     /// Above the bottom tab bar; an iPad draws its tabs at the top only
@@ -122,14 +132,32 @@ struct RootTabView: View {
         selectedTab = tab
     }
 
+    /// A backup file opened in Monthlio from Mail, Messages, AirDrop or
+    /// Files (Info.plist declares the type). The restore question is asked
+    /// here, on the root, so it works whichever tab or sheet was up.
+    private func openBackupFile(_ url: URL) {
+        let hadSheet = Self.dismissPresentedSheets()
+        Task {
+            // The dialog can't be presented while a sheet is still going away.
+            if hadSheet { try? await Task.sleep(for: .milliseconds(600)) }
+            apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, notice: $dataNotice)
+        }
+    }
+
     /// SwiftUI sheets are UIKit presentations; dismissing the top one from
-    /// the window resets their bindings the way a swipe down does.
-    private static func dismissPresentedSheets() {
+    /// the window resets their bindings the way a swipe down does. Returns
+    /// whether anything was dismissed.
+    @discardableResult
+    private static func dismissPresentedSheets() -> Bool {
+        var dismissed = false
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             for window in scene.windows where !window.isHidden {
-                window.rootViewController?.presentedViewController?.dismiss(animated: true)
+                guard let presented = window.rootViewController?.presentedViewController else { continue }
+                presented.dismiss(animated: true)
+                dismissed = true
             }
         }
+        return dismissed
     }
 
     private var tabs: some View {

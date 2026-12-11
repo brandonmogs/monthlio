@@ -45,6 +45,22 @@ targets:
           - CFBundleURLName: com.monthlio.app
             CFBundleURLSchemes:
               - monthlio
+        # A backup is JSON with its own extension, so Files shows it as a
+        # Monthlio Backup and Mail, Messages and AirDrop offer to open it
+        # in Monthlio. UTType.monthlioBackup names it in code.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.monthlio.backup
+            UTTypeDescription: Monthlio Backup
+            UTTypeConformsTo:
+              - public.json
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - monthliobackup
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Monthlio Backup
+            LSHandlerRank: Owner
+            LSItemContentTypes:
+              - com.monthlio.backup
     entitlements:
       path: Monthlio/Monthlio.entitlements
       properties:

@@ -1,0 +1,130 @@
+import SwiftData
+import SwiftUI
+
+/// The restore flow shared by the Data section (a picked file) and the root
+/// view (a backup file opened from Mail, Messages, AirDrop or Files): read
+/// the file, decide whether to ask, confirm replace or merge, restore and
+/// report. One path, so a file arriving either way is treated the same.
+@MainActor
+enum BackupRestore {
+    /// What to do with a backup that was just read.
+    enum Offer {
+        /// Nothing was here and nothing is arriving, so it was loaded.
+        case restored(DataNotice)
+        /// Replace or merge is the user's call; the flow asks.
+        case ask(BackupDocument)
+        case failed(DataNotice)
+    }
+
+    /// Reads and decodes the file. The question is skipped only for a store
+    /// that is empty and not syncing: with sync on, the first iCloud import
+    /// may still be arriving and would duplicate a silent replace.
+    static func offer(_ url: URL, in context: ModelContext, syncing: Bool) -> Offer {
+        let data: Data
+        do {
+            data = try read(url)
+        } catch {
+            return .failed(DataNotice(title: String(localized: "Couldn't open the file"), message: Text(error.localizedDescription)))
+        }
+        do {
+            let document = try BackupService.decode(data)
+            if BackupService.isEmpty(context), !syncing {
+                return .restored(perform(document, mode: .replace, in: context))
+            }
+            return .ask(document)
+        } catch {
+            return .failed(DataNotice(title: String(localized: "Couldn't restore"), message: Text(error.localizedDescription)))
+        }
+    }
+
+    /// Reads a file the system handed over: one picked in the Files browser
+    /// (security scoped), one opened in place, or a copy Mail, Messages or
+    /// AirDrop left in Documents/Inbox, which is the app's to delete once
+    /// read; nothing else is deleted.
+    static func read(_ url: URL) throws -> Data {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let data = try Data(contentsOf: url)
+        if isInInbox(url) { try? FileManager.default.removeItem(at: url) }
+        return data
+    }
+
+    nonisolated static func isInInbox(_ url: URL) -> Bool {
+        let parts = url.standardizedFileURL.pathComponents
+        guard let index = parts.lastIndex(of: "Inbox"), index > 0 else { return false }
+        return parts[index - 1] == "Documents"
+    }
+
+    /// Restores and says what happened; the context is rolled back on failure.
+    static func perform(_ document: BackupDocument, mode: RestoreMode, in context: ModelContext) -> DataNotice {
+        do {
+            let summary = try BackupService.restore(document, into: context, mode: mode)
+            Haptics.success()
+            return DataNotice(title: String(localized: "Restore complete"), message: summaryText(summary))
+        } catch {
+            context.rollback()
+            Haptics.warning()
+            return DataNotice(title: String(localized: "Couldn't restore"), message: Text(error.localizedDescription))
+        }
+    }
+
+    /// Replacing on a synced store deletes on every device; two devices
+    /// each restoring the same backup would double every expense.
+    static func warning(for document: BackupDocument, syncing: Bool) -> Text {
+        let summary = Text("Backup from \(document.exportedAt.formatted(date: .abbreviated, time: .shortened)) with ^[\(document.expenses.count) expense](inflect: true). Replacing deletes everything currently in Monthlio first.")
+        guard syncing else { return summary }
+        return summary + Text(verbatim: " ") + Text("With iCloud sync on, that happens on every device signed in to your iCloud. Restore on one device only and let the others sync.")
+    }
+
+    static func summaryText(_ summary: RestoreSummary) -> Text {
+        var message = summary.ratesAdded > 0
+            ? Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true), ^[\(summary.ratesAdded) exchange rate](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
+            : Text("Added ^[\(summary.expensesAdded) expense](inflect: true), ^[\(summary.budgetsAdded) budget](inflect: true) and ^[\(summary.snapshotsAdded) month](inflect: true) of history.")
+        if summary.expensesSkipped > 0 {
+            message = message + Text(verbatim: " ") + Text("^[\(summary.expensesSkipped) expense](inflect: true) already existed or couldn't be read.")
+        }
+        return message
+    }
+}
+
+/// Asks replace or merge for `pending` and reports the outcome in `notice`.
+struct RestoreBackupFlow: ViewModifier {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(LaunchState.self) private var launch
+    @Binding var pending: BackupDocument?
+    @Binding var notice: DataNotice?
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            "Restore this backup?",
+            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+            titleVisibility: .visible,
+            presenting: pending
+        ) { document in
+            Button("Replace everything", role: .destructive) { restore(document, mode: .replace) }
+            Button("Merge with current data") { restore(document, mode: .merge) }
+            Button("Cancel", role: .cancel) { pending = nil }
+        } message: { document in
+            BackupRestore.warning(for: document, syncing: launch.isCloudSyncEnabled)
+        }
+    }
+
+    private func restore(_ document: BackupDocument, mode: RestoreMode) {
+        pending = nil
+        notice = BackupRestore.perform(document, mode: mode, in: modelContext)
+    }
+}
+
+extension View {
+    func restoreBackupFlow(pending: Binding<BackupDocument?>, notice: Binding<DataNotice?>) -> some View {
+        modifier(RestoreBackupFlow(pending: pending, notice: notice))
+    }
+
+    /// Applies a backup offer to a view's pending-restore and notice state.
+    func apply(_ offer: BackupRestore.Offer, pending: Binding<BackupDocument?>, notice: Binding<DataNotice?>) {
+        switch offer {
+        case .restored(let result), .failed(let result): notice.wrappedValue = result
+        case .ask(let document): pending.wrappedValue = document
+        }
+    }
+}

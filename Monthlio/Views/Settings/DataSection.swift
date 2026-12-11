@@ -26,6 +26,7 @@ struct DataSection: View {
     /// Data files the app kept instead of deleting, read when the section appears.
     @State private var keptFiles: [StoreRecovery.KeptFile] = []
     @State private var showingRecoverDialog = false
+    @State private var showingDeleteKeptDialog = false
     /// How many skipped rows the import dialog names before counting the rest.
     static let skippedRowsShown = 3
     /// How many kept files the recover dialog offers, newest first.
@@ -132,12 +133,39 @@ struct DataSection: View {
                     Text("Monthlio kept these data files when they couldn't be opened. Recovering one adds the expenses, budgets, rates and history it holds that aren't here already; nothing is removed.")
                 }
             }
+
+            if !keptFiles.isEmpty {
+                // Kept files rode along in every device backup for years;
+                // the footer says they are here and this lets them go.
+                Button(role: .destructive) {
+                    showingDeleteKeptDialog = true
+                } label: {
+                    Label("Delete Old Data Files…", systemImage: "trash")
+                }
+                .accessibilityIdentifier("data-delete-old-files")
+                .confirmationDialog("Delete ^[\(keptFiles.count) old data file](inflect: true)?", isPresented: $showingDeleteKeptDialog, titleVisibility: .visible) {
+                    Button("Delete \(keptSize)", role: .destructive) { deleteKeptFiles() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Monthlio kept these files when they couldn't be opened, or after their rows were merged in. They take up \(keptSize) here and in your device backups. Deleting them can't be undone.")
+                }
+            }
         } header: {
             Text("Data")
         } footer: {
-            Text("Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.")
+            footer
         }
         .onAppear { keptFiles = StoreRecovery.keptFiles() }
+    }
+
+    private var footer: Text {
+        let backups = Text("Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.")
+        guard !keptFiles.isEmpty else { return backups }
+        return backups + Text(verbatim: " ") + Text("Monthlio also keeps ^[\(keptFiles.count) old data file](inflect: true) (\(keptSize)) on this device.")
+    }
+
+    private var keptSize: String {
+        StoreRecovery.totalBytes(keptFiles).formatted(.byteCount(style: .file))
     }
 
     // MARK: Backup
@@ -211,6 +239,17 @@ struct DataSection: View {
             modelContext.rollback()
             Haptics.warning()
             notice = DataNotice(title: String(localized: "Couldn't recover"), message: Text(error.localizedDescription))
+        }
+        keptFiles = StoreRecovery.keptFiles()
+    }
+
+    private func deleteKeptFiles() {
+        do {
+            try StoreRecovery.delete(keptFiles)
+            Haptics.impact()
+        } catch {
+            Haptics.warning()
+            notice = DataNotice(title: String(localized: "Couldn't delete"), message: Text(error.localizedDescription))
         }
         keptFiles = StoreRecovery.keptFiles()
     }

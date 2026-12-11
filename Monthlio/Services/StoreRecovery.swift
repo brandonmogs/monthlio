@@ -69,6 +69,23 @@ enum StoreRecovery {
         return kept.sorted { $0.modified > $1.modified }
     }
 
+    /// Removes kept files and their journals. Only what `keptFiles` listed
+    /// is ever removed: the live `default.store` has no dotted suffix.
+    static func delete(_ files: [KeptFile]) throws {
+        let manager = FileManager.default
+        for file in files {
+            for suffix in ["-wal", "-shm", ""] {
+                let url = URL(fileURLWithPath: file.url.path + suffix)
+                guard manager.fileExists(atPath: url.path) else { continue }
+                try manager.removeItem(at: url)
+            }
+        }
+    }
+
+    static func totalBytes(_ files: [KeptFile]) -> Int64 {
+        files.reduce(0) { $0 + $1.bytes }
+    }
+
     /// Adds every row the kept file has and the store lacks (same UUID,
     /// category, rate or month), the way a 1.3 group store is merged, then
     /// renames the file `.recovered-…` so it isn't offered again. Nothing

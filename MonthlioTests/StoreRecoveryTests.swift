@@ -70,6 +70,20 @@ final class StoreRecoveryTests: XCTestCase {
         XCTAssertEqual(StoreRecovery.keptFiles(in: [directory]).map(\.isRecoverable), [false], "it isn't offered again")
     }
 
+    func testDeletingKeptFilesRemovesTheirJournalsAndNothingElse() throws {
+        for name in ["default.store.broken-2026-12-01T090000", "default.store.broken-2026-12-01T090000-wal", "default.store.broken-2026-12-01T090000-shm", "default.store.merged-2026-11-01T090000", "default.store", "default.store-wal"] {
+            try write(name, "x", modified: .now)
+        }
+        let kept = StoreRecovery.keptFiles(in: [directory])
+        XCTAssertEqual(kept.count, 2)
+        XCTAssertEqual(StoreRecovery.totalBytes(kept), 4)
+
+        try StoreRecovery.delete(kept)
+
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted(), ["default.store", "default.store-wal"], "the live store is untouched")
+        XCTAssertEqual(StoreRecovery.keptFiles(in: [directory]), [])
+    }
+
     func testAKeptFileThatIsNotADatabaseIsReportedAndLeft() throws {
         try write("default.store.broken-2026-12-01T090000", "not a database", modified: .now)
         let current = try TestContainer.make()

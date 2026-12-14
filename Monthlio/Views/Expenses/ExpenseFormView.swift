@@ -165,8 +165,23 @@ struct ExpenseFormView: View {
                 }
             }
 
+            if viewModel.cadence.isRecurring {
+                Toggle("Free trial first", isOn: $viewModel.hasTrial.animation(Motion.animation()))
+                    .accessibilityIdentifier("expense-trial")
+                if viewModel.hasTrial {
+                    DatePicker(
+                        "Trial ends",
+                        selection: Binding(get: { viewModel.trialEnd }, set: { viewModel.chooseTrialEnd($0) }),
+                        displayedComponents: .date
+                    )
+                    .accessibilityIdentifier("expense-trial-end")
+                }
+            }
+
             if viewModel.cadence == .oneTime {
                 DatePicker("Charge date", selection: $viewModel.chargeDate, displayedComponents: .date)
+            } else if viewModel.hasTrial {
+                // The schedule steps from the trial's last day.
             } else if viewModel.cadence == .monthly {
                 Toggle("Due on a specific day", isOn: $viewModel.hasDueDay.animation(Motion.animation()))
 
@@ -199,6 +214,13 @@ struct ExpenseFormView: View {
         }
         var lines: [String] = []
         if let preview = monthlyPreviewText { lines.append(preview) }
+        if let trialEnd = viewModel.resolvedTrialEnd {
+            let day = trialEnd.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            lines.append(viewModel.cadence == .monthly
+                ? String(localized: "Nothing is charged until \(day), the first charge; later charges land on that day of the month. Monthlio reminds you two days before the trial ends.")
+                : String(localized: "Nothing is charged until \(day), the first charge; the schedule continues from there. Monthlio reminds you two days before the trial ends."))
+            return lines.joined(separator: " ")
+        }
         if let start = viewModel.laterStart {
             lines.append(String(localized: "Starts \(start.formatted(.dateTime.month(.abbreviated).day())). It joins your monthly total that month; Upcoming and reminders follow this date."))
         } else if viewModel.cadence != .monthly {

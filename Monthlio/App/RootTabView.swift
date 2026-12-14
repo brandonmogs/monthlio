@@ -241,6 +241,7 @@ struct RootTabView: View {
             hasher.combine(expense.colorHex)
             hasher.combine(expense.reminderDate)
             hasher.combine(expense.customCategoryID)
+            hasher.combine(expense.trialEndsAt)
         }
         // A renamed or recoloured custom category changes the widget too.
         for category in customCategories {
@@ -276,7 +277,10 @@ struct RootTabView: View {
         WidgetSnapshotWriter.update(expenses: expenses, discreet: discreet, converter: converter, catalog: catalog)
         // A reminder set on another device arrives by sync and never asked
         // this device for the permission; ask once, the first time one is seen.
-        if expenses.contains(where: { $0.isActive && $0.reminderDate != nil }) {
+        // An expense's own notification, or a trial's reminder before its
+        // first charge, needs the permission this device may never have
+        // been asked for.
+        if expenses.contains(where: { $0.isActive && ($0.reminderDate != nil || $0.isOnTrial()) }) {
             await NotificationScheduler.shared.requestAuthorizationIfUndetermined()
         }
         await NotificationScheduler.shared.reschedule(for: expenses, enabled: remindersEnabled, discreet: discreet, hour: DeviceSettings.validReminderHour(reminderHour))

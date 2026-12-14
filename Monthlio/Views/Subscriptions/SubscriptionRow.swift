@@ -19,6 +19,9 @@ struct SubscriptionRow: View {
                         HStack(spacing: 6) {
                             Text(expense.name)
                                 .strikethrough(!expense.isActive)
+                            if expense.isActive, expense.isOnTrial() {
+                                TrialBadge()
+                            }
                             if expense.hadPriceIncrease {
                                 priceIncreaseBadge
                             }

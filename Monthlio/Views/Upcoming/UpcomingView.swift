@@ -131,9 +131,15 @@ private struct UpcomingChargeRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(charge.expense.name)
-                Text(charge.expense.cadence == .oneTime ? String(localized: "One-time") : catalog.display(for: charge.expense).title)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if charge.isTrialEnd {
+                    Label("Trial ends · first charge", systemImage: "hourglass")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.teal)
+                } else {
+                    Text(charge.expense.cadence == .oneTime ? String(localized: "One-time") : catalog.display(for: charge.expense).title)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Spacer()

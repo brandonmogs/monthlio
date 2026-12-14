@@ -112,6 +112,37 @@ final class NotificationSchedulerTests: XCTestCase {
         XCTAssertTrue(NotificationScheduler.reminderOccurrences(for: paused, from: date(2026, 10, 7), calendar: calendar).isEmpty, "a paused expense is quiet")
     }
 
+    /// A free trial gets its reminder two days before its last day without
+    /// any setting, at the reminder hour; entered later than that, on the
+    /// next morning still ahead, up to the last day itself.
+    func testAFreeTrialIsRemindedTwoDaysBeforeItEnds() throws {
+        let ends = ChargeDay.stored(date(2026, 12, 20), calendar: calendar)
+        let netflix = Expense(name: "Netflix", amount: 15, currencyCode: "USD", category: .subscriptions, cadence: .monthly, dueDay: 20, chargeDate: ends, trialEndsAt: ends)
+        XCTAssertEqual(NotificationScheduler.trialReminderDate(for: netflix, from: date(2026, 12, 1), calendar: calendar), date(2026, 12, 18, 9))
+        XCTAssertEqual(NotificationScheduler.trialReminderDate(for: netflix, from: date(2026, 12, 18, 10), hour: 8, calendar: calendar), date(2026, 12, 19, 8), "two days before has passed: the day before")
+        XCTAssertEqual(NotificationScheduler.trialReminderDate(for: netflix, from: date(2026, 12, 19, 21), calendar: calendar), date(2026, 12, 20, 9), "entered the evening before: the last morning")
+        XCTAssertNil(NotificationScheduler.trialReminderDate(for: netflix, from: date(2026, 12, 20, 10), calendar: calendar), "over")
+        netflix.isActive = false
+        XCTAssertNil(NotificationScheduler.trialReminderDate(for: netflix, from: date(2026, 12, 1), calendar: calendar), "a cancelled trial is quiet")
+        netflix.isActive = true
+
+        let requests = NotificationScheduler.allRequests(for: [netflix], enabled: false, now: date(2026, 12, 1), discreet: false, calendar: calendar)
+        let trial = try XCTUnwrap(requests.first { $0.identifier == NotificationScheduler.trialPrefix + netflix.id.uuidString })
+        XCTAssertEqual(trial.content.title, "Netflix trial ends \(date(2026, 12, 20).formatted(.dateTime.weekday(.wide).month().day()))")
+        XCTAssertEqual(trial.content.body, "The first charge is $15.00/mo unless you cancel before then.")
+        XCTAssertEqual(NotificationRouter.expenseID(in: trial.content.userInfo), netflix.id)
+        XCTAssertEqual(trial.content.categoryIdentifier, NotificationRouter.categoryIdentifier, "cancel and snooze work on it")
+        let trigger = try XCTUnwrap(trial.trigger as? UNCalendarNotificationTrigger)
+        XCTAssertEqual(trigger.nextTriggerDate(), date(2026, 12, 18, 9))
+        XCTAssertEqual(requests.count, 1, "no day-before reminders without the setting")
+
+        let discreet = NotificationScheduler.datedTrialRequests(for: [netflix], now: date(2026, 12, 19, 21), discreet: true, calendar: calendar)
+        XCTAssertEqual(discreet.first?.request.content.title, "A free trial is ending")
+        XCTAssertFalse(discreet.first?.request.content.body.contains("Netflix") ?? true)
+        let lastDay = NotificationScheduler.datedTrialRequests(for: [netflix], now: date(2026, 12, 19, 21), discreet: false, calendar: calendar)
+        XCTAssertEqual(lastDay.first?.request.content.body, "The first charge of $15.00/mo is today unless you cancel.")
+    }
+
     func testAReminderMeansDaysBeforeEachCharge() {
         // Set for the day before a charge on the 20th, the reminder means
         // "a day before each charge" (the form moves it when the schedule

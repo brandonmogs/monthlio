@@ -23,6 +23,17 @@ final class UpcomingChargeCalculatorTests: XCTestCase {
     /// "Due day 5, charge date 20 December": nextCharge said the 20th while
     /// the timeline stepped on the 5th and never listed the first payment,
     /// so it got no reminder either.
+    /// The first paid charge of a trial is listed as the trial's end, the
+    /// day to cancel by, and the charges after it as ordinary ones.
+    func testATrialsFirstChargeIsMarked() {
+        let ends = ChargeDay.stored(date(2026, 12, 20), calendar: calendar)
+        let netflix = Expense(name: "Netflix", amount: 15, currencyCode: "USD", category: .subscriptions, cadence: .monthly, dueDay: 20, chargeDate: ends, trialEndsAt: ends)
+        let charges = UpcomingChargeCalculator.charges(for: [netflix], from: date(2026, 12, 1), days: 60, calendar: calendar)
+        XCTAssertEqual(charges.map(\.date), [date(2026, 12, 20), date(2027, 1, 20)])
+        XCTAssertEqual(charges.map(\.isTrialEnd), [true, false])
+        XCTAssertTrue(UpcomingChargeCalculator.charges(for: [netflix], from: date(2026, 12, 1), calendar: calendar).allSatisfy { $0.expense.isOnTrial(asOf: date(2026, 12, 1), calendar: calendar) })
+    }
+
     func testAMonthlyFirstPaymentOnAnotherDayIsListedAndNothingBefore() {
         let first = date(2026, 12, 20)
         XCTAssertEqual(UpcomingChargeCalculator.occurrences(cadence: .monthly, dueDay: 5, anchor: first, from: date(2026, 12, 1), calendar: calendar), [first], "not the 5th before the first payment")

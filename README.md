@@ -50,6 +50,10 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- Free trials: "Free trial first" in the form with the trial's last day,
+  which is the first charge; nothing counts until then, the row wears a
+  Trial badge, Upcoming marks the day, and a reminder fires two days
+  before it without any setting
 - Undo after deleting an expense; a per-device app lock with a grace
   period; a reminder time of your choosing
 - A lock-screen notification per expense: toggle it in the expense form,

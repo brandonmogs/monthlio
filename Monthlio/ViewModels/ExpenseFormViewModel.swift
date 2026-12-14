@@ -40,6 +40,16 @@ final class ExpenseFormViewModel {
     /// a weekly, biweekly, quarterly or yearly one (see `hasChargeDate`).
     var chargeDate: Date
     var hasChargeDate: Bool
+    /// A free trial first: nothing is charged until `trialEnd`, the first
+    /// charge lands on it, and the schedule steps from it.
+    var hasTrial: Bool {
+        didSet {
+            if hasTrial, !oldValue, !trialEndChosen { trialEnd = defaultTrialEnd }
+        }
+    }
+    var trialEnd: Date
+    /// Set once the row has a stored trial end or the user picked one.
+    private var trialEndChosen: Bool
     var notes: String
     var isActive: Bool
     /// "#RRGGBB" or nil for the category color. Pro only; the form gates it.
@@ -112,6 +122,10 @@ final class ExpenseFormViewModel {
         // was created; seeding today would move it on an unrelated edit.
         chargeDate = chargeDay ?? expense?.oneTimeDate ?? dayOnlyAnchor ?? .now
         hasChargeDate = (expense?.cadence.isRecurring ?? false) && expense?.chargeDate != nil
+        let trialEndDay = expense?.trialEnd()
+        hasTrial = trialEndDay != nil
+        trialEnd = trialEndDay ?? .now
+        trialEndChosen = trialEndDay != nil
         notes = expense?.notes ?? ""
         isActive = expense?.isActive ?? true
         colorHex = expense?.colorHex
@@ -157,6 +171,30 @@ final class ExpenseFormViewModel {
     /// the built-in one, as every row shows it.
     func reconcileCategory(with catalog: CategoryCatalog) {
         if let id = customCategoryID, !catalog.contains(id) { customCategoryID = nil }
+    }
+
+    /// Where a new trial's end is offered: the charge date already known
+    /// when it is ahead, else a week from today, the most common trial.
+    var defaultTrialEnd: Date {
+        let calendar = Calendar.gregorianLocal
+        let today = calendar.startOfDay(for: .now)
+        if cadence.isRecurring, hasChargeDate || cadence == .oneTime, chargeDate >= today { return chargeDate }
+        return calendar.date(byAdding: .day, value: 7, to: today) ?? today
+    }
+
+    /// Called when the user picks the trial's last day.
+    func chooseTrialEnd(_ date: Date) {
+        trialEnd = date
+        trialEndChosen = true
+    }
+
+    /// The trial's last day, for a recurring expense with the toggle on.
+    var resolvedTrialEnd: Date? {
+        cadence.isRecurring && hasTrial ? trialEnd : nil
+    }
+
+    var storedTrialEnd: Date? {
+        resolvedTrialEnd.map { ChargeDay.stored($0) }
     }
 
     /// Called when the user picks a date, so a later cadence change keeps it.
@@ -234,7 +272,12 @@ final class ExpenseFormViewModel {
     /// What the schedule fields mean for `cadence`: monthly keeps a due
     /// day, one-time its date, the other cadences an optional charge date.
     var resolvedDueDay: Int? {
-        switch cadence {
+        // A trial's first charge lands on its last day, and the monthly
+        // charges after it on that day of the month.
+        if let trialEnd = resolvedTrialEnd {
+            return cadence == .monthly ? Calendar.gregorianLocal.component(.day, from: trialEnd) : nil
+        }
+        return switch cadence {
         case .monthly: hasDueDay ? dueDay : nil
         case .oneTime: nil
         // A day-only schedule stays on the row until a charge date replaces
@@ -244,7 +287,9 @@ final class ExpenseFormViewModel {
     }
 
     var resolvedChargeDate: Date? {
-        switch cadence {
+        // The schedule steps from the trial's last day, the first charge.
+        if let trialEnd = resolvedTrialEnd { return trialEnd }
+        return switch cadence {
         case .oneTime: chargeDate
         // An imported "next payment" date months away stays until the
         // schedule itself is edited; the form has no field for it.
@@ -270,6 +315,7 @@ final class ExpenseFormViewModel {
     /// period away (`Cadence.isFirstCharge`): the expense is on the books
     /// but out of the monthly total until then.
     var laterStart: Date? {
+        if let trialEnd = resolvedTrialEnd, Calendar.gregorianLocal.compare(trialEnd, to: .now, toGranularity: .month) == .orderedDescending { return trialEnd }
         guard cadence.isRecurring, let start = resolvedChargeDate,
               cadence.isFirstCharge(start, asOf: .now, calendar: .gregorianLocal) else { return nil }
         return start
@@ -307,6 +353,7 @@ final class ExpenseFormViewModel {
             existing.cadence = cadence
             existing.dueDay = resolvedDueDay
             existing.chargeDate = storedChargeDate
+            existing.trialEndsAt = storedTrialEnd
             existing.notes = trimmedNotes.isEmpty ? nil : trimmedNotes
             existing.isActive = isActive
             existing.colorHex = colorHex
@@ -334,6 +381,7 @@ final class ExpenseFormViewModel {
                 notes: trimmedNotes.isEmpty ? nil : trimmedNotes,
                 colorHex: colorHex,
                 reminderDate: storedReminderDate,
+                trialEndsAt: storedTrialEnd,
                 customCategoryID: customCategoryID
             )
             context.insert(expense)

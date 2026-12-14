@@ -44,6 +44,7 @@ enum ExpenseRowDetail {
         hasher.combine(expense.dueDay)
         hasher.combine(expense.chargeDate)
         hasher.combine(expense.reminderDate)
+        hasher.combine(expense.trialEndsAt)
         hasher.combine(expense.isActive)
         hasher.combine(calendar.startOfDay(for: now))
         return hasher.finalize()
@@ -52,6 +53,9 @@ enum ExpenseRowDetail {
     static func build(for expense: Expense, showsCategory: Bool, canNotify: Bool = true, catalog: CategoryCatalog = .builtIn, now: Date = .now, calendar: Calendar = .gregorianLocal) -> String {
         var parts: [String] = []
         if showsCategory { parts.append(catalog.display(for: expense).title) }
+        if expense.isOnTrial(asOf: now, calendar: calendar), let end = expense.trialEnd(calendar: calendar) {
+            parts.append(String(localized: "Trial ends \(end.formatted(.dateTime.month(.abbreviated).day()))"))
+        }
         if let oneTimeDate = expense.oneTimeDate {
             parts.append(oneTimeDate.formatted(.dateTime.month(.abbreviated).day().year()))
         } else if expense.cadence == .monthly, let dueDay = expense.dueDay {

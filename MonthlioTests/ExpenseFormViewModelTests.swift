@@ -107,6 +107,43 @@ final class ExpenseFormViewModelTests: XCTestCase {
         XCTAssertNil(vm.nextChargeDate)
     }
 
+    /// A trial's last day is the first charge: the schedule steps from it,
+    /// the day of month follows it, and the toggle off forgets it.
+    func testAFreeTrialSetsTheScheduleFromItsLastDay() throws {
+        let container = try TestContainer.make()
+        let vm = viewModel(name: "Netflix", amount: 15)
+        vm.cadence = .monthly
+        XCTAssertFalse(vm.hasTrial)
+        vm.hasTrial = true
+        let calendar = Calendar.gregorianLocal
+        XCTAssertEqual(calendar.startOfDay(for: vm.trialEnd), calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: .now)), "a week is offered")
+        let picked = calendar.date(byAdding: .day, value: 40, to: calendar.startOfDay(for: .now))!
+        vm.chooseTrialEnd(picked)
+        XCTAssertEqual(vm.resolvedChargeDate, picked)
+        XCTAssertEqual(vm.resolvedDueDay, calendar.component(.day, from: picked))
+        XCTAssertEqual(vm.laterStart, calendar.compare(picked, to: .now, toGranularity: .month) == .orderedDescending ? picked : nil)
+        XCTAssertTrue(try vm.save(in: container.mainContext))
+
+        let saved = try XCTUnwrap(try container.mainContext.fetch(FetchDescriptor<Expense>()).first)
+        XCTAssertEqual(saved.trialEndsAt, ChargeDay.stored(picked))
+        XCTAssertEqual(saved.chargeDate, ChargeDay.stored(picked))
+        XCTAssertEqual(saved.dueDay, calendar.component(.day, from: picked))
+        XCTAssertTrue(saved.isOnTrial())
+
+        let editing = ExpenseFormViewModel(expense: saved)
+        XCTAssertTrue(editing.hasTrial)
+        XCTAssertEqual(calendar.startOfDay(for: editing.trialEnd), calendar.startOfDay(for: picked))
+        editing.cadence = .yearly
+        XCTAssertEqual(editing.resolvedChargeDate, editing.trialEnd, "a yearly schedule steps from the trial's end too")
+        XCTAssertNil(editing.resolvedDueDay)
+        editing.hasTrial = false
+        editing.hasDueDay = false
+        editing.hasChargeDate = false
+        XCTAssertTrue(try editing.save(in: container.mainContext))
+        XCTAssertNil(saved.trialEndsAt, "off forgets the trial")
+        XCTAssertNil(saved.chargeDate)
+    }
+
     @MainActor
     func testTheNotificationToggleStoresAndClearsTheDate() throws {
         let container = try TestContainer.make()

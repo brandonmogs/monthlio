@@ -10,6 +10,7 @@ private struct TestExpense: ExpenseCosting {
     var currencyCode: String = "USD"
     var createdAt: Date = .now
     var chargeDate: Date?
+    var trialEndsAt: Date?
 }
 
 private let usd = CurrencyConverter(baseCode: "USD")
@@ -60,6 +61,26 @@ final class ExpenseCalculatorTests: XCTestCase {
 
         let october = ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: day(2026, 10, 5), calendar: calendar)
         XCTAssertEqual(october.map(\.category), [.builtIn(.housing)])
+    }
+
+    /// A subscription on a free trial costs nothing until the trial's
+    /// last day, when the first charge lands; a month must not count it
+    /// before then, and the row says when it starts.
+    func testAFreeTrialCountsFromTheMonthItEnds() {
+        let ends = ChargeDay.stored(day(2027, 1, 10), calendar: calendar)
+        let netflix = TestExpense(amount: 15, cadence: .monthly, category: .subscriptions, chargeDate: ends, trialEndsAt: ends)
+        XCTAssertFalse(netflix.counts(inMonthOf: day(2026, 12, 14), calendar: calendar), "December is free")
+        XCTAssertTrue(netflix.counts(inMonthOf: day(2027, 1, 2), calendar: calendar), "the first charge is in January")
+        XCTAssertTrue(netflix.counts(inMonthOf: day(2027, 2, 2), calendar: calendar))
+        XCTAssertEqual(netflix.laterStart(than: day(2026, 12, 14), calendar: calendar), day(2027, 1, 10).addingTimeInterval(12 * 3600))
+        XCTAssertNil(netflix.laterStart(than: day(2027, 1, 2), calendar: calendar))
+        XCTAssertTrue(netflix.isOnTrial(asOf: day(2027, 1, 9), calendar: calendar))
+        XCTAssertFalse(netflix.isOnTrial(asOf: day(2027, 1, 10), calendar: calendar), "the last day is the first charge")
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal([netflix], converter: usd, now: day(2026, 12, 20), calendar: calendar), 0)
+        XCTAssertEqual(ExpenseCalculator.monthlyTotal([netflix], converter: usd, now: day(2027, 1, 20), calendar: calendar), 15)
+
+        let oneTime = TestExpense(amount: 15, cadence: .oneTime, category: .other, chargeDate: ends, trialEndsAt: ends)
+        XCTAssertFalse(oneTime.isOnTrial(asOf: day(2026, 12, 14), calendar: calendar), "a one-time charge has no trial")
     }
 
     func testOneTimeWithoutChargeDateUsesCreatedAt() {

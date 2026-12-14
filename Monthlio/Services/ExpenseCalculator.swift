@@ -9,6 +9,9 @@ protocol ExpenseCosting {
     var category: ExpenseCategory { get }
     /// A category of the user's own, by id; `CategoryCatalog` resolves it.
     var customCategoryID: UUID? { get }
+    /// The last day of a free trial, a civil day (`ChargeDay`); the first
+    /// paid charge lands on it.
+    var trialEndsAt: Date? { get }
     var isActive: Bool { get }
     var createdAt: Date { get }
     var chargeDate: Date? { get }
@@ -17,6 +20,29 @@ protocol ExpenseCosting {
 extension ExpenseCosting {
     /// Only `Expense` carries one; a test's plain struct never does.
     var customCategoryID: UUID? { nil }
+    var trialEndsAt: Date? { nil }
+
+    /// The trial's last day as a date in `calendar`, for a recurring
+    /// expense that has one.
+    func trialEnd(calendar: Calendar = .gregorianLocal) -> Date? {
+        guard cadence.isRecurring, let trialEndsAt else { return nil }
+        return ChargeDay.local(trialEndsAt, calendar: calendar)
+    }
+
+    /// Whether the free trial is still running on `now`'s day. The first
+    /// charge lands on the trial's last day, so that day is no longer free.
+    func isOnTrial(asOf now: Date = .now, calendar: Calendar = .gregorianLocal) -> Bool {
+        guard let end = trialEnd(calendar: calendar) else { return false }
+        return calendar.startOfDay(for: now) < calendar.startOfDay(for: end)
+    }
+
+    /// The trial's last day when it falls in a month after the one
+    /// containing `date`: nothing is charged until then.
+    func trialEnd(after date: Date, calendar: Calendar) -> Date? {
+        guard let end = trialEnd(calendar: calendar),
+              calendar.compare(end, to: date, toGranularity: .month) == .orderedDescending else { return nil }
+        return end
+    }
 
     /// True monthly cost after cadence normalization, in the expense's own currency.
     var monthlyEquivalent: Decimal {
@@ -40,6 +66,9 @@ extension ExpenseCosting {
     /// March. Nil otherwise, and for one-time expenses, which have no
     /// schedule to start.
     func laterStart(than date: Date, calendar: Calendar = .gregorianLocal) -> Date? {
+        // A free trial that runs into a later month: the first charge is
+        // its last day, whatever the schedule says.
+        if let trialEnd = trialEnd(after: date, calendar: calendar) { return trialEnd }
         guard cadence.isRecurring, let start = chargeDate.map({ ChargeDay.local($0, calendar: calendar) }),
               cadence.isFirstCharge(start, asOf: date, calendar: calendar) else { return nil }
         return start
@@ -48,8 +77,9 @@ extension ExpenseCosting {
     /// Whether this expense contributes to the month containing `date`.
     /// A one-time expense counts only in the month it hits. A recurring
     /// one counts while active, unless its known charge date is a first
-    /// payment still more than a period away: before it nothing is
-    /// charged, and a month must not freeze with money that never left.
+    /// payment still more than a period away, or its free trial runs into
+    /// a later month: before then nothing is charged, and a month must
+    /// not freeze with money that never left.
     func counts(inMonthOf date: Date, calendar: Calendar = .gregorianLocal) -> Bool {
         guard isActive else { return false }
         if let oneTimeDate = oneTimeDate(calendar: calendar) {

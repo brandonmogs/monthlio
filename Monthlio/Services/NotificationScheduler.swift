@@ -32,6 +32,10 @@ final class NotificationScheduler {
     private var generation = 0
     nonisolated static let identifierPrefix = "monthlio.charge."
     nonisolated static let expensePrefix = "monthlio.expense."
+    nonisolated static let trialPrefix = "monthlio.trial."
+    /// How many days before a free trial ends its reminder fires: time to
+    /// cancel before the first charge.
+    nonisolated static let trialLeadDays = 2
     /// How far ahead an expense's own notification is scheduled. A one-off
     /// months away must not wait for a launch within the charge window.
     nonisolated static let expenseLookaheadDays = 400
@@ -126,8 +130,59 @@ final class NotificationScheduler {
     /// expense the store happened to list last.
     nonisolated static func allRequests(for expenses: [Expense], enabled: Bool, now: Date = .now, discreet: Bool, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) -> [UNNotificationRequest] {
         let own = datedExpenseRequests(for: expenses, now: now, discreet: discreet, calendar: calendar)
+        let trials = datedTrialRequests(for: expenses, now: now, discreet: discreet, hour: hour, calendar: calendar)
         let dayBefore = enabled ? datedRequests(for: expenses, now: now, discreet: discreet, hour: hour, calendar: calendar) : []
-        return Array((own + dayBefore).sorted { $0.fireDate < $1.fireDate }.prefix(maxPending).map(\.request))
+        return Array((own + trials + dayBefore).sorted { $0.fireDate < $1.fireDate }.prefix(maxPending).map(\.request))
+    }
+
+    /// When the reminder before a free trial's end fires: `trialLeadDays`
+    /// before its last day at the reminder hour, or the next of the days
+    /// up to that one still ahead (a trial entered the evening before it
+    /// ends is reminded on its last morning). Nil once that has passed.
+    nonisolated static func trialReminderDate(for expense: Expense, from now: Date = .now, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) -> Date? {
+        guard expense.isActive, let end = expense.trialEnd(calendar: calendar) else { return nil }
+        for lead in stride(from: trialLeadDays, through: 0, by: -1) {
+            guard let day = calendar.date(byAdding: .day, value: -lead, to: end),
+                  let fireDate = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) else { continue }
+            if fireDate > now { return fireDate }
+        }
+        return nil
+    }
+
+    /// Pure: one reminder per free trial still ahead, no setting needed (a
+    /// trial is entered on purpose, and the first charge is the moment it
+    /// is for). The day-before reminders, when on, cover the charge too.
+    nonisolated static func datedTrialRequests(for expenses: [Expense], now: Date = .now, discreet: Bool, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) -> [DatedRequest] {
+        var requests: [DatedRequest] = []
+        for expense in expenses {
+            guard let fireDate = trialReminderDate(for: expense, from: now, hour: hour, calendar: calendar),
+                  let end = expense.trialEnd(calendar: calendar) else { continue }
+            var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            components.calendar = calendar
+
+            let content = UNMutableNotificationContent()
+            let when = end.formatted(.dateTime.weekday(.wide).month().day())
+            if discreet {
+                content.title = String(localized: "A free trial is ending")
+                content.body = String(localized: "Open Monthlio to see which one, and cancel it in time if you want to.")
+            } else {
+                let amount = expense.amount.currencyString(in: expense.currencyCode) + expense.cadence.shortSuffix
+                content.title = String(localized: "\(expense.name) trial ends \(when)")
+                content.body = calendar.isDate(end, inSameDayAs: fireDate)
+                    ? String(localized: "The first charge of \(amount) is today unless you cancel.")
+                    : String(localized: "The first charge is \(amount) unless you cancel before then.")
+            }
+            content.sound = .default
+            content.categoryIdentifier = NotificationRouter.categoryIdentifier
+            content.userInfo = NotificationRouter.userInfo(for: expense.id)
+
+            requests.append(DatedRequest(request: UNNotificationRequest(
+                identifier: trialPrefix + expense.id.uuidString,
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            ), fireDate: fireDate))
+        }
+        return requests
     }
 
     /// When an expense's own notification fires next: the chosen moment for
@@ -277,6 +332,7 @@ final class NotificationScheduler {
         let ours = pending.map(\.identifier).filter { id in
             id.hasPrefix(NotificationScheduler.identifierPrefix)
                 || id.hasPrefix(NotificationScheduler.expensePrefix)
+                || id.hasPrefix(NotificationScheduler.trialPrefix)
                 || (id.hasPrefix(NotificationRouter.snoozePrefix) && !kept.contains(id))
         }
         center.removePendingNotificationRequests(withIdentifiers: ours)

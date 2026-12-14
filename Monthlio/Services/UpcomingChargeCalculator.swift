@@ -4,6 +4,9 @@ import Foundation
 struct UpcomingCharge: Identifiable {
     let expense: Expense
     let date: Date
+    /// The last day of a free trial: the first paid charge, the day to
+    /// cancel by.
+    var isTrialEnd = false
 
     var id: String { "\(expense.id.uuidString)-\(date.timeIntervalSince1970)" }
 }
@@ -106,8 +109,9 @@ enum UpcomingChargeCalculator {
         expenses
             .filter(\.isActive)
             .flatMap { expense -> [UpcomingCharge] in
-                occurrences(for: expense, from: start, days: days, calendar: calendar)
-                    .map { UpcomingCharge(expense: expense, date: $0) }
+                let trialEnd = expense.trialEnd(calendar: calendar).map { calendar.startOfDay(for: $0) }
+                return occurrences(for: expense, from: start, days: days, calendar: calendar)
+                    .map { UpcomingCharge(expense: expense, date: $0, isTrialEnd: $0 == trialEnd) }
             }
             .sorted { lhs, rhs in
                 if lhs.date != rhs.date { return lhs.date < rhs.date }

@@ -25,6 +25,8 @@ struct ExpenseRow: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(.quaternary, in: Capsule())
+                    } else if expense.isOnTrial() {
+                        TrialBadge()
                     }
                 }
                 HStack(spacing: 4) {
@@ -53,7 +55,9 @@ struct ExpenseRow: View {
                             .foregroundStyle(.secondary)
                     }
                 } else if let start = expense.laterStart(than: .now) {
-                    Text("Starts \(start.formatted(.dateTime.month(.abbreviated).day()))")
+                    (expense.isOnTrial()
+                        ? Text("Free until \(start.formatted(.dateTime.month(.abbreviated).day()))")
+                        : Text("Starts \(start.formatted(.dateTime.month(.abbreviated).day()))"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else if !currencyStore.converter.hasRate(for: expense.currencyCode) {
@@ -78,6 +82,18 @@ struct ExpenseRow: View {
     private var notificationsBlocked: Bool {
         let scheduler = NotificationScheduler.shared
         return expense.isActive && expense.reminderDate != nil && scheduler.isAuthorizationKnown && !scheduler.isAuthorized
+    }
+}
+
+/// "Trial", on a row whose free trial is still running.
+struct TrialBadge: View {
+    var body: some View {
+        Text("Trial")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.teal)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Color.teal.opacity(0.15), in: Capsule())
     }
 }
 

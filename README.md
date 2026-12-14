@@ -50,6 +50,9 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- A tap on the dashboard's headline cycles per month, per year and per
+  day (the choice stays on the device); Recurring shows the yearly figure
+  under the monthly one
 - Price history: every amount change is kept, the Recurring row draws it
   as a sparkline, "Not a price increase" takes a correction back, and each
   January the dashboard says what the subscriptions already running a year

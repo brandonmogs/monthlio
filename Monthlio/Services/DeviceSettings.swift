@@ -18,6 +18,8 @@ enum DeviceSettings {
     static let lockGraceKey = "lock.graceSeconds"
     static let remindersEnabledKey = "reminders.enabled"
     static let reminderHourKey = "reminders.hour"
+    /// The period the dashboard headline is shown per (`TotalPeriod`).
+    static let totalPeriodKey = "dashboard.period"
     static let migrationKey = "device.migrationVersion"
     static let currentMigration = 1
     static let defaultReminderHour = 9

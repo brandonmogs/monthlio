@@ -60,6 +60,7 @@
     "Back Up to File…": {},
     "Backup failed": {},
     "Backup from %@ with ^[%lld expense](inflect: true). Replacing deletes everything currently in Monthlio first.": {},
+    "Backup from Monthlio %@ on %@ with ^[%lld expense](inflect: true). Replacing deletes everything currently in Monthlio first.": {},
     "Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.": {},
     "Base currency": {},
     "Base currency & rates": {},

@@ -7,8 +7,6 @@ struct DashboardSummary {
     let total: Decimal
     let slices: [CategorySlice]
     let activeCount: Int
-
-    static let empty = DashboardSummary(total: 0, slices: [], activeCount: 0)
 }
 
 /// Owns chart selection state and maps chart angle taps back to categories.

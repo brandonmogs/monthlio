@@ -8,8 +8,8 @@ private let log = Logger(subsystem: "com.monthlio.app", category: "store")
 
 /// What the app needs to know about the Pro product, free of StoreKit
 /// types so the purchase state machine can be tested with a fake client.
+/// The product is the one asked for by id, so the id is not repeated here.
 struct ProProductInfo: Equatable {
-    let id: String
     let displayPrice: String
 }
 
@@ -48,7 +48,7 @@ final class StoreKitProClient: ProStoreClient {
         if loaded == nil {
             loaded = try await fetch(id)
         }
-        return loaded.map { ProProductInfo(id: $0.id, displayPrice: $0.displayPrice) }
+        return loaded.map { ProProductInfo(displayPrice: $0.displayPrice) }
     }
 
     /// One App Store request, with the answer logged: an empty answer is

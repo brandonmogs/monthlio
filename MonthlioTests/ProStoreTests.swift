@@ -4,7 +4,7 @@ import os
 @testable import Monthlio
 
 private final class FakeProClient: ProStoreClient {
-    var productInfo: ProProductInfo? = ProProductInfo(id: ProStore.productID, displayPrice: "$9.99")
+    var productInfo: ProProductInfo? = ProProductInfo(displayPrice: "$9.99")
     var productError: Error?
     var purchaseResult: ProPurchaseResult = .purchased
     var purchaseError: Error?

@@ -5,7 +5,6 @@ import SwiftUI
 struct ExpenseFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(ProStore.self) private var pro
     @Environment(DeletedExpenseBuffer.self) private var deleted

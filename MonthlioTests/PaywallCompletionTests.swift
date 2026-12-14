@@ -9,7 +9,7 @@ private final class SwitchableClient: ProStoreClient {
     var entitled = false
     private var continuation: AsyncStream<Void>.Continuation?
 
-    func product(id: String) async throws -> ProProductInfo? { ProProductInfo(id: id, displayPrice: "$9.99") }
+    func product(id: String) async throws -> ProProductInfo? { ProProductInfo(displayPrice: "$9.99") }
     func purchase(id: String) async throws -> ProPurchaseResult { .pending }
     func restore() async throws {}
     func hasEntitlement(for id: String) async -> Bool { entitled }

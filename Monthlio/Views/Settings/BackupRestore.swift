@@ -79,7 +79,15 @@ enum BackupRestore {
     /// Replacing on a synced store deletes on every device; two devices
     /// each restoring the same backup would double every expense.
     static func warning(for document: BackupDocument, syncing: Bool) -> Text {
-        let summary = Text("Backup from \(document.exportedAt.formatted(date: .abbreviated, time: .shortened)) with ^[\(document.expenses.count) expense](inflect: true). Replacing deletes everything currently in Monthlio first.")
+        let date = document.exportedAt.formatted(date: .abbreviated, time: .shortened)
+        let count = document.expenses.count
+        // The app version is in every backup since 1.4; a file from an
+        // older build, or one somebody edited, has none.
+        let summary: Text = if let version = document.appVersion {
+            Text("Backup from Monthlio \(version) on \(date) with ^[\(count) expense](inflect: true). Replacing deletes everything currently in Monthlio first.")
+        } else {
+            Text("Backup from \(date) with ^[\(count) expense](inflect: true). Replacing deletes everything currently in Monthlio first.")
+        }
         guard syncing else { return summary }
         return summary + Text(verbatim: " ") + Text("With iCloud sync on, that happens on every device signed in to your iCloud. Restore on one device only and let the others sync.")
     }

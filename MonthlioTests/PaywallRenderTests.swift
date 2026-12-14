@@ -3,7 +3,7 @@ import XCTest
 @testable import Monthlio
 
 private final class PricedProClient: ProStoreClient {
-    func product(id: String) async throws -> ProProductInfo? { ProProductInfo(id: id, displayPrice: "$9.99") }
+    func product(id: String) async throws -> ProProductInfo? { ProProductInfo(displayPrice: "$9.99") }
     func purchase(id: String) async throws -> ProPurchaseResult { .cancelled }
     func restore() async throws {}
     func hasEntitlement(for id: String) async -> Bool { false }

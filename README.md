@@ -113,10 +113,13 @@ the catalog when you build in the IDE; `xcodebuild` only emits the
 compiler's `.stringsdata`, so after a command-line build run
 
 ```sh
-Scripts/sync-string-catalog.py <DerivedData> Monthlio/Resources/Localizable.xcstrings Monthlio
+Scripts/sync-string-catalog.py <DerivedData> Monthlio/Resources/Localizable.xcstrings Monthlio,MonthlioWidget
 ```
 
-to add any new keys. Plurals use automatic grammar agreement
+to add any new keys (both targets compile the catalog, so both are named).
+CI runs the script with `--prune` after its build and fails when the
+catalog would change, so a key added or dropped without it never reaches
+`main`. Plurals use automatic grammar agreement
 (`^[%lld expense](inflect: true)`), so translators add plural forms in the
 catalog rather than in code.
 
@@ -135,7 +138,9 @@ keys the code no longer uses.
 MonthlioUITests --lint` read `.swiftlint.yml` and `.swiftformat`, both deliberately
 light: whitespace, redundancy and the handful of rules a reviewer would
 flag, with line length, trailing commas and the size limits turned off. CI
-runs them as an advisory job that never fails the build. `periphery scan`
+runs them as an advisory job that never fails the build; the tests job
+runs `Scripts/release-lint.py` before its build and the String Catalog sync
+after it, and those two do fail it. `periphery scan`
 (configuration in `.periphery.yml`) lists code nothing uses; it builds the
 whole project, so it runs weekly and on demand (Actions, "Dead code"), not
 on every push.
@@ -145,10 +150,12 @@ on every push.
 Before every submission, in this order:
 
 1. `xcodebuild test` on the newest iOS simulator and on an iOS 17.5 one
-   (CI does both; `Scripts/sync-string-catalog.py` after a command-line build).
+   (CI does both, and fails when the String Catalog is out of step with
+   the code; `Scripts/sync-string-catalog.py` after a command-line build).
 2. `Scripts/release-lint.py` — fails if any log line writes user data
    (names, notes, amounts) with `privacy: .public`; the unified
-   log leaves the device in every sysdiagnose.
+   log leaves the device in every sysdiagnose. CI runs it before every
+   build, so a green run has passed it already.
 3. `Scripts/sandbox-check.sh` — builds the `MonthlioSandbox` scheme (no
    local StoreKit configuration) and confirms Apple's sandbox serves the Pro
    product, which is what App Review sees. The 1.3 (7) rejection was exactly

@@ -56,6 +56,12 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "Using $NAME"
 
+      # Step 2 of the shipping checklist (README): no log line may write
+      # user data in the clear. A second's work, so it runs on every push
+      # instead of by hand before a release, where a step can be skipped.
+      - name: Release lint
+        run: python3 Scripts/release-lint.py
+
       # One build serves both test steps, which then run without building.
       # The whole log goes to Results/ (uploaded on failure); a failed step
       # prints the compiler's errors, which a tail of the log cuts off.
@@ -70,6 +76,18 @@ jobs:
             exit 65
           fi
           tail -n 5 Results/build.log
+
+      # A key added without the sync script still shows in English (the key
+      # is the text), so the drift is invisible until a translation starts
+      # from a stale catalog. The build above wrote the .stringsdata the
+      # script reads; a catalog that would change fails the job.
+      - name: The String Catalog matches the code
+        run: |
+          python3 Scripts/sync-string-catalog.py DerivedData Monthlio/Resources/Localizable.xcstrings Monthlio,MonthlioWidget --prune
+          if ! git diff --exit-code -- Monthlio/Resources/Localizable.xcstrings; then
+            echo "::error::Localizable.xcstrings is out of step with the code: run Scripts/sync-string-catalog.py after a build (README, Localization) and commit the catalog."
+            exit 1
+          fi
 
       - name: Unit tests
         run: |

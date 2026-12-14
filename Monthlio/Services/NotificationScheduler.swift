@@ -6,9 +6,11 @@ import os
 private let log = Logger(subsystem: "com.monthlio.app", category: "reminders")
 
 /// Schedules local notifications: a reminder the day before each upcoming
-/// charge when that setting is on, and the notification an expense asks
-/// for itself (`Expense.reminderDate`), which doesn't need the setting.
-/// All identifiers share a prefix so we only ever touch our own requests.
+/// charge when that setting is on, the notification an expense asks for
+/// itself (`Expense.reminderDate`), which doesn't need the setting, a
+/// reminder before a free trial ends, and, when that setting is on, a
+/// Sunday-evening digest of the week ahead. All identifiers share a prefix
+/// so we only ever touch our own requests.
 @MainActor
 @Observable
 final class NotificationScheduler {
@@ -33,6 +35,14 @@ final class NotificationScheduler {
     nonisolated static let identifierPrefix = "monthlio.charge."
     nonisolated static let expensePrefix = "monthlio.expense."
     nonisolated static let trialPrefix = "monthlio.trial."
+    nonisolated static let digestPrefix = "monthlio.digest."
+    /// When the weekly digest fires: Sunday evening, before the week it
+    /// describes, which starts the next day.
+    nonisolated static let digestWeekday = 1
+    nonisolated static let digestHour = 18
+    /// How many Sundays ahead digests are pending: four weeks, within the
+    /// charge lookahead, so a month without a launch still gets its digests.
+    nonisolated static let digestWeeks = 4
     /// How many days before a free trial ends its reminder fires: time to
     /// cancel before the first charge.
     nonisolated static let trialLeadDays = 2
@@ -96,13 +106,13 @@ final class NotificationScheduler {
     /// `discreet` hides names and amounts, for when the app lock is on.
     /// Nothing is scheduled while the permission is missing: iOS would
     /// drop the requests anyway, and the UI shows the denied state.
-    func reschedule(for expenses: [Expense], enabled: Bool, discreet: Bool, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) async {
+    func reschedule(for expenses: [Expense], enabled: Bool, discreet: Bool, hour: Int = reminderHour, digest: Bool = false, converter: CurrencyConverter = .identity, calendar: Calendar = .gregorianLocal) async {
         // A UI test run leaves the simulator's real notifications alone.
         if SyncPreference.isThrowawayRun { return }
         generation += 1
         let mine = generation
         // Read the models now, on the main actor, before any await.
-        let requests = NotificationScheduler.allRequests(for: expenses, enabled: enabled, discreet: discreet, hour: hour, calendar: calendar)
+        let requests = NotificationScheduler.allRequests(for: expenses, enabled: enabled, discreet: discreet, hour: hour, digest: digest, converter: converter, calendar: calendar)
         let active = Set(expenses.filter(\.isActive).map(\.id))
         await refreshAuthorization()
         guard mine == generation else { return }
@@ -128,11 +138,65 @@ final class NotificationScheduler {
     /// and, when that setting is on, the day-before reminders, soonest
     /// first. The cap then drops the far future rather than whichever
     /// expense the store happened to list last.
-    nonisolated static func allRequests(for expenses: [Expense], enabled: Bool, now: Date = .now, discreet: Bool, hour: Int = reminderHour, calendar: Calendar = .gregorianLocal) -> [UNNotificationRequest] {
+    nonisolated static func allRequests(for expenses: [Expense], enabled: Bool, now: Date = .now, discreet: Bool, hour: Int = reminderHour, digest: Bool = false, converter: CurrencyConverter = .identity, calendar: Calendar = .gregorianLocal) -> [UNNotificationRequest] {
         let own = datedExpenseRequests(for: expenses, now: now, discreet: discreet, calendar: calendar)
         let trials = datedTrialRequests(for: expenses, now: now, discreet: discreet, hour: hour, calendar: calendar)
         let dayBefore = enabled ? datedRequests(for: expenses, now: now, discreet: discreet, hour: hour, calendar: calendar) : []
-        return Array((own + trials + dayBefore).sorted { $0.fireDate < $1.fireDate }.prefix(maxPending).map(\.request))
+        let digests = digest ? datedDigestRequests(for: expenses, converter: converter, now: now, discreet: discreet, calendar: calendar) : []
+        return Array((own + trials + dayBefore + digests).sorted { $0.fireDate < $1.fireDate }.prefix(maxPending).map(\.request))
+    }
+
+    /// The next `weeks` digest moments after `now`: Sundays at six.
+    nonisolated static func digestFireDates(from now: Date = .now, weeks: Int = digestWeeks, calendar: Calendar = .gregorianLocal) -> [Date] {
+        var dates: [Date] = []
+        var components = DateComponents(hour: digestHour, minute: 0, weekday: digestWeekday)
+        components.calendar = calendar
+        var cursor = now
+        while dates.count < weeks, let next = calendar.nextDate(after: cursor, matching: components, matchingPolicy: .nextTime) {
+            dates.append(next)
+            cursor = next
+        }
+        return dates
+    }
+
+    /// Pure: one notification per Sunday evening for the week that starts
+    /// the next day: how many charges it holds and what they add up to in
+    /// the base currency, with the first by name. A week with nothing due
+    /// gets no notification; silence is the news. The digest opens the
+    /// Upcoming tab, not an expense, so it carries a link and no actions.
+    nonisolated static func datedDigestRequests(for expenses: [Expense], converter: CurrencyConverter, now: Date = .now, discreet: Bool, calendar: Calendar = .gregorianLocal) -> [DatedRequest] {
+        var requests: [DatedRequest] = []
+        for fireDate in digestFireDates(from: now, calendar: calendar) {
+            guard let weekStart = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: fireDate)) else { continue }
+            let charges = UpcomingChargeCalculator.charges(for: expenses, from: weekStart, days: 7, calendar: calendar)
+            guard let first = charges.first else { continue }
+            var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            components.calendar = calendar
+
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "The week ahead")
+            if discreet {
+                content.body = String(localized: "Open Monthlio to see what's due in the coming week.")
+            } else {
+                let total = charges.reduce(Decimal.zero) { $0 + converter.toBase($1.expense.amount, from: $1.expense.currencyCode) }
+                let amount = total.rounded(for: converter.baseCode).currencyString(in: converter.baseCode)
+                let weekday = first.date.formatted(.dateTime.weekday(.wide))
+                // Through AttributedString, which inflects "charge"; a plain
+                // String(localized:) leaves the markup in the text.
+                let body = AttributedString(localized: "^[\(charges.count) charge](inflect: true) totalling \(amount), starting with \(first.expense.name) on \(weekday).")
+                content.body = String(body.characters)
+            }
+            content.sound = .default
+            content.userInfo = NotificationRouter.userInfo(opening: DeepLink.url(for: .upcoming))
+
+            let day = calendar.dateComponents([.year, .month, .day], from: fireDate)
+            requests.append(DatedRequest(request: UNNotificationRequest(
+                identifier: digestPrefix + "\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)",
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            ), fireDate: fireDate))
+        }
+        return requests
     }
 
     /// When the reminder before a free trial's end fires: `trialLeadDays`
@@ -333,6 +397,7 @@ final class NotificationScheduler {
             id.hasPrefix(NotificationScheduler.identifierPrefix)
                 || id.hasPrefix(NotificationScheduler.expensePrefix)
                 || id.hasPrefix(NotificationScheduler.trialPrefix)
+                || id.hasPrefix(NotificationScheduler.digestPrefix)
                 || (id.hasPrefix(NotificationRouter.snoozePrefix) && !kept.contains(id))
         }
         center.removePendingNotificationRequests(withIdentifiers: ours)

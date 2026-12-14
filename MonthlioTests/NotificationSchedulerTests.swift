@@ -15,6 +15,36 @@ final class NotificationSchedulerTests: XCTestCase {
 
     private let rent = Expense(name: "Rent", amount: 1500, currencyCode: "USD", category: .housing, dueDay: 1)
 
+    /// Sunday evening says what the week from Monday holds, in the base
+    /// currency, and says nothing for a week with nothing due.
+    func testTheWeeklyDigestSumsTheComingWeek() throws {
+        let netflix = Expense(name: "Netflix", amount: Decimal(string: "15.49")!, currencyCode: "USD", category: .subscriptions, dueDay: 15)
+        let spotify = Expense(name: "Spotify", amount: Decimal(string: "10.99")!, currencyCode: "USD", category: .subscriptions, dueDay: 16)
+        let vpn = Expense(name: "VPN", amount: 5, currencyCode: "EUR", category: .subscriptions, dueDay: 17)
+        let converter = CurrencyConverter(baseCode: "USD", rates: ["EUR": 2])
+        // Friday 11 December 2026; the Sundays are the 13th, 20th, 27th and 3 January.
+        let now = date(2026, 12, 11, 10)
+        let requests = NotificationScheduler.allRequests(for: [rent, netflix, spotify, vpn], enabled: false, now: now, discreet: false, digest: true, converter: converter, calendar: calendar)
+        XCTAssertEqual(requests.map(\.identifier), ["monthlio.digest.2026-12-13", "monthlio.digest.2026-12-27"], "the weeks from the 21st and from 4 January hold nothing")
+        let triggers = requests.compactMap { $0.trigger as? UNCalendarNotificationTrigger }.map(\.dateComponents)
+        XCTAssertEqual(triggers.map(\.hour), [18, 18])
+        XCTAssertEqual(triggers.map(\.day), [13, 27])
+        XCTAssertEqual(requests[0].content.title, "The week ahead")
+        XCTAssertEqual(requests[0].content.body, "3 charges totalling $36.48, starting with Netflix on Tuesday.")
+        XCTAssertEqual(requests[1].content.body, "1 charge totalling $1,500.00, starting with Rent on Friday.")
+        XCTAssertEqual(NotificationRouter.link(in: requests[0].content.userInfo), URL(string: "monthlio://upcoming"))
+        XCTAssertNil(NotificationRouter.expenseID(in: requests[0].content.userInfo), "no one expense to open")
+        XCTAssertEqual(requests[0].content.categoryIdentifier, "", "no snooze or cancel on a digest")
+
+        let discreet = NotificationScheduler.allRequests(for: [rent, netflix, spotify, vpn], enabled: false, now: now, discreet: true, digest: true, converter: converter, calendar: calendar)
+        XCTAssertEqual(discreet[0].content.body, "Open Monthlio to see what's due in the coming week.")
+        XCTAssertFalse(discreet[0].content.body.contains("Netflix"))
+
+        XCTAssertTrue(NotificationScheduler.allRequests(for: [rent, netflix], enabled: false, now: now, discreet: false, converter: converter, calendar: calendar).isEmpty, "off by default")
+        let sunday = NotificationScheduler.digestFireDates(from: date(2026, 12, 13, 18), calendar: calendar)
+        XCTAssertEqual(sunday.first, date(2026, 12, 20, 18), "six on a Sunday has passed: the next one")
+    }
+
     // Every test goes through allRequests, the entry point production uses:
     // `enabled` is the day-before reminders setting, so `enabled: false`
     // leaves only the notifications the expenses asked for themselves.

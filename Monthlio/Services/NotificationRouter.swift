@@ -32,6 +32,9 @@ final class NotificationRouter {
 
     nonisolated static let categoryIdentifier = "monthlio.expense"
     nonisolated static let expenseIDKey = "expenseID"
+    /// A notification about no one expense (the weekly digest) carries the
+    /// `monthlio://` link a tap opens instead.
+    nonisolated static let linkKey = "link"
     /// A snoozed reminder's identifier: the prefix and the expense id, so
     /// a second snooze replaces the first. Outside the scheduler's own
     /// prefixes, so a reschedule when the app next opens leaves it alone.
@@ -49,6 +52,11 @@ final class NotificationRouter {
     /// A tapped reminder: open its expense.
     func open(expenseID: UUID) {
         pendingLink = DeepLink.url(for: expenseID)
+    }
+
+    /// A tapped digest: open the tab it links to.
+    func open(link: URL) {
+        pendingLink = link
     }
 
     func perform(_ action: Action, on expenseID: UUID) {
@@ -95,6 +103,14 @@ final class NotificationRouter {
         (userInfo[expenseIDKey] as? String).flatMap(UUID.init(uuidString:))
     }
 
+    nonisolated static func userInfo(opening link: URL) -> [AnyHashable: Any] {
+        [linkKey: link.absoluteString]
+    }
+
+    nonisolated static func link(in userInfo: [AnyHashable: Any]) -> URL? {
+        (userInfo[linkKey] as? String).flatMap(URL.init(string:))
+    }
+
     /// The same reminder again tomorrow at the same time of day.
     nonisolated static func snoozeRequest(from content: UNNotificationContent, expenseID: UUID, now: Date = .now, calendar: Calendar = .gregorianLocal) -> UNNotificationRequest {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(86_400)
@@ -129,6 +145,12 @@ private final class NotificationDelegate: NSObject, UNUserNotificationCenterDele
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let content = response.notification.request.content
+        if let link = NotificationRouter.link(in: content.userInfo) {
+            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+                await NotificationRouter.shared.open(link: link)
+            }
+            return
+        }
         guard let expenseID = NotificationRouter.expenseID(in: content.userInfo) else { return }
         switch response.actionIdentifier {
         case NotificationRouter.Action.snooze.rawValue:

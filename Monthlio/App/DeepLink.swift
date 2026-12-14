@@ -29,4 +29,9 @@ enum DeepLink: Equatable {
     static func url(for expenseID: UUID) -> URL {
         URL(string: "\(scheme)://\(expenseHost)/\(expenseID.uuidString)")!
     }
+
+    /// `monthlio://upcoming` and the other tabs.
+    static func url(for tab: RootTabView.Tab) -> URL {
+        URL(string: "\(scheme)://\(tab.rawValue)")!
+    }
 }

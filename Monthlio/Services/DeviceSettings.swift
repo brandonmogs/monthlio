@@ -18,6 +18,8 @@ enum DeviceSettings {
     static let lockGraceKey = "lock.graceSeconds"
     static let remindersEnabledKey = "reminders.enabled"
     static let reminderHourKey = "reminders.hour"
+    /// The Sunday-evening look at the week ahead.
+    static let weeklyDigestKey = "reminders.weeklyDigest"
     /// The period the dashboard headline is shown per (`TotalPeriod`).
     static let totalPeriodKey = "dashboard.period"
     static let migrationKey = "device.migrationVersion"
@@ -78,6 +80,10 @@ enum DeviceSettings {
     }
 
     // MARK: Reminders
+
+    static func isWeeklyDigestEnabled(_ defaults: UserDefaults = standard) -> Bool {
+        defaults.bool(forKey: weeklyDigestKey)
+    }
 
     static func reminderHour(_ defaults: UserDefaults = standard) -> Int {
         guard defaults.object(forKey: reminderHourKey) != nil else { return defaultReminderHour }

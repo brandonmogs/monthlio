@@ -30,6 +30,7 @@ struct RootTabView: View {
     private let syncStatus = SyncStatusMonitor.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
+    @AppStorage(DeviceSettings.weeklyDigestKey, store: SyncPreference.standard) private var weeklyDigest = false
 
     enum Tab: String, CaseIterable {
         case dashboard, expenses, subscriptions, upcoming
@@ -225,6 +226,7 @@ struct RootTabView: View {
         var hasher = Hasher()
         hasher.combine(remindersEnabled)
         hasher.combine(reminderHour)
+        hasher.combine(weeklyDigest)
         hasher.combine(lock.isEnabled)
         hasher.combine(currencyFingerprint)
         hasher.combine(expenses.count)
@@ -283,7 +285,7 @@ struct RootTabView: View {
         if expenses.contains(where: { $0.isActive && ($0.reminderDate != nil || $0.isOnTrial()) }) {
             await NotificationScheduler.shared.requestAuthorizationIfUndetermined()
         }
-        await NotificationScheduler.shared.reschedule(for: expenses, enabled: remindersEnabled, discreet: discreet, hour: DeviceSettings.validReminderHour(reminderHour))
+        await NotificationScheduler.shared.reschedule(for: expenses, enabled: remindersEnabled, discreet: discreet, hour: DeviceSettings.validReminderHour(reminderHour), digest: weeklyDigest, converter: converter)
     }
 }
 

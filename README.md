@@ -60,6 +60,10 @@ cost broken down by category.
   as a sparkline, "Not a price increase" takes a correction back, and each
   January the dashboard says what the subscriptions already running a year
   ago cost then and now
+- A weekly digest, off by default: Sunday at 6 PM, how many charges the
+  coming week holds and what they add up to, starting with the first by
+  name; a tap opens Upcoming, a quiet week sends nothing, and the lock
+  keeps names and amounts out of it
 - Free trials: "Free trial first" in the form with the trial's last day,
   which is the first charge; nothing counts until then, the row wears a
   Trial badge, Upcoming marks the day, and a reminder fires two days

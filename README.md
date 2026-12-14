@@ -289,6 +289,8 @@ MonthlioWidget/ WidgetKit extension (bundle, provider)
 MonthlioTests/  unit tests, one file per service, model, view model and migration
 MonthlioUITests/ UI smoke tests; launch flags come from Monthlio/App/LaunchArguments.swift
 Scripts/        asc.py (App Store Connect), sandbox-check.sh, cloudkit-schema.sh,
-                release-lint.py, sync-string-catalog.py, xcresult-report.py
+                release-lint.py, sync-string-catalog.py, xcresult-report.py,
+                make-icon-variants.swift (the dark and tinted icon appearances
+                from the light 1024, after the icon is redrawn)
 StoreKit/       local StoreKit configuration for testing purchases
 ```

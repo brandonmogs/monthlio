@@ -6,6 +6,7 @@ import SwiftUI
 /// tab had; `Tab.subscriptions` and `monthlio://subscriptions` still work.
 struct SubscriptionsView: View {
     @Query(sort: \Expense.createdAt) private var expenses: [Expense]
+    @Query(sort: \PriceChange.changedAt) private var priceChanges: [PriceChange]
     @Environment(CurrencyStore.self) private var currencyStore
     @State private var editingExpense: Expense?
 
@@ -32,14 +33,14 @@ struct SubscriptionsView: View {
 
                         Section("Active") {
                             ForEach(active) { expense in
-                                SubscriptionRow(expense: expense) { editingExpense = expense }
+                                SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
                             }
                         }
 
                         if !cancelled.isEmpty {
                             Section("Cancelled") {
                                 ForEach(cancelled) { expense in
-                                    SubscriptionRow(expense: expense) { editingExpense = expense }
+                                    SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
                                 }
                             }
                         }

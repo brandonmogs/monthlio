@@ -7,6 +7,8 @@ struct SubscriptionRow: View {
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(\.categoryCatalog) private var catalog
     @Bindable var expense: Expense
+    /// What the expense has cost, oldest first (`PriceHistory.series`).
+    var history: [Decimal] = []
     let onEdit: () -> Void
 
     var body: some View {
@@ -26,12 +28,15 @@ struct SubscriptionRow: View {
                                 priceIncreaseBadge
                             }
                         }
-                        costLine
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
+                        HStack(spacing: 8) {
+                            costLine
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                            PriceSparkline(points: history, currencyCode: expense.currencyCode)
+                        }
                         if expense.hadPriceIncrease, let previous = expense.previousAmount {
                             increaseLine(from: previous)
                                 .font(.caption2)
@@ -58,7 +63,7 @@ struct SubscriptionRow: View {
             Button("Edit", systemImage: "pencil", action: onEdit)
             if expense.hadPriceIncrease {
                 Button("Not a price increase", systemImage: "arrow.uturn.backward") {
-                    expense.clearPriceChange()
+                    PriceHistory.forgetLatestChange(of: expense, in: modelContext)
                     if modelContext.saveReporting("the price-change note") != nil { Haptics.warning() }
                 }
             }

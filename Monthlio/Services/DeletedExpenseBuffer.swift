@@ -31,8 +31,11 @@ final class DeletedExpenseBuffer {
         var reminderDate: Date?
         var trialEndsAt: Date?
         var customCategoryID: UUID?
+        /// The expense's price history, which goes with it.
+        var priceChanges: [PriceChangeSnapshot] = []
 
-        init(_ expense: Expense) {
+        init(_ expense: Expense, priceChanges: [PriceChange] = []) {
+            self.priceChanges = priceChanges.map(PriceChangeSnapshot.init)
             id = expense.id
             name = expense.name
             amount = expense.amount
@@ -52,6 +55,11 @@ final class DeletedExpenseBuffer {
             customCategoryID = expense.customCategoryID
         }
 
+        /// The history rows, with their identities.
+        func restoredPriceChanges() -> [PriceChange] {
+            priceChanges.map { PriceChange(id: $0.id, expenseID: id, previousAmount: $0.previousAmount, newAmount: $0.newAmount, currencyCode: $0.currencyCode, changedAt: $0.changedAt) }
+        }
+
         /// A new row with the original identity and every field.
         func restored() -> Expense {
             let expense = Expense(
@@ -62,6 +70,22 @@ final class DeletedExpenseBuffer {
             expense.previousAmount = previousAmount
             expense.amountChangedAt = amountChangedAt
             return expense
+        }
+    }
+
+    struct PriceChangeSnapshot: Equatable {
+        var id: UUID
+        var previousAmount: Decimal
+        var newAmount: Decimal
+        var currencyCode: String
+        var changedAt: Date
+
+        init(_ change: PriceChange) {
+            id = change.id
+            previousAmount = change.previousAmount
+            newAmount = change.newAmount
+            currencyCode = change.currencyCode
+            changedAt = change.changedAt
         }
     }
 
@@ -80,9 +104,10 @@ final class DeletedExpenseBuffer {
         self.clock = clock
     }
 
-    /// Call before `context.delete(expense)`.
-    func remember(_ expense: Expense) {
-        pending.append(Snapshot(expense))
+    /// Call before `context.delete(expense)`, with the history rows that
+    /// go with it.
+    func remember(_ expense: Expense, priceChanges: [PriceChange] = []) {
+        pending.append(Snapshot(expense, priceChanges: priceChanges))
         // The name is the user's data; it stays out of the unified log.
         log.notice("Remembering an expense for undo; \(self.pending.count, privacy: .public) pending")
         expiry?.cancel()
@@ -113,6 +138,7 @@ final class DeletedExpenseBuffer {
         guard !pending.isEmpty else { return [] }
         let restored = pending.map { $0.restored() }
         for expense in restored { context.insert(expense) }
+        for change in pending.flatMap({ $0.restoredPriceChanges() }) { context.insert(change) }
         if context.saveReporting("the undo") != nil { return [] }
         dismiss()
         return restored

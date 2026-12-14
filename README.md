@@ -50,6 +50,10 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- Price history: every amount change is kept, the Recurring row draws it
+  as a sparkline, "Not a price increase" takes a correction back, and each
+  January the dashboard says what the subscriptions already running a year
+  ago cost then and now
 - Free trials: "Free trial first" in the form with the trial's last day,
   which is the first charge; nothing counts until then, the row wears a
   Trial badge, Upcoming marks the day, and a reminder fires two days
@@ -284,6 +288,8 @@ Monthlio/
                   SnapshotService
                 money: CurrencyConverter, CurrencyStore, BaseCurrencyChange,
                   BaseCurrencyConversion
+                history: PriceHistory (the price changes, the sparkline series,
+                  the year-on-year comparison)
                 files: BackupDocument (and the .monthliobackup type), BackupService,
                   AutomaticBackups, CSVParser, CSVImporter, CSVAliases, CSVExporter
                 store: StoreOpener, StoreMaintenance, DataErasure, RowCommit, ModelContext+Save,

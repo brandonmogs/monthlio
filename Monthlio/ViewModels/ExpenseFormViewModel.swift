@@ -345,7 +345,10 @@ final class ExpenseFormViewModel {
                 existing.amount = amount
                 existing.clearPriceChange()
             } else {
-                existing.updateAmount(amount)
+                let before = existing.amount
+                if existing.updateAmount(amount) {
+                    PriceHistory.record(existing, from: before, to: amount, in: context)
+                }
             }
             existing.currencyCode = currencyCode
             existing.category = category

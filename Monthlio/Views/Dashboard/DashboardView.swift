@@ -9,6 +9,7 @@ struct DashboardView: View {
     @Query(sort: \AppSettings.createdAt) private var settingsRows: [AppSettings]
     @Query private var budgets: [CategoryBudget]
     @Query private var snapshots: [MonthSnapshot]
+    @Query private var priceChanges: [PriceChange]
     @Environment(DeletedExpenseBuffer.self) private var deleted
 
     @State private var viewModel = DashboardViewModel()
@@ -32,6 +33,7 @@ struct DashboardView: View {
                         income: settingsRows.first?.monthlyIncome ?? 0,
                         budgets: budgets.byKey,
                         snapshots: snapshots,
+                        priceChanges: priceChanges,
                         viewModel: viewModel,
                         onEdit: { editingExpense = $0 },
                         onDelete: delete,

@@ -7,6 +7,8 @@ struct DashboardContentView: View {
     let income: Decimal
     let budgets: [CategoryKey: Decimal]
     let snapshots: [MonthSnapshot]
+    /// The price history, for January's year-on-year card.
+    var priceChanges: [PriceChange] = []
     @Bindable var viewModel: DashboardViewModel
     let onEdit: (Expense) -> Void
     let onDelete: (Expense) -> Void
@@ -36,6 +38,10 @@ struct DashboardContentView: View {
                 )
 
                 IncomeCard(income: income, expenses: summary.total, onSetIncome: onOpenSettings)
+
+                if YearOverYearCard.isSeason(), let comparison = PriceHistory.yearOverYear(expenses: expenses, changes: priceChanges, converter: currencyStore.converter) {
+                    YearOverYearCard(comparison: comparison)
+                }
 
                 CategoryDonutChart(
                     slices: summary.slices,

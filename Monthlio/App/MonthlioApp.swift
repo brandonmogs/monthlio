@@ -64,6 +64,7 @@ struct MonthlioApp: App {
         Expense.backfillCurrencyCodes(in: container.mainContext, base: baseCode)
         Expense.adoptCivilChargeDays(in: container.mainContext)
         ExchangeRate.backfillBaseCodes(in: container.mainContext, base: baseCode)
+        PriceHistory.adoptLegacyChanges(in: container.mainContext)
 
         // The lock and reminders are device settings; adopt what the synced
         // row carried (on either store, if a 1.3 group store was merged),

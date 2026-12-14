@@ -8,7 +8,10 @@ import SwiftUI
 @MainActor
 enum ExpenseDeletion {
     static func perform(_ expense: Expense, in context: ModelContext, buffer: DeletedExpenseBuffer) -> DataNotice? {
-        buffer.remember(expense)
+        // The history goes with the expense, and comes back with an undo.
+        let history = PriceHistory.changes(for: expense.id, in: context)
+        buffer.remember(expense, priceChanges: history)
+        for change in history { context.delete(change) }
         context.delete(expense)
         if let error = context.saveReporting("the expense deletion") {
             buffer.dismiss()

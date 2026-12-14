@@ -47,6 +47,9 @@ struct MonthlioApp: App {
         // the app is delivered too. Mark Cancelled reaches the store
         // through this closure, with or without a scene up.
         NotificationRouter.shared.install()
+        // Siri and the Shortcuts app run the intents in this process, on
+        // this container.
+        IntentStore.container = container
         let mainContext = container.mainContext
         NotificationRouter.shared.performAction = { action, expenseID in
             NotificationRouter.perform(action, on: expenseID, in: mainContext)

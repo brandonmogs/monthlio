@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Cases are persisted by raw value, so existing ones must keep their names.
 /// Declaration order is the order shown in pickers and the budget editor.
-enum ExpenseCategory: String, CaseIterable, Codable, Identifiable {
+enum ExpenseCategory: String, CaseIterable, Codable, Identifiable, Sendable {
     case housing
     case utilities
     case phone

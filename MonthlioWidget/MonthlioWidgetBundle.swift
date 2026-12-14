@@ -5,6 +5,9 @@ import WidgetKit
 struct MonthlioWidgetBundle: WidgetBundle {
     var body: some Widget {
         MonthlioWidget()
+        if #available(iOS 18.0, *) {
+            MonthlioAddControl()
+        }
     }
 }
 

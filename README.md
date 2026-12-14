@@ -50,6 +50,14 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- Siri and Shortcuts: "Add an expense in Monthlio", "What's my monthly
+  total in Monthlio" and "What's coming up in Monthlio" (App Intents in
+  `Monthlio/Intents`); the answers stay silent while the app lock is on
+- Spotlight finds every expense ("Netflix · $15.49/mo · Subscriptions"),
+  refreshed from the same pass as the widget snapshot and emptied while
+  the lock is on; a result opens the expense
+- A Control Center and Lock Screen button (iOS 18) that opens Monthlio on
+  a new expense, through `monthlio://add`
 - "What if…" on the Recurring tab: tick a few expenses, see what
   cancelling them would save a month and a year, and mark them cancelled
   in one tap (the Cancelled section's switches take any of it back)
@@ -300,6 +308,7 @@ Monthlio/
                   BaseCurrencyConversion
                 history: PriceHistory (the price changes, the sparkline series,
                   the year-on-year comparison)
+                search: SpotlightIndexer (the Core Spotlight items, from the sync pass)
                 files: BackupDocument (and the .monthliobackup type), BackupService,
                   AutomaticBackups, CSVParser, CSVImporter, CSVAliases, CSVExporter
                 store: StoreOpener, StoreMaintenance, DataErasure, RowCommit, ModelContext+Save,

@@ -2,7 +2,7 @@ import Foundation
 
 /// How often an expense recurs. Every cadence can be normalized to a
 /// monthly-equivalent cost so totals and charts always compare like with like.
-enum Cadence: String, CaseIterable, Codable, Identifiable {
+enum Cadence: String, CaseIterable, Codable, Identifiable, Sendable {
     case monthly
     case weekly
     case biweekly

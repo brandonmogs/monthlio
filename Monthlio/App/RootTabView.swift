@@ -1,4 +1,5 @@
 import Combine
+import CoreSpotlight
 import SwiftData
 import SwiftUI
 
@@ -27,6 +28,8 @@ struct RootTabView: View {
     @State private var dataNotice: DataNotice?
     /// The expense a tapped reminder asked for.
     @State private var linkedExpense: Expense?
+    /// `monthlio://add`, from the Control Center button.
+    @State private var showingAddSheet = false
     private let syncStatus = SyncStatusMonitor.shared
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
@@ -50,6 +53,12 @@ struct RootTabView: View {
             // works whichever tab or sheet was up. Inside the environment
             // modifiers below, like the undo bar, for the same reason.
             .sheet(item: $linkedExpense) { ExpenseFormView(expense: $0) }
+            .sheet(isPresented: $showingAddSheet) { ExpenseFormView() }
+            // A Spotlight result: the expense's editor.
+            .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                guard let id = (activity.userInfo?[CSSearchableItemActivityIdentifier] as? String).flatMap(UUID.init(uuidString:)) else { return }
+                openDeepLink(DeepLink.url(for: id))
+            }
             .motionAnimation(.snappy, value: deleted.pending)
             .environment(currencyStore)
             .environment(deleted)
@@ -138,6 +147,12 @@ struct RootTabView: View {
         switch link {
         case .tab(let tab):
             selectedTab = tab
+        case .add:
+            selectedTab = .expenses
+            Task {
+                if hadSheet { try? await Task.sleep(for: .milliseconds(600)) }
+                showingAddSheet = true
+            }
         case .expense(let id):
             selectedTab = .expenses
             // Deleted since the reminder was scheduled: the list is as
@@ -277,6 +292,7 @@ struct RootTabView: View {
         // With the lock on, widgets and reminders hide names and amounts.
         let discreet = lock.isEnabled
         WidgetSnapshotWriter.update(expenses: expenses, discreet: discreet, converter: converter, catalog: catalog)
+        SpotlightIndexer.update(expenses: expenses, discreet: discreet, converter: converter, catalog: catalog)
         // A reminder set on another device arrives by sync and never asked
         // this device for the permission; ask once, the first time one is seen.
         // An expense's own notification, or a trial's reminder before its

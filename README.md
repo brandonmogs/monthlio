@@ -50,6 +50,9 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- "What if…" on the Recurring tab: tick a few expenses, see what
+  cancelling them would save a month and a year, and mark them cancelled
+  in one tap (the Cancelled section's switches take any of it back)
 - A tap on the dashboard's headline cycles per month, per year and per
   day (the choice stays on the device); Recurring shows the yearly figure
   under the monthly one

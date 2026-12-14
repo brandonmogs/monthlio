@@ -2,13 +2,16 @@ import SwiftData
 import SwiftUI
 
 /// The Recurring tab: every recurring expense, sorted by monthly cost, with
-/// cancel toggles and price-increase flags. The type keeps the name the
-/// tab had; `Tab.subscriptions` and `monthlio://subscriptions` still work.
+/// cancel toggles, price-increase flags and a "What if" mode that previews
+/// what cancelling a few would save. The type keeps the name the tab had;
+/// `Tab.subscriptions` and `monthlio://subscriptions` still work.
 struct SubscriptionsView: View {
     @Query(sort: \Expense.createdAt) private var expenses: [Expense]
     @Query(sort: \PriceChange.changedAt) private var priceChanges: [PriceChange]
     @Environment(CurrencyStore.self) private var currencyStore
+    @Environment(\.modelContext) private var modelContext
     @State private var editingExpense: Expense?
+    @State private var whatIf = WhatIfSelection()
 
     var body: some View {
         let converter = currencyStore.converter
@@ -29,26 +32,55 @@ struct SubscriptionsView: View {
                     )
                 } else {
                     List {
-                        summarySection(active: active, increases: increases)
-
-                        Section("Active") {
-                            ForEach(active) { expense in
-                                SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
+                        if whatIf.isSelecting {
+                            Section("Active") {
+                                ForEach(active) { expense in
+                                    WhatIfRow(expense: expense, isSelected: whatIf.contains(expense.id)) { whatIf.toggle(expense.id) }
+                                }
                             }
-                        }
+                        } else {
+                            summarySection(active: active, increases: increases)
 
-                        if !cancelled.isEmpty {
-                            Section("Cancelled") {
-                                ForEach(cancelled) { expense in
+                            Section("Active") {
+                                ForEach(active) { expense in
                                     SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
+                                }
+                            }
+
+                            if !cancelled.isEmpty {
+                                Section("Cancelled") {
+                                    ForEach(cancelled) { expense in
+                                        SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
+                                    }
                                 }
                             }
                         }
                     }
                     .listStyle(.insetGrouped)
+                    .safeAreaInset(edge: .bottom) {
+                        if whatIf.isSelecting {
+                            WhatIfBar(savings: whatIf.savings(in: active, converter: converter)) {
+                                withAnimation(Motion.animation()) { whatIf.markCancelled(in: active, context: modelContext) }
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle("Recurring")
+            .toolbar {
+                if !active.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(whatIf.isSelecting ? String(localized: "Done") : String(localized: "What if…")) {
+                            withAnimation(Motion.animation()) { whatIf.toggleSelecting() }
+                        }
+                        .accessibilityIdentifier("recurring-what-if")
+                        .accessibilityHint(Text("Tick expenses to see what cancelling them would save"))
+                    }
+                }
+            }
+            .onChange(of: active.isEmpty) { _, empty in
+                if empty, whatIf.isSelecting { whatIf.toggleSelecting() }
+            }
             .sheet(item: $editingExpense) { ExpenseFormView(expense: $0) }
         }
     }

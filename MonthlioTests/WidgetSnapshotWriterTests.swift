@@ -33,6 +33,25 @@ final class WidgetSnapshotWriterTests: XCTestCase {
         XCTAssertEqual(open.charges.first?.amount, "1850")
     }
 
+    /// No App Group container (a build without the entitlement), a full
+    /// disk or a sandbox change: the app carries on, and the failure is
+    /// counted so a test or a log can see it instead of lost.
+    func testAWriteThatFailsIsCountedAndTheAppCarriesOn() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "widget-not-a-folder-\(UUID().uuidString)")
+        try Data("x".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        WidgetSnapshotWriter.storeURL = file.appending(path: "snapshot.json")
+        let writes = WidgetSnapshotWriter.writes
+        let failures = WidgetSnapshotWriter.writeFailures
+
+        WidgetSnapshotWriter.update(expenses: [Expense(name: "Rent", amount: 1850, currencyCode: "USD", category: .housing, dueDay: 1)], discreet: false, converter: converter)
+        WidgetSnapshotWriter.flush()
+
+        XCTAssertEqual(WidgetSnapshotWriter.writes, writes, "nothing was written")
+        XCTAssertEqual(WidgetSnapshotWriter.writeFailures, failures + 1)
+        XCTAssertNil(WidgetSnapshotStore.load(from: WidgetSnapshotWriter.storeURL))
+    }
+
     func testABurstOfEditsWritesOnceAndLeavingTheAppWritesAtOnce() async throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "widget-\(UUID().uuidString).json")
         let clock = TestClock()

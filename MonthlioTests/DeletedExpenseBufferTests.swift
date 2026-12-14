@@ -44,6 +44,32 @@ final class DeletedExpenseBufferTests: XCTestCase {
         XCTAssertTrue(buffer.undo(in: context).isEmpty, "nothing left to undo")
     }
 
+    /// With sync on a deletion reaches every device at once, so when the
+    /// store refuses the undo the offer must stay up for another try, and
+    /// nothing half-inserted may linger in the context.
+    func testTheOfferStaysUpWhenTheStoreRefusesTheUndo() throws {
+        // A store opened read-only refuses every save; in memory that
+        // combination has no file to open, so it is a file.
+        let directory = FileManager.default.temporaryDirectory.appending(path: "undo-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "default.store")
+        _ = try ModelContainer(for: MonthlioApp.schema, configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
+        let container = try ModelContainer(for: MonthlioApp.schema, configurations: ModelConfiguration(url: url, allowsSave: false, cloudKitDatabase: .none))
+        self.container = container
+        let context = container.mainContext
+        let buffer = DeletedExpenseBuffer()
+        buffer.remember(Expense(name: "Gym", amount: 45, category: .health))
+
+        XCTAssertTrue(buffer.undo(in: context).isEmpty, "nothing came back")
+        XCTAssertEqual(buffer.pending.map(\.name), ["Gym"], "the offer stays up for another try")
+        XCTAssertFalse(context.hasChanges, "the attempt was rolled back")
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Expense>()).isEmpty, "nothing half-inserted lingers for the next try to double")
+        XCTAssertTrue(context.insertedModelsArray.isEmpty)
+        let fresh = try ModelContainer(for: MonthlioApp.schema, configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
+        XCTAssertEqual(try fresh.mainContext.fetchCount(FetchDescriptor<Expense>()), 0, "nothing reached the file")
+    }
+
     func testTheOfferExpires() async {
         let clock = TestClock()
         let buffer = DeletedExpenseBuffer(clock: clock)

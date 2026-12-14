@@ -2,6 +2,32 @@ import SwiftData
 import XCTest
 @testable import Monthlio
 
+/// The shape of a store from before the schema was versioned, cut down:
+/// no currency, no price history, no other models. Its hashes match no
+/// version in the plan, which is the case the no-plan rung exists for.
+enum BuildOneSchema: VersionedSchema {
+    static let versionIdentifier = Schema.Version(0, 1, 0)
+
+    static var models: [any PersistentModel.Type] { [Expense.self] }
+
+    @Model
+    final class Expense {
+        var id: UUID = UUID()
+        var name: String = ""
+        var amount: Decimal = 0
+        var categoryRaw: String = ExpenseCategory.other.rawValue
+        var cadenceRaw: String = Cadence.monthly.rawValue
+        var dueDay: Int?
+        var isActive: Bool = true
+        var createdAt: Date = Date.now
+
+        init(name: String, amount: Decimal) {
+            self.name = name
+            self.amount = amount
+        }
+    }
+}
+
 /// The ladder the app climbs at launch, run against a temporary folder.
 @MainActor
 final class StoreOpenerTests: XCTestCase {
@@ -31,23 +57,30 @@ final class StoreOpenerTests: XCTestCase {
         XCTAssertNil(second.recoveryNotice)
     }
 
-    func testAStoreWithoutAVersionStillOpensAndKeepsItsRows() throws {
-        // A store written without a versioned schema (a 1.0 build 1 file never
-        // opened since) matches no version in the plan; the ladder tries once
-        // more without the plan rather than setting the file aside.
+    /// A store written without a versioned schema (a 1.0 build 1 file never
+    /// opened since) matches no version in the plan; the ladder tries once
+    /// more without the plan, which infers the migration, rather than
+    /// setting the file aside. The fixture used to be built from the V1
+    /// classes, whose hashes are V1's, so the plan rung took it and the
+    /// no-plan rung never ran.
+    func testAStoreWhoseShapeMatchesNoVersionStillOpensAndKeepsItsRows() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         do {
-            let plain = Schema([MonthlioSchemaV1.Expense.self, MonthlioSchemaV1.AppSettings.self, MonthlioSchemaV1.CategoryBudget.self, MonthlioSchemaV1.MonthSnapshot.self, MonthlioSchemaV1.ExchangeRate.self])
-            let old = try ModelContainer(for: plain, configurations: [ModelConfiguration(url: storeURL, cloudKitDatabase: .none)])
-            old.mainContext.insert(MonthlioSchemaV1.Expense(name: "Rent", amount: 1850, category: .housing))
+            let old = try ModelContainer(for: Schema(versionedSchema: BuildOneSchema.self), configurations: [ModelConfiguration(url: storeURL, cloudKitDatabase: .none)])
+            old.mainContext.insert(BuildOneSchema.Expense(name: "Rent", amount: 1850))
             try old.mainContext.save()
         }
+        XCTAssertEqual(StoreFileCondition.inspect(storeURL, versions: MonthlioMigrationPlan.schemas), .readable(knownVersion: false), "no version in the plan knows this shape")
 
         let result = StoreOpener.open(at: storeURL, cloud: false, schema: MonthlioApp.schema)
 
         XCTAssertNil(result.recoveryNotice, "the file was opened, not set aside")
-        XCTAssertEqual(try result.container.mainContext.fetch(FetchDescriptor<Expense>()).map(\.name), ["Rent"])
+        let rent = try XCTUnwrap(try result.container.mainContext.fetch(FetchDescriptor<Expense>()).first)
+        XCTAssertEqual(rent.name, "Rent")
+        XCTAssertEqual(rent.amount, 1850)
+        XCTAssertEqual(rent.currencyCode, "", "a field the old shape lacked is at its default, for the launch backfill")
         XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: directory.path).contains { $0.contains(".broken-") })
+        XCTAssertEqual(StoreFileCondition.inspect(storeURL, versions: MonthlioMigrationPlan.schemas), .readable(knownVersion: true), "migrated in place to the current version")
     }
 
     /// Any failure to open set the file aside as broken, so a file that was

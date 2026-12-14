@@ -372,6 +372,30 @@ final class MonthlioUITests: XCTestCase {
         saveScreenshot(app, name: "locked-after-return")
     }
 
+    /// Presenting a Files picker moves the scene to inactive, and with the
+    /// lock on the blur used to come up over the picker and drop its
+    /// keyboard. The picker must stay usable and the app unlocked after it.
+    func testAFilesPickerIsUsableWithTheLockOn() {
+        let app = launch([LaunchArgument.lockEnabled, LaunchArgument.lockGrace, "60", LaunchArgument.settings])
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
+        let form = app.collectionViews.firstMatch
+        let backUp = app.buttons["data-backup"]
+        for _ in 0..<5 where !backUp.exists {
+            form.swipeUp()
+        }
+        XCTAssertTrue(backUp.waitForExistence(timeout: 5))
+        backUp.tap()
+
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15), "the Files picker is up")
+        XCTAssertFalse(app.staticTexts["Monthlio is locked"].exists, "no lock screen over the picker")
+        XCTAssertTrue(cancel.isHittable, "nothing covers the picker")
+        saveScreenshot(app, name: "picker-with-lock-on")
+        cancel.tap()
+        XCTAssertTrue(backUp.waitForExistence(timeout: 10), "back in Settings")
+        XCTAssertFalse(app.staticTexts["Monthlio is locked"].exists, "back from the picker, still unlocked")
+    }
+
     func testDeepLinkOpensTheUpcomingTab() {
         let app = launch()
         XCTAssertTrue(app.staticTexts["$3,459.29"].waitForExistence(timeout: 15))

@@ -1,524 +1,5129 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    " once": {},
-    "%@ a month then, %@ now, across ^[%lld expense](inflect: true) that were already running; ^[%lld of them changed](inflect: true) price.": {},
-    "%@ a year": {},
-    "%@ due tomorrow": {},
-    "%@ expenses": {},
-    "%@ hits on %@.": {},
-    "%@ is due today.": {},
-    "%@ left of %@": {},
-    "%@ of %@ · ^[%lld expense](inflect: true)": {},
-    "%@ of income goes to expenses": {},
-    "%@ over %@ budget": {},
-    "%@ per month": {},
-    "%@ trial ends %@": {},
-    "%@ vs %@": {},
-    "%@/mo": {},
-    "%lld active": {},
-    "/2wk": {},
-    "/mo": {},
-    "/qtr": {},
-    "/wk": {},
-    "/yr": {},
-    "0.00": {},
-    "1 %@ =": {},
-    "1 minute": {},
-    "15 minutes": {},
-    "5 minutes": {},
-    "A charge": {},
-    "A charge is coming up": {},
-    "A charge is due today": {},
-    "A charge is due tomorrow": {},
-    "A copy from just before is in Automatic Backups.": {},
-    "A copy of the current data couldn't be saved first (%@), so nothing was changed.": {},
-    "A copy of the current data couldn't be saved first (%@), so nothing was erased.": {},
-    "A free trial is ending": {},
-    "A local notification at %@ the day before each upcoming charge, and on Sunday evenings how many charges the coming week holds and what they add up to. Nothing leaves your device, and these settings stay on it.": {},
-    "A look at the week ahead": {},
-    "A notification for this expense on a date and time you choose. Nothing leaves your device.": {},
-    "A year on": {},
-    "About": {},
-    "Active": {},
-    "Add ${name} at ${amount} ${cadence}": {},
-    "Add Category": {},
-    "Add Expense": {},
-    "Add ^[%lld expense](inflect: true)": {},
-    "Add an expense": {},
-    "Add expenses in Monthlio to see them here.": {},
-    "Add expenses to begin": {},
-    "Add the next charge date to see it in Upcoming and get a reminder.": {},
-    "Add what was saved %@": {},
-    "Add your monthly expenses and Monthlio will show your true monthly cost, broken down by category.": {},
-    "Add your monthly income to see what's left": {},
-    "Added %@, %@.": {},
-    "Added ^[%lld expense](inflect: true), ^[%lld budget](inflect: true) and ^[%lld month](inflect: true) of history.": {},
-    "Added ^[%lld expense](inflect: true), ^[%lld budget](inflect: true), ^[%lld exchange rate](inflect: true) and ^[%lld month](inflect: true) of history.": {},
-    "Added ^[%lld expense](inflect: true). Check their categories and due days in the Expenses tab.": {},
-    "Added ^[%lld recurring expense](inflect: true). Check their categories and due days in the Expenses tab.": {},
-    "Adds an expense to Monthlio in your base currency.": {},
-    "After-tax income per month in %@. Used to show what's left after expenses.": {},
-    "All currencies": {},
-    "All expenses": {},
-    "All your expenses are in %@.": {},
-    "Already in Monthlio": {},
-    "Amount": {},
-    "Amount must be greater than zero.": {},
-    "Anything that repeats shows up here.": {},
-    "App icon": {},
-    "Appearance": {},
-    "Apple couldn't verify the purchase. Try Restore Purchases.": {},
-    "At least %lld characters. Keep it somewhere safe: the file can't be opened without it, and Monthlio doesn't store it.": {},
-    "Auto": {},
-    "Automatic Backups": {},
-    "Back Up": {},
-    "Back Up to File First…": {},
-    "Back Up to File…": {},
-    "Back Up with Passphrase…": {},
-    "Backup failed": {},
-    "Backup from %@ with ^[%lld expense](inflect: true). Replacing deletes everything currently in Monthlio first.": {},
-    "Backup from Monthlio %@ on %@ with ^[%lld expense](inflect: true). Replacing deletes everything currently in Monthlio first.": {},
-    "Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.": {},
-    "Base currency": {},
-    "Base currency & rates": {},
-    "Blue": {},
-    "Brown": {},
-    "Built in": {},
-    "Buy once, keep forever": {},
-    "CSV export": {},
-    "Cancel": {},
-    "Cancel these ^[%lld expense](inflect: true)": {},
-    "Cancelled": {},
-    "Cancelled?": {},
-    "Car insurance": {},
-    "Categories": {},
-    "Categories, budgets & currency": {},
-    "Category": {},
-    "Category budgets": {},
-    "Change": {},
-    "Charge date": {},
-    "Church, Side business, Pets…": {},
-    "Classic": {},
-    "Close": {},
-    "Code": {},
-    "Code or name": {},
-    "Color": {},
-    "Confirm to require %@ when opening Monthlio": {},
-    "Continue to Erase": {},
-    "Convert": {},
-    "Convert amounts to %@?": {},
-    "Couldn't change the icon": {},
-    "Couldn't delete": {},
-    "Couldn't erase": {},
-    "Couldn't find a date, a description and an amount column. A statement export names them in its first row.": {},
-    "Couldn't find a name and an amount column. The first row should name the columns, or each row should start with a name and an amount.": {},
-    "Couldn't import": {},
-    "Couldn't load pricing. Check your connection and try again.": {},
-    "Couldn't open the file": {},
-    "Couldn't read that amount. Write it like %@.": {},
-    "Couldn't read the statement": {},
-    "Couldn't recover": {},
-    "Couldn't restore": {},
-    "Couldn't save": {},
-    "Couldn't verify it's you. Try again.": {},
-    "Counts toward the month it's charged in, then drops out of your monthly total.": {},
-    "Currency": {},
-    "Custom categories": {},
-    "Custom color": {},
-    "Custom colors": {},
-    "Dashboard": {},
-    "Data": {},
-    "Data syncs through your own iCloud. Monthlio has no servers, no accounts and no tracking.": {},
-    "Day of month": {},
-    "Debt": {},
-    "Delete": {},
-    "Delete %@": {},
-    "Delete Expense": {},
-    "Delete Old Data Files…": {},
-    "Delete ^[%lld old data file](inflect: true)?": {},
-    "Delete crash reports": {},
-    "Delete this expense?": {},
-    "Deleted %@": {},
-    "Deleted %@. Undo is available at the bottom of the screen.": {},
-    "Deleted ^[%lld expense](inflect: true)": {},
-    "Delivered %@, then with every %@ charge after that, until you turn this off.": {},
-    "Delivered %@.": {},
-    "Done": {},
-    "Due on a specific day": {},
-    "Due on the %@": {},
+    " once": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " una vez"
+          }
+        }
+      }
+    },
+    "%@ a month then, %@ now, across ^[%lld expense](inflect: true) that were already running; ^[%lld of them changed](inflect: true) price.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al mes entonces, %@ ahora, en ^[%lld gasto](inflect: true) que ya estaban en marcha; %lld con cambio de precio."
+          }
+        }
+      }
+    },
+    "%@ a year": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al año"
+          }
+        }
+      }
+    },
+    "%@ due tomorrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se cobra mañana"
+          }
+        }
+      }
+    },
+    "%@ expenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos de %@"
+          }
+        }
+      }
+    },
+    "%@ hits on %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se cobra el %@."
+          }
+        }
+      }
+    },
+    "%@ is due today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se cobra hoy."
+          }
+        }
+      }
+    },
+    "%@ left of %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %@ de %@"
+          }
+        }
+      }
+    },
+    "%@ of %@ · ^[%lld expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de %@ · ^[%lld gasto](inflect: true)"
+          }
+        }
+      }
+    },
+    "%@ of income goes to expenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El %@ de los ingresos va a gastos"
+          }
+        }
+      }
+    },
+    "%@ over %@ budget": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por encima del presupuesto de %@"
+          }
+        }
+      }
+    },
+    "%@ per month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al mes"
+          }
+        }
+      }
+    },
+    "%@ trial ends %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba de %@ termina %@"
+          }
+        }
+      }
+    },
+    "%@ vs %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ frente a %@"
+          }
+        }
+      }
+    },
+    "%@/mo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mes"
+          }
+        }
+      }
+    },
+    "%lld active": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld activos"
+          }
+        }
+      }
+    },
+    "/2wk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/2 sem"
+          }
+        }
+      }
+    },
+    "/mo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/mes"
+          }
+        }
+      }
+    },
+    "/qtr": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/trim"
+          }
+        }
+      }
+    },
+    "/wk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/sem"
+          }
+        }
+      }
+    },
+    "/yr": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/año"
+          }
+        }
+      }
+    },
+    "0.00": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.00"
+          }
+        }
+      }
+    },
+    "1 %@ =": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ ="
+          }
+        }
+      }
+    },
+    "1 minute": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 minuto"
+          }
+        }
+      }
+    },
+    "15 minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 minutos"
+          }
+        }
+      }
+    },
+    "5 minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 minutos"
+          }
+        }
+      }
+    },
+    "A charge": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cobro"
+          }
+        }
+      }
+    },
+    "A charge is coming up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se acerca un cobro"
+          }
+        }
+      }
+    },
+    "A charge is due today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy hay un cobro"
+          }
+        }
+      }
+    },
+    "A charge is due tomorrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mañana hay un cobro"
+          }
+        }
+      }
+    },
+    "A copy from just before is in Automatic Backups.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una copia de justo antes en Copias automáticas."
+          }
+        }
+      }
+    },
+    "A copy of the current data couldn't be saved first (%@), so nothing was changed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar antes una copia de los datos actuales (%@), así que no se cambió nada."
+          }
+        }
+      }
+    },
+    "A copy of the current data couldn't be saved first (%@), so nothing was erased.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar antes una copia de los datos actuales (%@), así que no se borró nada."
+          }
+        }
+      }
+    },
+    "A free trial is ending": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una prueba gratuita está a punto de terminar"
+          }
+        }
+      }
+    },
+    "A local notification at %@ the day before each upcoming charge, and on Sunday evenings how many charges the coming week holds and what they add up to. Nothing leaves your device, and these settings stay on it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una notificación local a las %@ el día anterior a cada cobro y, los domingos por la tarde, cuántos cobros trae la semana siguiente y cuánto suman. Nada sale de tu dispositivo, y estos ajustes se quedan en él."
+          }
+        }
+      }
+    },
+    "A look at the week ahead": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un vistazo a la semana siguiente"
+          }
+        }
+      }
+    },
+    "A notification for this expense on a date and time you choose. Nothing leaves your device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una notificación para este gasto en la fecha y hora que elijas. Nada sale de tu dispositivo."
+          }
+        }
+      }
+    },
+    "A year on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un año después"
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo"
+          }
+        }
+      }
+    },
+    "Add ${name} at ${amount} ${cadence}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir ${name} por ${amount} ${cadence}"
+          }
+        }
+      }
+    },
+    "Add Category": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir categoría"
+          }
+        }
+      }
+    },
+    "Add Expense": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir gasto"
+          }
+        }
+      }
+    },
+    "Add ^[%lld expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir ^[%lld gasto](inflect: true)"
+          }
+        }
+      }
+    },
+    "Add an expense": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un gasto"
+          }
+        }
+      }
+    },
+    "Add expenses in Monthlio to see them here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade gastos en Monthlio para verlos aquí."
+          }
+        }
+      }
+    },
+    "Add expenses to begin": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade gastos para empezar"
+          }
+        }
+      }
+    },
+    "Add the next charge date to see it in Upcoming and get a reminder.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la fecha del próximo cobro para verlo en Próximos y recibir un recordatorio."
+          }
+        }
+      }
+    },
+    "Add what was saved %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir lo guardado el %@"
+          }
+        }
+      }
+    },
+    "Add your monthly expenses and Monthlio will show your true monthly cost, broken down by category.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade tus gastos mensuales y Monthlio te mostrará cuánto gastas al mes en realidad, desglosado por categoría."
+          }
+        }
+      }
+    },
+    "Add your monthly income to see what's left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade tus ingresos mensuales para ver cuánto te queda"
+          }
+        }
+      }
+    },
+    "Added %@, %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido: %@, %@."
+          }
+        }
+      }
+    },
+    "Added ^[%lld expense](inflect: true), ^[%lld budget](inflect: true) and ^[%lld month](inflect: true) of history.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido: ^[%lld gasto](inflect: true), ^[%lld presupuesto](inflect: true) y ^[%lld mes](inflect: true) de historial."
+          }
+        }
+      }
+    },
+    "Added ^[%lld expense](inflect: true), ^[%lld budget](inflect: true), ^[%lld exchange rate](inflect: true) and ^[%lld month](inflect: true) of history.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido: ^[%lld gasto](inflect: true), ^[%lld presupuesto](inflect: true), ^[%lld tipo](inflect: true) de cambio y ^[%lld mes](inflect: true) de historial."
+          }
+        }
+      }
+    },
+    "Added ^[%lld expense](inflect: true). Check their categories and due days in the Expenses tab.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido: ^[%lld gasto](inflect: true). Revisa sus categorías y días de cobro en la pestaña Gastos."
+          }
+        }
+      }
+    },
+    "Added ^[%lld recurring expense](inflect: true). Check their categories and due days in the Expenses tab.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido: ^[%lld gasto recurrente](inflect: true). Revisa sus categorías y días de cobro en la pestaña Gastos."
+          }
+        }
+      }
+    },
+    "Adds an expense to Monthlio in your base currency.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un gasto a Monthlio en tu moneda base."
+          }
+        }
+      }
+    },
+    "After-tax income per month in %@. Used to show what's left after expenses.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresos netos al mes en %@. Sirven para mostrar cuánto queda tras los gastos."
+          }
+        }
+      }
+    },
+    "All currencies": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las monedas"
+          }
+        }
+      }
+    },
+    "All expenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los gastos"
+          }
+        }
+      }
+    },
+    "All your expenses are in %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos tus gastos están en %@."
+          }
+        }
+      }
+    },
+    "Already in Monthlio": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya está en Monthlio"
+          }
+        }
+      }
+    },
+    "Amount": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importe"
+          }
+        }
+      }
+    },
+    "Amount must be greater than zero.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El importe debe ser mayor que cero."
+          }
+        }
+      }
+    },
+    "Anything that repeats shows up here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo que se repite aparece aquí."
+          }
+        }
+      }
+    },
+    "App icon": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de la app"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia"
+          }
+        }
+      }
+    },
+    "Apple couldn't verify the purchase. Try Restore Purchases.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple no pudo verificar la compra. Prueba con Restaurar compras."
+          }
+        }
+      }
+    },
+    "At least %lld characters. Keep it somewhere safe: the file can't be opened without it, and Monthlio doesn't store it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al menos %lld caracteres. Guárdala en un lugar seguro: el archivo no se puede abrir sin ella, y Monthlio no la almacena."
+          }
+        }
+      }
+    },
+    "Auto": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automático"
+          }
+        }
+      }
+    },
+    "Automatic Backups": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias automáticas"
+          }
+        }
+      }
+    },
+    "Back Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar copia"
+          }
+        }
+      }
+    },
+    "Back Up to File First…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar copia en un archivo antes…"
+          }
+        }
+      }
+    },
+    "Back Up to File…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar copia en un archivo…"
+          }
+        }
+      }
+    },
+    "Back Up with Passphrase…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar copia con contraseña…"
+          }
+        }
+      }
+    },
+    "Backup failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia de seguridad falló"
+          }
+        }
+      }
+    },
+    "Backup from %@ with ^[%lld expense](inflect: true). Replacing deletes everything currently in Monthlio first.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia del %@ con ^[%lld gasto](inflect: true). Reemplazar borra antes todo lo que hay ahora en Monthlio."
+          }
+        }
+      }
+    },
+    "Backup from Monthlio %@ on %@ with ^[%lld expense](inflect: true). Replacing deletes everything currently in Monthlio first.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de Monthlio %@ del %@ con ^[%lld gasto](inflect: true). Reemplazar borra antes todo lo que hay ahora en Monthlio."
+          }
+        }
+      }
+    },
+    "Backups include expenses, budgets, exchange rates, history and income. Reminders and the app lock are device settings and aren't restored.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las copias incluyen gastos, presupuestos, tipos de cambio, historial e ingresos. Los recordatorios y el bloqueo de la app son ajustes del dispositivo y no se restauran."
+          }
+        }
+      }
+    },
+    "Base currency": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneda base"
+          }
+        }
+      }
+    },
+    "Base currency & rates": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneda base y tipos de cambio"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul"
+          }
+        }
+      }
+    },
+    "Brown": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marrón"
+          }
+        }
+      }
+    },
+    "Built in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integradas"
+          }
+        }
+      }
+    },
+    "Buy once, keep forever": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra una vez, para siempre"
+          }
+        }
+      }
+    },
+    "CSV export": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportación a CSV"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Cancel these ^[%lld expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar ^[%lld gasto](inflect: true)"
+          }
+        }
+      }
+    },
+    "Cancelled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelados"
+          }
+        }
+      }
+    },
+    "Cancelled?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cancelado?"
+          }
+        }
+      }
+    },
+    "Car insurance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguro del coche"
+          }
+        }
+      }
+    },
+    "Categories": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías"
+          }
+        }
+      }
+    },
+    "Categories, budgets & currency": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías, presupuestos y moneda"
+          }
+        }
+      }
+    },
+    "Category": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría"
+          }
+        }
+      }
+    },
+    "Category budgets": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuestos por categoría"
+          }
+        }
+      }
+    },
+    "Change": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio"
+          }
+        }
+      }
+    },
+    "Charge date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de cobro"
+          }
+        }
+      }
+    },
+    "Church, Side business, Pets…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iglesia, Negocio aparte, Mascotas…"
+          }
+        }
+      }
+    },
+    "Classic": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clásico"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código"
+          }
+        }
+      }
+    },
+    "Code or name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código o nombre"
+          }
+        }
+      }
+    },
+    "Color": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "Confirm to require %@ when opening Monthlio": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma para pedir %@ al abrir Monthlio"
+          }
+        }
+      }
+    },
+    "Continue to Erase": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar para borrar"
+          }
+        }
+      }
+    },
+    "Convert": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertir"
+          }
+        }
+      }
+    },
+    "Convert amounts to %@?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Convertir los importes a %@?"
+          }
+        }
+      }
+    },
+    "Couldn't change the icon": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cambiar el icono"
+          }
+        }
+      }
+    },
+    "Couldn't delete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar"
+          }
+        }
+      }
+    },
+    "Couldn't erase": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo borrar"
+          }
+        }
+      }
+    },
+    "Couldn't find a date, a description and an amount column. A statement export names them in its first row.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron columnas de fecha, descripción e importe. Un extracto exportado las nombra en su primera fila."
+          }
+        }
+      }
+    },
+    "Couldn't find a name and an amount column. The first row should name the columns, or each row should start with a name and an amount.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron columnas de nombre e importe. La primera fila debería nombrar las columnas, o cada fila debería empezar con un nombre y un importe."
+          }
+        }
+      }
+    },
+    "Couldn't import": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo importar"
+          }
+        }
+      }
+    },
+    "Couldn't load pricing. Check your connection and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar el precio. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Couldn't open the file": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el archivo"
+          }
+        }
+      }
+    },
+    "Couldn't read that amount. Write it like %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer ese importe. Escríbelo como %@."
+          }
+        }
+      }
+    },
+    "Couldn't read the statement": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el extracto"
+          }
+        }
+      }
+    },
+    "Couldn't recover": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo recuperar"
+          }
+        }
+      }
+    },
+    "Couldn't restore": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo restaurar"
+          }
+        }
+      }
+    },
+    "Couldn't save": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar"
+          }
+        }
+      }
+    },
+    "Couldn't verify it's you. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo comprobar que eres tú. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Counts toward the month it's charged in, then drops out of your monthly total.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta en el mes en que se cobra y luego sale de tu total mensual."
+          }
+        }
+      }
+    },
+    "Currency": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneda"
+          }
+        }
+      }
+    },
+    "Custom categories": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías personalizadas"
+          }
+        }
+      }
+    },
+    "Custom color": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color personalizado"
+          }
+        }
+      }
+    },
+    "Custom colors": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colores personalizados"
+          }
+        }
+      }
+    },
+    "Dashboard": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        }
+      }
+    },
+    "Data": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos"
+          }
+        }
+      }
+    },
+    "Data syncs through your own iCloud. Monthlio has no servers, no accounts and no tracking.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos se sincronizan a través de tu propio iCloud. Monthlio no tiene servidores, ni cuentas, ni rastreo."
+          }
+        }
+      }
+    },
+    "Day of month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día del mes"
+          }
+        }
+      }
+    },
+    "Debt": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deudas"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "Delete %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar %@"
+          }
+        }
+      }
+    },
+    "Delete Expense": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar gasto"
+          }
+        }
+      }
+    },
+    "Delete Old Data Files…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar archivos de datos antiguos…"
+          }
+        }
+      }
+    },
+    "Delete ^[%lld old data file](inflect: true)?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar ^[%lld archivo antiguo](inflect: true) de datos?"
+          }
+        }
+      }
+    },
+    "Delete crash reports": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar informes de fallos"
+          }
+        }
+      }
+    },
+    "Delete this expense?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este gasto?"
+          }
+        }
+      }
+    },
+    "Deleted %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó %@"
+          }
+        }
+      }
+    },
+    "Deleted %@. Undo is available at the bottom of the screen.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó %@. Puedes deshacerlo al pie de la pantalla."
+          }
+        }
+      }
+    },
+    "Deleted ^[%lld expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld gasto eliminado](inflect: true)"
+          }
+        }
+      }
+    },
+    "Delivered %@, then with every %@ charge after that, until you turn this off.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se envía el %@ y después con cada cobro %@, hasta que lo desactives."
+          }
+        }
+      }
+    },
+    "Delivered %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se envía el %@."
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Due on a specific day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cobra un día concreto"
+          }
+        }
+      }
+    },
+    "Due on the %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cobra el %@"
+          }
+        }
+      }
+    },
     "ERASE": {
-      "comment": "The word typed to confirm Erase All Data"
+      "comment": "The word typed to confirm Erase All Data",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BORRAR"
+          }
+        }
+      }
     },
-    "Earlier one-time purchases": {},
-    "Edit": {},
-    "Edit Category": {},
-    "Edit Expense": {},
-    "Enter a code": {},
-    "Entertainment": {},
-    "Erase All Data removes it from every device signed in to your iCloud.": {},
-    "Erase All Data…": {},
-    "Erase Everything": {},
-    "Erase all data?": {},
-    "Every 2 weeks": {},
-    "Every expense, budget, exchange rate and month of history is deleted, and income and base currency are reset. Reminders and the app lock stay as they are.": {},
-    "Every two weeks": {},
-    "Everything Monthlio can do, on every device you own.": {},
-    "Everything else in Monthlio is free.": {},
-    "Everything else in Monthlio is free: expenses, budgets, the upcoming timeline, reminders, widgets, backups and import.": {},
-    "Everything was erased": {},
-    "Exchange rates": {},
-    "Expenses": {},
-    "Expenses added while Monthlio 1.3 was installed are in a second data file on this device that couldn't be read (%@). Nothing was deleted; Monthlio will try again the next time it opens.": {},
-    "Export CSV": {},
-    "Export every expense as a spreadsheet-ready CSV, with monthly equivalents in your base currency.": {},
-    "Family Sharing": {},
-    "Find Recurring Charges": {},
-    "Find Recurring Charges…": {},
-    "Food": {},
-    "Free trial first": {},
-    "Free until %@": {},
-    "From a statement: ^[%lld charge](inflect: true), the last on %@.": {},
-    "Get Monthlio Pro": {},
-    "Give any expense its own color: on every screen, in every list and in your widgets.": {},
-    "Give your expenses a due day or a charge date and they'll show up here.": {},
-    "Graphite": {},
-    "Green": {},
-    "Groceries": {},
-    "Had Monthlio before?": {},
-    "Health": {},
-    "Hidden": {},
-    "History": {},
-    "Housing": {},
-    "I know the next charge date": {},
-    "If you have a backup, restore it from Settings; with iCloud sync on, your expenses come back on their own.": {},
-    "Immediately": {},
-    "Import CSV…": {},
-    "Import ^[%lld expense](inflect: true)": {},
-    "Import complete": {},
-    "Import expenses?": {},
-    "In use": {},
-    "Income": {},
-    "Indigo": {},
-    "Insurance": {},
-    "It was removed on another device while this was open, so there's nothing to save.": {},
-    "Keep the numbers": {},
-    "Kids": {},
-    "Last ^[%lld month](inflect: true)": {},
-    "Last synced %@.": {},
-    "Leave a category blank for no budget. Budgets compare against monthly-equivalent spending.": {},
-    "Left after expenses": {},
-    "Loan": {},
-    "Lock after": {},
+    "Earlier one-time purchases": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras únicas anteriores"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        }
+      }
+    },
+    "Edit Category": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar categoría"
+          }
+        }
+      }
+    },
+    "Edit Expense": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar gasto"
+          }
+        }
+      }
+    },
+    "Enter a code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducir un código"
+          }
+        }
+      }
+    },
+    "Entertainment": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocio"
+          }
+        }
+      }
+    },
+    "Erase All Data removes it from every device signed in to your iCloud.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos los datos los elimina de todos los dispositivos con sesión en tu iCloud."
+          }
+        }
+      }
+    },
+    "Erase All Data…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos los datos…"
+          }
+        }
+      }
+    },
+    "Erase Everything": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        }
+      }
+    },
+    "Erase all data?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todos los datos?"
+          }
+        }
+      }
+    },
+    "Every 2 weeks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada 2 semanas"
+          }
+        }
+      }
+    },
+    "Every expense, budget, exchange rate and month of history is deleted, and income and base currency are reset. Reminders and the app lock stay as they are.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminan todos los gastos, presupuestos, tipos de cambio y meses de historial, y se restablecen los ingresos y la moneda base. Los recordatorios y el bloqueo de la app se quedan como están."
+          }
+        }
+      }
+    },
+    "Every two weeks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada dos semanas"
+          }
+        }
+      }
+    },
+    "Everything Monthlio can do, on every device you own.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo que Monthlio puede hacer, en todos tus dispositivos."
+          }
+        }
+      }
+    },
+    "Everything else in Monthlio is free.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo demás en Monthlio es gratis."
+          }
+        }
+      }
+    },
+    "Everything else in Monthlio is free: expenses, budgets, the upcoming timeline, reminders, widgets, backups and import.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo demás en Monthlio es gratis: gastos, presupuestos, la lista de próximos cobros, recordatorios, widgets, copias de seguridad e importación."
+          }
+        }
+      }
+    },
+    "Everything was erased": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borró todo"
+          }
+        }
+      }
+    },
+    "Exchange rates": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipos de cambio"
+          }
+        }
+      }
+    },
+    "Expenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos"
+          }
+        }
+      }
+    },
+    "Expenses added while Monthlio 1.3 was installed are in a second data file on this device that couldn't be read (%@). Nothing was deleted; Monthlio will try again the next time it opens.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gastos añadidos mientras estaba instalado Monthlio 1.3 están en un segundo archivo de datos de este dispositivo que no se pudo leer (%@). No se eliminó nada; Monthlio lo intentará de nuevo la próxima vez que se abra."
+          }
+        }
+      }
+    },
+    "Export CSV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        }
+      }
+    },
+    "Export every expense as a spreadsheet-ready CSV, with monthly equivalents in your base currency.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporta todos los gastos como un CSV listo para una hoja de cálculo, con equivalentes mensuales en tu moneda base."
+          }
+        }
+      }
+    },
+    "Family Sharing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En familia"
+          }
+        }
+      }
+    },
+    "Find Recurring Charges": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar cobros recurrentes"
+          }
+        }
+      }
+    },
+    "Find Recurring Charges…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar cobros recurrentes…"
+          }
+        }
+      }
+    },
+    "Food": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comida"
+          }
+        }
+      }
+    },
+    "Free trial first": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratuita primero"
+          }
+        }
+      }
+    },
+    "Free until %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis hasta el %@"
+          }
+        }
+      }
+    },
+    "From a statement: ^[%lld charge](inflect: true), the last on %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De un extracto: ^[%lld cobro](inflect: true), el último el %@."
+          }
+        }
+      }
+    },
+    "Get Monthlio Pro": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consigue Monthlio Pro"
+          }
+        }
+      }
+    },
+    "Give any expense its own color: on every screen, in every list and in your widgets.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale a cualquier gasto su propio color: en todas las pantallas, en todas las listas y en tus widgets."
+          }
+        }
+      }
+    },
+    "Give your expenses a due day or a charge date and they'll show up here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponles a tus gastos un día de cobro o una fecha de cobro y aparecerán aquí."
+          }
+        }
+      }
+    },
+    "Graphite": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafito"
+          }
+        }
+      }
+    },
+    "Green": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde"
+          }
+        }
+      }
+    },
+    "Groceries": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supermercado"
+          }
+        }
+      }
+    },
+    "Had Monthlio before?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ya tenías Monthlio?"
+          }
+        }
+      }
+    },
+    "Health": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salud"
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial"
+          }
+        }
+      }
+    },
+    "Housing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivienda"
+          }
+        }
+      }
+    },
+    "I know the next charge date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sé la fecha del próximo cobro"
+          }
+        }
+      }
+    },
+    "If you have a backup, restore it from Settings; with iCloud sync on, your expenses come back on their own.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tienes una copia de seguridad, restáurala desde Ajustes; con la sincronización con iCloud activada, tus gastos vuelven solos."
+          }
+        }
+      }
+    },
+    "Immediately": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inmediatamente"
+          }
+        }
+      }
+    },
+    "Import CSV…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar CSV…"
+          }
+        }
+      }
+    },
+    "Import ^[%lld expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar ^[%lld gasto](inflect: true)"
+          }
+        }
+      }
+    },
+    "Import complete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importación completada"
+          }
+        }
+      }
+    },
+    "Import expenses?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Importar los gastos?"
+          }
+        }
+      }
+    },
+    "In use": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En uso"
+          }
+        }
+      }
+    },
+    "Income": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresos"
+          }
+        }
+      }
+    },
+    "Indigo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índigo"
+          }
+        }
+      }
+    },
+    "Insurance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguros"
+          }
+        }
+      }
+    },
+    "It was removed on another device while this was open, so there's nothing to save.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó en otro dispositivo mientras esto estaba abierto, así que no hay nada que guardar."
+          }
+        }
+      }
+    },
+    "Keep the numbers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener las cifras"
+          }
+        }
+      }
+    },
+    "Kids": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hijos"
+          }
+        }
+      }
+    },
+    "Last ^[%lld month](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de ^[%lld mes](inflect: true)"
+          }
+        }
+      }
+    },
+    "Last synced %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última sincronización: %@."
+          }
+        }
+      }
+    },
+    "Leave a category blank for no budget. Budgets compare against monthly-equivalent spending.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja una categoría en blanco para no ponerle presupuesto. Los presupuestos se comparan con el gasto mensual equivalente."
+          }
+        }
+      }
+    },
+    "Left after expenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible tras los gastos"
+          }
+        }
+      }
+    },
+    "Loan": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préstamo"
+          }
+        }
+      }
+    },
+    "Lock after": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear tras"
+          }
+        }
+      }
+    },
     "Mark Cancelled": {
-      "comment": "Notification action: pause the expense"
+      "comment": "Notification action: pause the expense",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como cancelado"
+          }
+        }
+      }
     },
-    "Mark cancelled": {},
-    "Merge with current data": {},
-    "Mint": {},
-    "Month": {},
-    "Monthlio": {},
-    "Monthlio Pro": {},
-    "Monthlio Pro is unlocked": {},
-    "Monthlio Pro isn't available right now.": {},
-    "Monthlio Pro lets you give any expense its own color.": {},
-    "Monthlio Pro syncs your expenses privately through iCloud to your other devices. One-time purchase, no subscription.": {},
-    "Monthlio also keeps ^[%lld old data file](inflect: true) (%@) on this device.": {},
-    "Monthlio couldn't open its data. Open the app once and try again.": {},
-    "Monthlio couldn't open your data": {},
-    "Monthlio expenses": {},
-    "Monthlio has no accounts and no servers. Your data stays on your devices and, with sync on, in your own iCloud.": {},
-    "Monthlio is locked": {},
-    "Monthlio is locked. Open the app to see this.": {},
-    "Monthlio kept these data files when they couldn't be opened. Recovering one adds the expenses, budgets, rates and history it holds that aren't here already; nothing is removed.": {},
-    "Monthlio kept these files when they couldn't be opened, or after their rows were merged in. They take up %@ here and in your device backups. Deleting them can't be undone.": {},
-    "Monthlio locks when you leave the app; coming back within %@ skips %@.": {},
-    "Monthlio locks whenever you leave the app.": {},
-    "Monthlio saves a backup here once a week while it's used, and before a restore or erase, keeping the last %lld. They're also in the Files app under On My iPhone (or iPad) › Monthlio › Backups, so they can be copied somewhere safe. Tap one to restore it.": {},
-    "Monthlio saves a copy to Automatic Backups first. Erasing can't be undone.": {},
-    "Monthlio works offline and never fetches rates. Enter how much one unit of each currency is worth in %@. Currencies without a rate count 1:1 until you add one.": {},
-    "Monthly": {},
-    "Monthly Total": {},
-    "Monthly cost": {},
-    "Monthly take-home": {},
-    "Monthly total": {},
-    "Name": {},
-    "Needs a date": {},
-    "Netflix, Rent…": {},
-    "New Category": {},
-    "New Expense": {},
-    "Next": {},
-    "Next %@": {},
-    "Next 30 days": {},
-    "Next charge": {},
-    "Next charge %@. Upcoming and reminders follow this date.": {},
-    "Next charge in ^[%lld day](inflect: true)": {},
-    "No Monthlio Pro purchase was found for this Apple Account.": {},
-    "No active expenses here.": {},
-    "No backups yet. Monthlio saves the first one the next time it opens with something to save.": {},
-    "No header row was found, so every row was read as an expense.": {},
-    "No name": {},
-    "No recurring expenses yet": {},
-    "No repeating charges": {},
-    "No usable amount": {},
-    "None": {},
-    "Not a price increase": {},
-    "Not this month": {},
-    "Notes": {},
-    "Nothing in this statement comes back weekly, monthly, quarterly or yearly. A longer statement may show more.": {},
-    "Nothing is charged until %@, the first charge; later charges land on that day of the month. Monthlio reminds you two days before the trial ends.": {},
-    "Nothing is charged until %@, the first charge; the schedule continues from there. Monthlio reminds you two days before the trial ends.": {},
-    "Nothing is due in the next seven days.": {},
-    "Nothing scheduled": {},
-    "Notification": {},
-    "Notifications are turned off for Monthlio, so reminders can't be delivered.": {},
-    "Notifications are turned off for Monthlio, so this can't be delivered.": {},
-    "Notifications off": {},
-    "Notifies %@": {},
-    "Notify me on the lock screen": {},
-    "OK": {},
-    "On": {},
-    "Once": {},
-    "One purchase covers everyone in your Family Sharing group.": {},
-    "One purchase, no subscription, no ads. Future Pro features are included, and it supports an independent app.": {},
-    "One-time": {},
-    "One-time purchase · %@": {},
-    "One-time purchase, %@": {},
-    "One-time purchase, %@.": {},
-    "Open Monthlio to refresh": {},
-    "Open Monthlio to see what hits on %@.": {},
-    "Open Monthlio to see what's due in the coming week.": {},
-    "Open Monthlio to see what's due.": {},
-    "Open Monthlio to see which one, and cancel it in time if you want to.": {},
-    "Open Settings": {},
-    "Open the backup": {},
-    "Open to refresh": {},
-    "Opens Monthlio on a new expense.": {},
-    "Optional": {},
-    "Or start with a sample": {},
-    "Orange": {},
-    "Other": {},
-    "Over budget": {},
-    "Passcode": {},
-    "Passphrase": {},
-    "Paused": {},
-    "Paused expenses stay in your list but don't count toward the monthly total.": {},
-    "Per day": {},
-    "Per month": {},
-    "Per year": {},
-    "Pets": {},
-    "Phone": {},
-    "Pink": {},
-    "Price": {},
-    "Price history": {},
-    "Price up": {},
-    "Privacy Policy": {},
-    "Private by design": {},
-    "Pro": {},
-    "Purple": {},
-    "Quarterly": {},
-    "Quit Monthlio from the app switcher and reopen it to start syncing.": {},
-    "Quit Monthlio from the app switcher and reopen it to stop syncing. Your data stays on this device.": {},
-    "Quit Monthlio from the app switcher and reopen it; if that doesn't help, restart your device.": {},
-    "Rate needed": {},
-    "Rate needed for %@": {},
-    "Rates needed for %@": {},
-    "Rebuilds the widget from your expenses.": {},
-    "Recently added": {},
-    "Recover Old Data…": {},
-    "Recover old data?": {},
-    "Recovery complete": {},
-    "Recurring": {},
-    "Recurring per month": {},
-    "Red": {},
-    "Redeem": {},
-    "Refresh": {},
-    "Refresh Monthlio Widget": {},
+    "Mark cancelled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como cancelado"
+          }
+        }
+      }
+    },
+    "Merge with current data": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar con los datos actuales"
+          }
+        }
+      }
+    },
+    "Mint": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menta"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes"
+          }
+        }
+      }
+    },
+    "Monthlio": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio"
+          }
+        }
+      }
+    },
+    "Monthlio Pro": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio Pro"
+          }
+        }
+      }
+    },
+    "Monthlio Pro is unlocked": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio Pro está desbloqueado"
+          }
+        }
+      }
+    },
+    "Monthlio Pro isn't available right now.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio Pro no está disponible ahora mismo."
+          }
+        }
+      }
+    },
+    "Monthlio Pro lets you give any expense its own color.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio Pro te permite darle a cualquier gasto su propio color."
+          }
+        }
+      }
+    },
+    "Monthlio Pro syncs your expenses privately through iCloud to your other devices. One-time purchase, no subscription.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio Pro sincroniza tus gastos de forma privada a través de iCloud con tus otros dispositivos. Compra única, sin suscripción."
+          }
+        }
+      }
+    },
+    "Monthlio also keeps ^[%lld old data file](inflect: true) (%@) on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio también conserva ^[%lld archivo antiguo](inflect: true) de datos (%@) en este dispositivo."
+          }
+        }
+      }
+    },
+    "Monthlio couldn't open its data. Open the app once and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio no pudo abrir sus datos. Abre la app una vez e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Monthlio couldn't open your data": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio no pudo abrir tus datos"
+          }
+        }
+      }
+    },
+    "Monthlio expenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos de Monthlio"
+          }
+        }
+      }
+    },
+    "Monthlio has no accounts and no servers. Your data stays on your devices and, with sync on, in your own iCloud.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio no tiene cuentas ni servidores. Tus datos se quedan en tus dispositivos y, con la sincronización activada, en tu propio iCloud."
+          }
+        }
+      }
+    },
+    "Monthlio is locked": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio está bloqueado"
+          }
+        }
+      }
+    },
+    "Monthlio is locked. Open the app to see this.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio está bloqueado. Abre la app para ver esto."
+          }
+        }
+      }
+    },
+    "Monthlio kept these data files when they couldn't be opened. Recovering one adds the expenses, budgets, rates and history it holds that aren't here already; nothing is removed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio conservó estos archivos de datos cuando no se pudieron abrir. Recuperar uno añade los gastos, presupuestos, tipos de cambio e historial que contiene y que aún no están aquí; no se elimina nada."
+          }
+        }
+      }
+    },
+    "Monthlio kept these files when they couldn't be opened, or after their rows were merged in. They take up %@ here and in your device backups. Deleting them can't be undone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio conservó estos archivos cuando no se pudieron abrir, o después de combinar sus filas. Ocupan %@ aquí y en las copias de seguridad de tu dispositivo. Eliminarlos no se puede deshacer."
+          }
+        }
+      }
+    },
+    "Monthlio locks when you leave the app; coming back within %@ skips %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio se bloquea al salir de la app; si vuelves antes de %@, no pide %@."
+          }
+        }
+      }
+    },
+    "Monthlio locks whenever you leave the app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio se bloquea cada vez que sales de la app."
+          }
+        }
+      }
+    },
+    "Monthlio saves a backup here once a week while it's used, and before a restore or erase, keeping the last %lld. They're also in the Files app under On My iPhone (or iPad) › Monthlio › Backups, so they can be copied somewhere safe. Tap one to restore it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio guarda aquí una copia de seguridad una vez a la semana mientras se usa, y antes de restaurar o borrar, conservando las últimas %lld. También están en la app Archivos, en En mi iPhone (o iPad) › Monthlio › Backups, para copiarlas a un lugar seguro. Toca una para restaurarla."
+          }
+        }
+      }
+    },
+    "Monthlio saves a copy to Automatic Backups first. Erasing can't be undone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio guarda antes una copia en Copias automáticas. Borrar no se puede deshacer."
+          }
+        }
+      }
+    },
+    "Monthlio works offline and never fetches rates. Enter how much one unit of each currency is worth in %@. Currencies without a rate count 1:1 until you add one.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio funciona sin conexión y nunca descarga tipos de cambio. Indica cuánto vale una unidad de cada moneda en %@. Las monedas sin tipo de cambio cuentan 1:1 hasta que añadas uno."
+          }
+        }
+      }
+    },
+    "Monthly": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual"
+          }
+        }
+      }
+    },
+    "Monthly Total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total mensual"
+          }
+        }
+      }
+    },
+    "Monthly cost": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coste mensual"
+          }
+        }
+      }
+    },
+    "Monthly take-home": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingreso neto mensual"
+          }
+        }
+      }
+    },
+    "Monthly total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total mensual"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
+      }
+    },
+    "Needs a date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta la fecha"
+          }
+        }
+      }
+    },
+    "Netflix, Rent…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Alquiler…"
+          }
+        }
+      }
+    },
+    "New Category": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva categoría"
+          }
+        }
+      }
+    },
+    "New Expense": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo gasto"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo"
+          }
+        }
+      }
+    },
+    "Next %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo: %@"
+          }
+        }
+      }
+    },
+    "Next 30 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos 30 días"
+          }
+        }
+      }
+    },
+    "Next charge": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo cobro"
+          }
+        }
+      }
+    },
+    "Next charge %@. Upcoming and reminders follow this date.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo cobro el %@. Próximos y los recordatorios siguen esta fecha."
+          }
+        }
+      }
+    },
+    "Next charge in ^[%lld day](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo cobro en ^[%lld día](inflect: true)"
+          }
+        }
+      }
+    },
+    "No Monthlio Pro purchase was found for this Apple Account.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ninguna compra de Monthlio Pro para esta cuenta de Apple."
+          }
+        }
+      }
+    },
+    "No active expenses here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay gastos activos aquí."
+          }
+        }
+      }
+    },
+    "No backups yet. Monthlio saves the first one the next time it opens with something to save.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay copias. Monthlio guarda la primera la próxima vez que se abra con algo que guardar."
+          }
+        }
+      }
+    },
+    "No header row was found, so every row was read as an expense.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró una fila de cabecera, así que cada fila se leyó como un gasto."
+          }
+        }
+      }
+    },
+    "No name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin nombre"
+          }
+        }
+      }
+    },
+    "No recurring expenses yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay gastos recurrentes"
+          }
+        }
+      }
+    },
+    "No repeating charges": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cobros que se repitan"
+          }
+        }
+      }
+    },
+    "No usable amount": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin importe válido"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno"
+          }
+        }
+      }
+    },
+    "Not a price increase": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es una subida de precio"
+          }
+        }
+      }
+    },
+    "Not this month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes no"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas"
+          }
+        }
+      }
+    },
+    "Nothing in this statement comes back weekly, monthly, quarterly or yearly. A longer statement may show more.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada en este extracto se repite cada semana, mes, trimestre o año. Un extracto más largo puede mostrar más."
+          }
+        }
+      }
+    },
+    "Nothing is charged until %@, the first charge; later charges land on that day of the month. Monthlio reminds you two days before the trial ends.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se cobra nada hasta el %@, el primer cobro; los siguientes caen ese día del mes. Monthlio te avisa dos días antes de que termine la prueba."
+          }
+        }
+      }
+    },
+    "Nothing is charged until %@, the first charge; the schedule continues from there. Monthlio reminds you two days before the trial ends.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se cobra nada hasta el %@, el primer cobro; la pauta sigue desde ahí. Monthlio te avisa dos días antes de que termine la prueba."
+          }
+        }
+      }
+    },
+    "Nothing is due in the next seven days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cobros en los próximos siete días."
+          }
+        }
+      }
+    },
+    "Nothing scheduled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada programado"
+          }
+        }
+      }
+    },
+    "Notification": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación"
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Monthlio, so reminders can't be delivered.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas para Monthlio, así que los recordatorios no se pueden enviar."
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Monthlio, so this can't be delivered.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas para Monthlio, así que esto no se puede enviar."
+          }
+        }
+      }
+    },
+    "Notifications off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones desactivadas"
+          }
+        }
+      }
+    },
+    "Notifies %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisa el %@"
+          }
+        }
+      }
+    },
+    "Notify me on the lock screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisarme en la pantalla de bloqueo"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha"
+          }
+        }
+      }
+    },
+    "Once": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez"
+          }
+        }
+      }
+    },
+    "One purchase covers everyone in your Family Sharing group.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola compra cubre a todos los miembros de tu grupo de En familia."
+          }
+        }
+      }
+    },
+    "One purchase, no subscription, no ads. Future Pro features are included, and it supports an independent app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola compra, sin suscripción, sin anuncios. Las futuras funciones Pro están incluidas, y apoyas una app independiente."
+          }
+        }
+      }
+    },
+    "One-time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pago único"
+          }
+        }
+      }
+    },
+    "One-time purchase · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra única · %@"
+          }
+        }
+      }
+    },
+    "One-time purchase, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra única, %@"
+          }
+        }
+      }
+    },
+    "One-time purchase, %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra única, %@."
+          }
+        }
+      }
+    },
+    "Open Monthlio to refresh": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Monthlio para actualizar"
+          }
+        }
+      }
+    },
+    "Open Monthlio to see what hits on %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Monthlio para ver qué se cobra el %@."
+          }
+        }
+      }
+    },
+    "Open Monthlio to see what's due in the coming week.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Monthlio para ver qué se cobra la semana que viene."
+          }
+        }
+      }
+    },
+    "Open Monthlio to see what's due.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Monthlio para ver qué se cobra."
+          }
+        }
+      }
+    },
+    "Open Monthlio to see which one, and cancel it in time if you want to.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Monthlio para ver cuál, y cancélala a tiempo si quieres."
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "Open the backup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la copia"
+          }
+        }
+      }
+    },
+    "Open to refresh": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre para actualizar"
+          }
+        }
+      }
+    },
+    "Opens Monthlio on a new expense.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Monthlio en un gasto nuevo."
+          }
+        }
+      }
+    },
+    "Optional": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional"
+          }
+        }
+      }
+    },
+    "Or start with a sample": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O empieza con un ejemplo"
+          }
+        }
+      }
+    },
+    "Orange": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naranja"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros"
+          }
+        }
+      }
+    },
+    "Over budget": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto superado"
+          }
+        }
+      }
+    },
+    "Passcode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código"
+          }
+        }
+      }
+    },
+    "Passphrase": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
+        }
+      }
+    },
+    "Paused expenses stay in your list but don't count toward the monthly total.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gastos en pausa se quedan en tu lista pero no cuentan para el total mensual."
+          }
+        }
+      }
+    },
+    "Per day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por día"
+          }
+        }
+      }
+    },
+    "Per month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por mes"
+          }
+        }
+      }
+    },
+    "Per year": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por año"
+          }
+        }
+      }
+    },
+    "Pets": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mascotas"
+          }
+        }
+      }
+    },
+    "Phone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono"
+          }
+        }
+      }
+    },
+    "Pink": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosa"
+          }
+        }
+      }
+    },
+    "Price": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio"
+          }
+        }
+      }
+    },
+    "Price history": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de precios"
+          }
+        }
+      }
+    },
+    "Price up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio al alza"
+          }
+        }
+      }
+    },
+    "Privacy Policy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        }
+      }
+    },
+    "Private by design": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privado por diseño"
+          }
+        }
+      }
+    },
+    "Pro": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        }
+      }
+    },
+    "Purple": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morado"
+          }
+        }
+      }
+    },
+    "Quarterly": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimestral"
+          }
+        }
+      }
+    },
+    "Quit Monthlio from the app switcher and reopen it to start syncing.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra Monthlio desde el selector de apps y vuelve a abrirlo para empezar a sincronizar."
+          }
+        }
+      }
+    },
+    "Quit Monthlio from the app switcher and reopen it to stop syncing. Your data stays on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra Monthlio desde el selector de apps y vuelve a abrirlo para dejar de sincronizar. Tus datos se quedan en este dispositivo."
+          }
+        }
+      }
+    },
+    "Quit Monthlio from the app switcher and reopen it; if that doesn't help, restart your device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra Monthlio desde el selector de apps y vuelve a abrirlo; si no ayuda, reinicia el dispositivo."
+          }
+        }
+      }
+    },
+    "Rate needed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta el tipo de cambio"
+          }
+        }
+      }
+    },
+    "Rate needed for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta el tipo de cambio de %@"
+          }
+        }
+      }
+    },
+    "Rates needed for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan tipos de cambio para %@"
+          }
+        }
+      }
+    },
+    "Rebuilds the widget from your expenses.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconstruye el widget a partir de tus gastos."
+          }
+        }
+      }
+    },
+    "Recently added": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadidos recientemente"
+          }
+        }
+      }
+    },
+    "Recover Old Data…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar datos antiguos…"
+          }
+        }
+      }
+    },
+    "Recover old data?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Recuperar los datos antiguos?"
+          }
+        }
+      }
+    },
+    "Recovery complete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación completada"
+          }
+        }
+      }
+    },
+    "Recurring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recurrentes"
+          }
+        }
+      }
+    },
+    "Recurring per month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recurrente al mes"
+          }
+        }
+      }
+    },
+    "Red": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rojo"
+          }
+        }
+      }
+    },
+    "Redeem": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canjear"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
+          }
+        }
+      }
+    },
+    "Refresh Monthlio Widget": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar el widget de Monthlio"
+          }
+        }
+      }
+    },
     "Remind Me Tomorrow": {
-      "comment": "Notification action: the same reminder again tomorrow"
+      "comment": "Notification action: the same reminder again tomorrow",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordármelo mañana"
+          }
+        }
+      }
     },
-    "Remind me at": {},
-    "Remind me the day before a charge": {},
-    "Reminders": {},
-    "Removed ^[%lld expense](inflect: true), ^[%lld budget](inflect: true), ^[%lld exchange rate](inflect: true) and ^[%lld month](inflect: true) of history.": {},
-    "Rent": {},
-    "Repeat passphrase": {},
-    "Repeating charges": {},
-    "Repeats": {},
-    "Replace everything": {},
-    "Require %@ to open": {},
-    "Restore": {},
-    "Restore Purchases": {},
-    "Restore complete": {},
-    "Restore from Backup…": {},
-    "Restore this backup": {},
-    "Restore this backup?": {},
-    "Same as %@": {},
-    "Save": {},
-    "Save %@/mo · %@/yr": {},
-    "School": {},
-    "Seal the backup": {},
-    "Search by name, category or notes": {},
-    "Security": {},
-    "Set a device passcode in Settings to unlock Monthlio.": {},
-    "Set up Face ID, Touch ID or a device passcode first.": {},
-    "Setting up iCloud sync…": {},
-    "Settings": {},
-    "Share ^[%lld crash report](inflect: true)": {},
-    "Shopping": {},
-    "Shown on every screen and in widgets. Auto uses the category's color.": {},
-    "Shows the figure per day": {},
-    "Shows the figure per month": {},
-    "Shows the figure per year": {},
-    "Sign in to iCloud in the Settings app to sync across devices.": {},
-    "Some amounts are counted at face value: rate needed for %@": {},
-    "Some of your data couldn't be merged": {},
-    "Sort": {},
-    "Sort by": {},
-    "Spending %@/mo": {},
-    "Starts %@": {},
-    "Starts %@. It joins your monthly total that month; Upcoming and reminders follow this date.": {},
-    "Subscriptions": {},
-    "Sunset": {},
-    "Support": {},
-    "Symbol": {},
-    "Sync": {},
-    "Sync is free for you because you downloaded Monthlio before Pro existed.": {},
-    "Tap one to add a due day or the next charge date. That puts it on the timeline and gets it a reminder.": {},
-    "Teal": {},
-    "Thanks for supporting Monthlio.": {},
-    "That amount is too large.": {},
-    "That code didn't work. Check it and try again.": {},
-    "That file can't be read, so nothing could be recovered from it. It stays on this device.": {},
-    "That file isn't a Monthlio backup.": {},
-    "That passphrase doesn't open this backup.": {},
-    "The amount has to be more than zero.": {},
-    "The app lock is off": {},
-    "The charges due in the next seven days and what they add up to.": {},
-    "The data file on this device couldn't be opened right now (%@), so Monthlio is running without it.": {},
-    "The data file on this device couldn't be opened right now, so Monthlio is running without it.": {},
-    "The data file on this device couldn't be opened, so Monthlio started with an empty one.": {},
-    "The expense needs a name.": {},
-    "The file couldn't be read.": {},
-    "The file has no rows.": {},
-    "The file isn't text.": {},
-    "The first charge is %@ unless you cancel before then.": {},
-    "The first charge of %@ is today unless you cancel.": {},
-    "The icon and the tint stay on this device.": {},
-    "The old file was kept on this device, but nothing you enter now will be kept.": {},
-    "The old file was kept on this device; if it can still be read, Recover Old Data in Settings adds back what it holds.": {},
-    "The passphrase needs at least %lld characters.": {},
-    "The passphrase this backup was sealed with.": {},
-    "The purchase is waiting for approval.": {},
-    "The sealed backup is damaged and can't be opened.": {},
-    "The week ahead": {},
-    "There was no %@ rate to convert your existing rates from. They're kept for %@, and other currencies count 1:1 in %@ until you enter rates below.": {},
-    "This Monthlio backup is damaged: %@.": {},
-    "This backup was made by a newer version of Monthlio (format %lld). Update the app to restore it.": {},
-    "This backup was sealed by a newer version of Monthlio. Update the app to open it.": {},
-    "This category was deleted on another device.": {},
-    "This device doesn't allow alternate icons.": {},
-    "This device has no passcode, so Monthlio can't lock. Set a passcode in the Settings app, then turn the lock back on in Monthlio's Settings.": {},
-    "This expense was deleted": {},
-    "This expense was deleted on another device while you were editing it, so your changes can't be saved.": {},
-    "This file isn't a sealed backup.": {},
-    "This month comes to %@ across ^[%lld expense](inflect: true).": {},
-    "This setting stays on this device.": {},
-    "Tick expenses to see what cancelling them would save": {},
-    "Tick what you're thinking of cancelling.": {},
-    "Tint": {},
-    "Today": {},
-    "Tomorrow": {},
-    "Total": {},
-    "Totals, charts, budgets and income are shown in the base currency. Rates you've entered are kept per base, so switching back restores them.": {},
-    "Transport": {},
-    "Trial": {},
-    "Trial ends": {},
-    "Trial ends %@": {},
-    "Trial ends · first charge": {},
-    "Try Again": {},
-    "Turn on iCloud sync": {},
-    "Type %@ to confirm": {},
-    "Undo": {},
-    "Unlock Monthlio": {},
-    "Unlock for %@": {},
-    "Unlock with %@": {},
-    "Unlocked": {},
-    "Untick anything that isn't yours to keep.": {},
-    "Until you add them, these amounts count 1:1 in your totals, budgets and history.": {},
-    "Up %@ from %@": {},
-    "Up %@ from %@ · %@": {},
-    "Upcoming": {},
-    "Upcoming & Total": {},
-    "Upcoming Charges": {},
-    "Utilities": {},
-    "Version": {},
-    "Weekly": {},
-    "What if…": {},
-    "What your expenses come to a month, in your base currency.": {},
-    "Where does your money go?": {},
-    "Widget updates that failed": {},
-    "With iCloud sync on, that happens on every device signed in to your iCloud. Restore on one device only and let the others sync.": {},
-    "With iCloud sync on, the erase reaches every device signed in to your iCloud.": {},
-    "Yearly": {},
-    "Yellow": {},
-    "Your categories": {},
-    "Your categories join the built-in ones in the picker, on the dashboard, in budgets and in widgets. Deleting one moves its expenses back to the built-in category they were added under.": {},
-    "Your data is untouched, but nothing you enter now will be kept.": {},
-    "Your data stays on this device.": {},
-    "Your expenses may be waiting in iCloud. Turn on iCloud sync to bring them back to this device.": {},
-    "Your expenses sync privately through your iCloud account to your other devices.": {},
-    "Your expenses, budgets, exchange rates and history on every iPhone and iPad signed in to your Apple Account. A new phone picks up right where you left off.": {},
-    "Your income, category budgets and history are numbers in the base currency. Convert them at 1 %@ = %@ %@, or keep the numbers as they are.": {},
-    "Your next charge and your true monthly cost; the large size lists the next 30 days.": {},
-    "Your recurring expenses cost %@ less than last %@.": {},
-    "Your recurring expenses cost %@ more than last %@.": {},
-    "Your recurring expenses cost the same as last %@.": {},
-    "^[%lld active expense](inflect: true)": {},
-    "^[%lld active expense](inflect: true) · an average day": {},
-    "^[%lld active expense](inflect: true) · twelve months of today's total": {},
-    "^[%lld charge](inflect: true)": {},
-    "^[%lld charge](inflect: true) across ^[%lld merchant](inflect: true).": {},
-    "^[%lld charge](inflect: true) in the next seven days, %@: %@.": {},
-    "^[%lld charge](inflect: true) totalling %@, starting with %@ on %@.": {},
-    "^[%lld charge](inflect: true), the last on %@": {},
-    "^[%lld duplicate row](inflect: true) will be skipped.": {},
-    "^[%lld expense](inflect: true)": {},
-    "^[%lld expense](inflect: true) already existed or couldn't be read.": {},
-    "^[%lld expense](inflect: true) will be added.": {},
-    "^[%lld more charge](inflect: true)": {},
-    "^[%lld price increase](inflect: true)": {},
-    "^[%lld row](inflect: true) couldn't be read:": {},
-    "^[%lld row](inflect: true) skipped: credits, refunds or no usable date or amount.": {},
-    "and ^[%lld more row](inflect: true).": {},
-    "and ^[%lld more](inflect: true)": {},
-    "categories": {},
-    "category": {},
-    "day": {},
-    "days": {},
-    "iCloud couldn't be opened when Monthlio launched (%@), so this device is using its own copy of your data. Quit Monthlio from the app switcher and reopen it to try again.": {},
-    "iCloud sync": {},
-    "iCloud sync failed %@: %@": {},
-    "iCloud sync is already yours for free as an early supporter. Pro adds custom colors and CSV export, and supports the app.": {},
-    "iCloud sync is on. Quit Monthlio from the app switcher and reopen it to load your expenses.": {},
-    "iCloud sync, custom colors, icons and tints, CSV export and Family Sharing.": {},
-    "iOS wrote crash or hang reports for Monthlio. They stay on this device until you share or delete them; sharing one with support helps fix the cause.": {},
-    "in ^[%lld day](inflect: true)": {},
-    "just now": {},
-    "line %lld, %@;": {},
-    "near the cap": {},
-    "no network connection.": {},
-    "over budget": {},
-    "sign in to iCloud in the Settings app.": {},
-    "some records couldn't be saved to iCloud. If this keeps happening after an update, the iCloud database may not be ready for this version yet.": {},
-    "the %@ field has the wrong form": {},
-    "the %@ field is missing": {},
-    "the amount varies": {},
-    "your iCloud account is temporarily unavailable.": {},
-    "your iCloud storage is full.": {},
-    "≈ %@ per month": {},
-    "≈ %@ per month. Add a %@ exchange rate in Settings to include it in totals accurately.": {},
-    "≈ %@/mo": {}
+    "Remind me at": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordármelo a las"
+          }
+        }
+      }
+    },
+    "Remind me the day before a charge": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordármelo el día antes de un cobro"
+          }
+        }
+      }
+    },
+    "Reminders": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorios"
+          }
+        }
+      }
+    },
+    "Removed ^[%lld expense](inflect: true), ^[%lld budget](inflect: true), ^[%lld exchange rate](inflect: true) and ^[%lld month](inflect: true) of history.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminado: ^[%lld gasto](inflect: true), ^[%lld presupuesto](inflect: true), ^[%lld tipo](inflect: true) de cambio y ^[%lld mes](inflect: true) de historial."
+          }
+        }
+      }
+    },
+    "Rent": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alquiler"
+          }
+        }
+      }
+    },
+    "Repeat passphrase": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir contraseña"
+          }
+        }
+      }
+    },
+    "Repeating charges": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobros que se repiten"
+          }
+        }
+      }
+    },
+    "Repeats": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se repite"
+          }
+        }
+      }
+    },
+    "Replace everything": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar todo"
+          }
+        }
+      }
+    },
+    "Require %@ to open": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir %@ al abrir"
+          }
+        }
+      }
+    },
+    "Restore": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar"
+          }
+        }
+      }
+    },
+    "Restore Purchases": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        }
+      }
+    },
+    "Restore complete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauración completada"
+          }
+        }
+      }
+    },
+    "Restore from Backup…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar desde una copia…"
+          }
+        }
+      }
+    },
+    "Restore this backup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar esta copia"
+          }
+        }
+      }
+    },
+    "Restore this backup?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar esta copia?"
+          }
+        }
+      }
+    },
+    "Same as %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igual que %@"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        }
+      }
+    },
+    "Save %@/mo · %@/yr": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorra %@/mes · %@/año"
+          }
+        }
+      }
+    },
+    "School": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Educación"
+          }
+        }
+      }
+    },
+    "Seal the backup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cifrar la copia"
+          }
+        }
+      }
+    },
+    "Search by name, category or notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por nombre, categoría o notas"
+          }
+        }
+      }
+    },
+    "Security": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguridad"
+          }
+        }
+      }
+    },
+    "Set a device passcode in Settings to unlock Monthlio.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura un código en Ajustes para desbloquear Monthlio."
+          }
+        }
+      }
+    },
+    "Set up Face ID, Touch ID or a device passcode first.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura antes Face ID, Touch ID o un código del dispositivo."
+          }
+        }
+      }
+    },
+    "Setting up iCloud sync…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurando la sincronización con iCloud…"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Share ^[%lld crash report](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir ^[%lld informe](inflect: true) de fallos"
+          }
+        }
+      }
+    },
+    "Shopping": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras"
+          }
+        }
+      }
+    },
+    "Shown on every screen and in widgets. Auto uses the category's color.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra en todas las pantallas y en los widgets. Automático usa el color de la categoría."
+          }
+        }
+      }
+    },
+    "Shows the figure per day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra la cifra por día"
+          }
+        }
+      }
+    },
+    "Shows the figure per month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra la cifra por mes"
+          }
+        }
+      }
+    },
+    "Shows the figure per year": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra la cifra por año"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in the Settings app to sync across devices.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión en iCloud en la app Ajustes para sincronizar entre dispositivos."
+          }
+        }
+      }
+    },
+    "Some amounts are counted at face value: rate needed for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos importes se cuentan tal cual: falta el tipo de cambio de %@"
+          }
+        }
+      }
+    },
+    "Some of your data couldn't be merged": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parte de tus datos no se pudo combinar"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar"
+          }
+        }
+      }
+    },
+    "Sort by": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar por"
+          }
+        }
+      }
+    },
+    "Spending %@/mo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gasto de %@/mes"
+          }
+        }
+      }
+    },
+    "Starts %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el %@"
+          }
+        }
+      }
+    },
+    "Starts %@. It joins your monthly total that month; Upcoming and reminders follow this date.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el %@. Se suma a tu total mensual ese mes; Próximos y los recordatorios siguen esta fecha."
+          }
+        }
+      }
+    },
+    "Subscriptions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscripciones"
+          }
+        }
+      }
+    },
+    "Sunset": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atardecer"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soporte"
+          }
+        }
+      }
+    },
+    "Symbol": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Símbolo"
+          }
+        }
+      }
+    },
+    "Sync": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización"
+          }
+        }
+      }
+    },
+    "Sync is free for you because you downloaded Monthlio before Pro existed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización es gratis para ti porque descargaste Monthlio antes de que existiera Pro."
+          }
+        }
+      }
+    },
+    "Tap one to add a due day or the next charge date. That puts it on the timeline and gets it a reminder.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca uno para añadir un día de cobro o la fecha del próximo cobro. Así entra en la lista y recibe un recordatorio."
+          }
+        }
+      }
+    },
+    "Teal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde azulado"
+          }
+        }
+      }
+    },
+    "Thanks for supporting Monthlio.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gracias por apoyar a Monthlio."
+          }
+        }
+      }
+    },
+    "That amount is too large.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese importe es demasiado grande."
+          }
+        }
+      }
+    },
+    "That code didn't work. Check it and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese código no funcionó. Compruébalo e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "That file can't be read, so nothing could be recovered from it. It stays on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese archivo no se puede leer, así que no se pudo recuperar nada de él. Se queda en este dispositivo."
+          }
+        }
+      }
+    },
+    "That file isn't a Monthlio backup.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese archivo no es una copia de seguridad de Monthlio."
+          }
+        }
+      }
+    },
+    "That passphrase doesn't open this backup.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa contraseña no abre esta copia."
+          }
+        }
+      }
+    },
+    "The amount has to be more than zero.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El importe tiene que ser mayor que cero."
+          }
+        }
+      }
+    },
+    "The app lock is off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bloqueo de la app está desactivado"
+          }
+        }
+      }
+    },
+    "The charges due in the next seven days and what they add up to.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los cobros de los próximos siete días y cuánto suman."
+          }
+        }
+      }
+    },
+    "The data file on this device couldn't be opened right now (%@), so Monthlio is running without it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo de datos de este dispositivo no se pudo abrir ahora mismo (%@), así que Monthlio funciona sin él."
+          }
+        }
+      }
+    },
+    "The data file on this device couldn't be opened right now, so Monthlio is running without it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo de datos de este dispositivo no se pudo abrir ahora mismo, así que Monthlio funciona sin él."
+          }
+        }
+      }
+    },
+    "The data file on this device couldn't be opened, so Monthlio started with an empty one.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo de datos de este dispositivo no se pudo abrir, así que Monthlio empezó con uno vacío."
+          }
+        }
+      }
+    },
+    "The expense needs a name.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El gasto necesita un nombre."
+          }
+        }
+      }
+    },
+    "The file couldn't be read.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el archivo."
+          }
+        }
+      }
+    },
+    "The file has no rows.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no tiene filas."
+          }
+        }
+      }
+    },
+    "The file isn't text.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no es texto."
+          }
+        }
+      }
+    },
+    "The first charge is %@ unless you cancel before then.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El primer cobro es el %@, salvo que canceles antes."
+          }
+        }
+      }
+    },
+    "The first charge of %@ is today unless you cancel.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El primer cobro de %@ es hoy, salvo que canceles."
+          }
+        }
+      }
+    },
+    "The icon and the tint stay on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El icono y el tono se quedan en este dispositivo."
+          }
+        }
+      }
+    },
+    "The old file was kept on this device, but nothing you enter now will be kept.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo antiguo se conservó en este dispositivo, pero nada de lo que introduzcas ahora se guardará."
+          }
+        }
+      }
+    },
+    "The old file was kept on this device; if it can still be read, Recover Old Data in Settings adds back what it holds.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo antiguo se conservó en este dispositivo; si aún se puede leer, Recuperar datos antiguos en Ajustes añade de nuevo lo que contiene."
+          }
+        }
+      }
+    },
+    "The passphrase needs at least %lld characters.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña necesita al menos %lld caracteres."
+          }
+        }
+      }
+    },
+    "The passphrase this backup was sealed with.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña con la que se cifró esta copia."
+          }
+        }
+      }
+    },
+    "The purchase is waiting for approval.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compra está pendiente de aprobación."
+          }
+        }
+      }
+    },
+    "The sealed backup is damaged and can't be opened.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia cifrada está dañada y no se puede abrir."
+          }
+        }
+      }
+    },
+    "The week ahead": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La semana que viene"
+          }
+        }
+      }
+    },
+    "There was no %@ rate to convert your existing rates from. They're kept for %@, and other currencies count 1:1 in %@ until you enter rates below.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No había tipo de cambio de %@ desde el que convertir tus tipos actuales. Se conservan para %@, y las demás monedas cuentan 1:1 en %@ hasta que introduzcas tipos abajo."
+          }
+        }
+      }
+    },
+    "This Monthlio backup is damaged: %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia de seguridad de Monthlio está dañada: %@."
+          }
+        }
+      }
+    },
+    "This backup was made by a newer version of Monthlio (format %lld). Update the app to restore it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia la hizo una versión más reciente de Monthlio (formato %lld). Actualiza la app para restaurarla."
+          }
+        }
+      }
+    },
+    "This backup was sealed by a newer version of Monthlio. Update the app to open it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia la cifró una versión más reciente de Monthlio. Actualiza la app para abrirla."
+          }
+        }
+      }
+    },
+    "This category was deleted on another device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta categoría se eliminó en otro dispositivo."
+          }
+        }
+      }
+    },
+    "This device doesn't allow alternate icons.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no permite iconos alternativos."
+          }
+        }
+      }
+    },
+    "This device has no passcode, so Monthlio can't lock. Set a passcode in the Settings app, then turn the lock back on in Monthlio's Settings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene código, así que Monthlio no puede bloquearse. Configura un código en la app Ajustes y vuelve a activar el bloqueo en los Ajustes de Monthlio."
+          }
+        }
+      }
+    },
+    "This expense was deleted": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este gasto se eliminó"
+          }
+        }
+      }
+    },
+    "This expense was deleted on another device while you were editing it, so your changes can't be saved.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este gasto se eliminó en otro dispositivo mientras lo editabas, así que tus cambios no se pueden guardar."
+          }
+        }
+      }
+    },
+    "This file isn't a sealed backup.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no es una copia cifrada."
+          }
+        }
+      }
+    },
+    "This month comes to %@ across ^[%lld expense](inflect: true).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes suma %@ en ^[%lld gasto](inflect: true)."
+          }
+        }
+      }
+    },
+    "This setting stays on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ajuste se queda en este dispositivo."
+          }
+        }
+      }
+    },
+    "Tick expenses to see what cancelling them would save": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca gastos para ver cuánto ahorrarías al cancelarlos"
+          }
+        }
+      }
+    },
+    "Tick what you're thinking of cancelling.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca lo que estás pensando en cancelar."
+          }
+        }
+      }
+    },
+    "Tint": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tono"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        }
+      }
+    },
+    "Tomorrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mañana"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "Totals, charts, budgets and income are shown in the base currency. Rates you've entered are kept per base, so switching back restores them.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los totales, gráficos, presupuestos e ingresos se muestran en la moneda base. Los tipos que has introducido se guardan por moneda base, así que al volver se recuperan."
+          }
+        }
+      }
+    },
+    "Transport": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transporte"
+          }
+        }
+      }
+    },
+    "Trial": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba"
+          }
+        }
+      }
+    },
+    "Trial ends": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de la prueba"
+          }
+        }
+      }
+    },
+    "Trial ends %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba termina el %@"
+          }
+        }
+      }
+    },
+    "Trial ends · first charge": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de la prueba · primer cobro"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "Turn on iCloud sync": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar la sincronización con iCloud"
+          }
+        }
+      }
+    },
+    "Type %@ to confirm": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe %@ para confirmar"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        }
+      }
+    },
+    "Unlock Monthlio": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear Monthlio"
+          }
+        }
+      }
+    },
+    "Unlock for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear por %@"
+          }
+        }
+      }
+    },
+    "Unlock with %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con %@"
+          }
+        }
+      }
+    },
+    "Unlocked": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueado"
+          }
+        }
+      }
+    },
+    "Untick anything that isn't yours to keep.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desmarca lo que no quieras conservar."
+          }
+        }
+      }
+    },
+    "Until you add them, these amounts count 1:1 in your totals, budgets and history.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta que los añadas, estos importes cuentan 1:1 en tus totales, presupuestos e historial."
+          }
+        }
+      }
+    },
+    "Up %@ from %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube %@ desde %@"
+          }
+        }
+      }
+    },
+    "Up %@ from %@ · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube %@ desde %@ · %@"
+          }
+        }
+      }
+    },
+    "Upcoming": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos"
+          }
+        }
+      }
+    },
+    "Upcoming & Total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos y total"
+          }
+        }
+      }
+    },
+    "Upcoming Charges": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos cobros"
+          }
+        }
+      }
+    },
+    "Utilities": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suministros"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
+        }
+      }
+    },
+    "Weekly": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanal"
+          }
+        }
+      }
+    },
+    "What if…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Y si…?"
+          }
+        }
+      }
+    },
+    "What your expenses come to a month, in your base currency.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánto suman tus gastos al mes, en tu moneda base."
+          }
+        }
+      }
+    },
+    "Where does your money go?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Adónde va tu dinero?"
+          }
+        }
+      }
+    },
+    "Widget updates that failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones del widget que fallaron"
+          }
+        }
+      }
+    },
+    "With iCloud sync on, that happens on every device signed in to your iCloud. Restore on one device only and let the others sync.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la sincronización con iCloud activada, eso ocurre en todos los dispositivos con sesión en tu iCloud. Restaura solo en un dispositivo y deja que los demás se sincronicen."
+          }
+        }
+      }
+    },
+    "With iCloud sync on, the erase reaches every device signed in to your iCloud.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la sincronización con iCloud activada, el borrado llega a todos los dispositivos con sesión en tu iCloud."
+          }
+        }
+      }
+    },
+    "Yearly": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
+          }
+        }
+      }
+    },
+    "Yellow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amarillo"
+          }
+        }
+      }
+    },
+    "Your categories": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus categorías"
+          }
+        }
+      }
+    },
+    "Your categories join the built-in ones in the picker, on the dashboard, in budgets and in widgets. Deleting one moves its expenses back to the built-in category they were added under.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus categorías se unen a las integradas en el selector, en el resumen, en los presupuestos y en los widgets. Al eliminar una, sus gastos vuelven a la categoría integrada con la que se añadieron."
+          }
+        }
+      }
+    },
+    "Your data is untouched, but nothing you enter now will be kept.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos están intactos, pero nada de lo que introduzcas ahora se guardará."
+          }
+        }
+      }
+    },
+    "Your data stays on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos se quedan en este dispositivo."
+          }
+        }
+      }
+    },
+    "Your expenses may be waiting in iCloud. Turn on iCloud sync to bring them back to this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que tus gastos estén esperando en iCloud. Activa la sincronización con iCloud para traerlos de vuelta a este dispositivo."
+          }
+        }
+      }
+    },
+    "Your expenses sync privately through your iCloud account to your other devices.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus gastos se sincronizan de forma privada a través de tu cuenta de iCloud con tus otros dispositivos."
+          }
+        }
+      }
+    },
+    "Your expenses, budgets, exchange rates and history on every iPhone and iPad signed in to your Apple Account. A new phone picks up right where you left off.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus gastos, presupuestos, tipos de cambio e historial en todos los iPhone y iPad con sesión en tu cuenta de Apple. Un teléfono nuevo sigue justo donde lo dejaste."
+          }
+        }
+      }
+    },
+    "Your income, category budgets and history are numbers in the base currency. Convert them at 1 %@ = %@ %@, or keep the numbers as they are.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus ingresos, presupuestos por categoría e historial son cifras en la moneda base. Conviértelos a 1 %@ = %@ %@, o mantén las cifras como están."
+          }
+        }
+      }
+    },
+    "Your next charge and your true monthly cost; the large size lists the next 30 days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu próximo cobro y tu coste mensual real; el tamaño grande lista los próximos 30 días."
+          }
+        }
+      }
+    },
+    "Your recurring expenses cost %@ less than last %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus gastos recurrentes cuestan %@ menos que el %@ pasado."
+          }
+        }
+      }
+    },
+    "Your recurring expenses cost %@ more than last %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus gastos recurrentes cuestan %@ más que el %@ pasado."
+          }
+        }
+      }
+    },
+    "Your recurring expenses cost the same as last %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus gastos recurrentes cuestan lo mismo que el %@ pasado."
+          }
+        }
+      }
+    },
+    "^[%lld active expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld gasto activo](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld active expense](inflect: true) · an average day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld gasto activo](inflect: true) · un día medio"
+          }
+        }
+      }
+    },
+    "^[%lld active expense](inflect: true) · twelve months of today's total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld gasto activo](inflect: true) · doce meses del total de hoy"
+          }
+        }
+      }
+    },
+    "^[%lld charge](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld cobro](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld charge](inflect: true) across ^[%lld merchant](inflect: true).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld cobro](inflect: true) en ^[%lld comercio](inflect: true)."
+          }
+        }
+      }
+    },
+    "^[%lld charge](inflect: true) in the next seven days, %@: %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld cobro](inflect: true) en los próximos siete días, %@: %@."
+          }
+        }
+      }
+    },
+    "^[%lld charge](inflect: true) totalling %@, starting with %@ on %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld cobro](inflect: true) por un total de %@, empezando con %@ el %@."
+          }
+        }
+      }
+    },
+    "^[%lld charge](inflect: true), the last on %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld cobro](inflect: true), el último el %@"
+          }
+        }
+      }
+    },
+    "^[%lld duplicate row](inflect: true) will be skipped.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitidas por duplicadas: ^[%lld fila](inflect: true)."
+          }
+        }
+      }
+    },
+    "^[%lld expense](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld gasto](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld expense](inflect: true) already existed or couldn't be read.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya existentes o ilegibles: ^[%lld gasto](inflect: true)."
+          }
+        }
+      }
+    },
+    "^[%lld expense](inflect: true) will be added.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A añadir: ^[%lld gasto](inflect: true)."
+          }
+        }
+      }
+    },
+    "^[%lld more charge](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld cobro](inflect: true) más"
+          }
+        }
+      }
+    },
+    "^[%lld price increase](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld subida](inflect: true) de precio"
+          }
+        }
+      }
+    },
+    "^[%lld row](inflect: true) couldn't be read:": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld fila](inflect: true) sin leer:"
+          }
+        }
+      }
+    },
+    "^[%lld row](inflect: true) skipped: credits, refunds or no usable date or amount.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld fila omitida](inflect: true): abonos, reembolsos o sin fecha o importe válidos."
+          }
+        }
+      }
+    },
+    "and ^[%lld more row](inflect: true).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y ^[%lld fila](inflect: true) más."
+          }
+        }
+      }
+    },
+    "and ^[%lld more](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y %lld más"
+          }
+        }
+      }
+    },
+    "categories": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "categorías"
+          }
+        }
+      }
+    },
+    "category": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "categoría"
+          }
+        }
+      }
+    },
+    "day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "día"
+          }
+        }
+      }
+    },
+    "days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "días"
+          }
+        }
+      }
+    },
+    "iCloud couldn't be opened when Monthlio launched (%@), so this device is using its own copy of your data. Quit Monthlio from the app switcher and reopen it to try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir iCloud al iniciar Monthlio (%@), así que este dispositivo usa su propia copia de tus datos. Cierra Monthlio desde el selector de apps y vuelve a abrirlo para intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "iCloud sync": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización con iCloud"
+          }
+        }
+      }
+    },
+    "iCloud sync failed %@: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización con iCloud falló %@: %@"
+          }
+        }
+      }
+    },
+    "iCloud sync is already yours for free as an early supporter. Pro adds custom colors and CSV export, and supports the app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización con iCloud ya es tuya gratis por apoyar la app desde el principio. Pro añade colores personalizados y exportación a CSV, y apoya la app."
+          }
+        }
+      }
+    },
+    "iCloud sync is on. Quit Monthlio from the app switcher and reopen it to load your expenses.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización con iCloud está activada. Cierra Monthlio desde el selector de apps y vuelve a abrirlo para cargar tus gastos."
+          }
+        }
+      }
+    },
+    "iCloud sync, custom colors, icons and tints, CSV export and Family Sharing.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización con iCloud, colores personalizados, iconos y tonos, exportación a CSV y En familia."
+          }
+        }
+      }
+    },
+    "iOS wrote crash or hang reports for Monthlio. They stay on this device until you share or delete them; sharing one with support helps fix the cause.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS guardó informes de fallos o bloqueos de Monthlio. Se quedan en este dispositivo hasta que los compartas o elimines; compartir uno con soporte ayuda a corregir la causa."
+          }
+        }
+      }
+    },
+    "in ^[%lld day](inflect: true)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en ^[%lld día](inflect: true)"
+          }
+        }
+      }
+    },
+    "just now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ahora mismo"
+          }
+        }
+      }
+    },
+    "line %lld, %@;": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "línea %lld, %@;"
+          }
+        }
+      }
+    },
+    "near the cap": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cerca del límite"
+          }
+        }
+      }
+    },
+    "no network connection.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin conexión de red."
+          }
+        }
+      }
+    },
+    "over budget": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por encima del presupuesto"
+          }
+        }
+      }
+    },
+    "sign in to iCloud in the Settings app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inicia sesión en iCloud en la app Ajustes."
+          }
+        }
+      }
+    },
+    "some records couldn't be saved to iCloud. If this keeps happening after an update, the iCloud database may not be ready for this version yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "algunos registros no se pudieron guardar en iCloud. Si sigue pasando tras una actualización, puede que la base de datos de iCloud aún no esté lista para esta versión."
+          }
+        }
+      }
+    },
+    "the %@ field has the wrong form": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el campo %@ tiene un formato incorrecto"
+          }
+        }
+      }
+    },
+    "the %@ field is missing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falta el campo %@"
+          }
+        }
+      }
+    },
+    "the amount varies": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el importe varía"
+          }
+        }
+      }
+    },
+    "your iCloud account is temporarily unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu cuenta de iCloud no está disponible temporalmente."
+          }
+        }
+      }
+    },
+    "your iCloud storage is full.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu almacenamiento de iCloud está lleno."
+          }
+        }
+      }
+    },
+    "≈ %@ per month": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ al mes"
+          }
+        }
+      }
+    },
+    "≈ %@ per month. Add a %@ exchange rate in Settings to include it in totals accurately.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ al mes. Añade un tipo de cambio de %@ en Ajustes para incluirlo con precisión en los totales."
+          }
+        }
+      }
+    },
+    "≈ %@/mo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/mes"
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

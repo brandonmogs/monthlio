@@ -48,6 +48,17 @@ open(catalog, 'a').write('\n')
 print(f'{len(files)} stringsdata files, {len(keys)} keys, added {len(added)}, catalog now {len(strings)}')
 for k in added:
     print('  +', k)
+# A key without a value in one of the catalog's other languages: the
+# translation is written by hand in the catalog, and LocalizationTests
+# fails until every key has one.
+source = cat.get('sourceLanguage', 'en')
+languages = sorted({lang for entry in strings.values() for lang in entry.get('localizations', {}) if lang != source})
+for lang in languages:
+    untranslated = [k for k, entry in strings.items() if not entry.get('localizations', {}).get(lang, {}).get('stringUnit', {}).get('value')]
+    if untranslated:
+        print(f'{len(untranslated)} keys have no {lang} value yet (LocalizationTests fails until they do):')
+        for k in untranslated:
+            print('  ?', k)
 if stale:
     print('removed from the catalog (not in this build):' if prune else 'not seen in this build (kept; pass --prune to remove):')
     for k in stale:

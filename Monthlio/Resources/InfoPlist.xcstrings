@@ -1,18 +1,24 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "NSFaceIDUsageDescription" : {
-      "comment" : "Privacy - Face ID Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monthlio uses Face ID to keep your expenses private."
+  "sourceLanguage": "en",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "comment": "Privacy - Face ID Usage Description",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio uses Face ID to keep your expenses private."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthlio usa Face ID para mantener tus gastos en privado."
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

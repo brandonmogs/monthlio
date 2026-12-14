@@ -170,14 +170,24 @@ catalog would change, so a key added or dropped without it never reaches
 (`^[%lld expense](inflect: true)`), so translators add plural forms in the
 catalog rather than in code.
 
-The catalog is English-only by design for now. It exists so every
-user-facing string has one home, so the inflected plurals have somewhere to
-put their forms, and so a second language can be added in Xcode's catalog
-editor without touching code. The sync script adds a key as a bare entry
-(how Xcode stores a key whose English is the key itself) and does not keep
-Xcode's `extractionState`; that only matters once a language is added, when
-IDE builds take over marking stale keys. Until then, `--prune` drops the
-keys the code no longer uses.
+The catalog carries English (the keys themselves) and Spanish. A new
+string needs its Spanish value written into the catalog by hand, under the
+key's `localizations.es.stringUnit`; the sync script lists the keys that
+have none, and `LocalizationTests` fails until every key has one, with the
+same `%@`, `%lld` and `${…}` placeholders as the English. Spanish plurals
+use the same inflection markup (`^[%lld gasto](inflect: true)`), which
+Foundation's grammar engine handles for Spanish, so a plural that needs
+agreement is written as a noun phrase (`^[%lld gasto activo](inflect:
+true)`) and a verb is kept out of the inflected span. The Siri phrases
+live in `AppShortcuts.xcstrings` and the Face ID usage description in
+`InfoPlist.xcstrings`, both with their Spanish beside the English. The
+sync script adds a key as a bare entry (how Xcode stores a key whose
+English is the key itself) and does not keep Xcode's `extractionState`;
+`--prune` drops the keys the code no longer uses, Spanish included.
+
+The App Store listing (name, subtitle, description, keywords, screenshots)
+is localised separately in App Store Connect; the Spanish listing is not
+written yet.
 
 ## Checks
 

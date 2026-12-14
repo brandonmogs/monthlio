@@ -92,7 +92,7 @@ private struct ChargeRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            CategoryTile(category: content.isDiscreet ? .other : charge.categoryValue, color: tileColor, size: compact ? 22 : 26)
+            CategoryTile(color: tileColor ?? charge.categoryValue.color, symbol: content.isDiscreet ? ExpenseCategory.other.symbol : charge.symbolName, size: compact ? 22 : 26)
             VStack(alignment: .leading, spacing: 1) {
                 content.nameText(charge)
                     .font(compact ? .caption : .subheadline)

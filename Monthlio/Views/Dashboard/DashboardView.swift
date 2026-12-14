@@ -30,7 +30,7 @@ struct DashboardView: View {
                     DashboardContentView(
                         expenses: expenses,
                         income: settingsRows.first?.monthlyIncome ?? 0,
-                        budgets: budgets.byCategory,
+                        budgets: budgets.byKey,
                         snapshots: snapshots,
                         viewModel: viewModel,
                         onEdit: { editingExpense = $0 },

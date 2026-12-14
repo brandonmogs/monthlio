@@ -30,7 +30,7 @@ enum WidgetSnapshotWriter {
     /// it; tests await the task after advancing their clock.
     private(set) static var pending: (snapshot: WidgetSnapshot, task: Task<Void, Never>)?
 
-    nonisolated static func snapshot(expenses: [Expense], discreet: Bool, converter: CurrencyConverter, now: Date = .now, calendar: Calendar = .gregorianLocal) -> WidgetSnapshot {
+    nonisolated static func snapshot(expenses: [Expense], discreet: Bool, converter: CurrencyConverter, catalog: CategoryCatalog = .builtIn, now: Date = .now, calendar: Calendar = .gregorianLocal) -> WidgetSnapshot {
         let counted = ExpenseCalculator.counted(expenses, now: now, calendar: calendar)
         let total = ExpenseCalculator.monthlyTotal(expenses, converter: converter, now: now, calendar: calendar)
         // The same rule as the total: a subscription that starts next March
@@ -45,14 +45,18 @@ enum WidgetSnapshotWriter {
         let charges = UpcomingChargeCalculator
             .charges(for: expenses, from: now, days: WidgetSnapshot.chargeWindowDays, calendar: calendar)
             .map { charge in
-                WidgetSnapshot.Charge(
+                // A custom category's symbol and colour travel in the file:
+                // the widget can't read the category rows.
+                let custom = catalog.customStyle(for: charge.expense)
+                return WidgetSnapshot.Charge(
                     id: charge.id,
                     name: discreet ? "" : charge.expense.name,
                     amount: discreet ? "" : "\(charge.expense.amount)",
                     currencyCode: charge.expense.currencyCode,
                     date: charge.date,
                     category: discreet ? ExpenseCategory.other.rawValue : charge.expense.categoryRaw,
-                    colorHex: discreet ? nil : charge.expense.colorHex
+                    colorHex: discreet ? nil : charge.expense.colorHex ?? custom?.colorHex,
+                    symbol: discreet ? nil : custom?.symbol
                 )
             }
         return WidgetSnapshot(
@@ -73,8 +77,8 @@ enum WidgetSnapshotWriter {
     /// Computes the snapshot now (the models are read on the main actor)
     /// and writes it after `debounce` of quiet; an edit that follows
     /// replaces the pending snapshot and restarts the wait.
-    static func update(expenses: [Expense], discreet: Bool, converter: CurrencyConverter) {
-        let next = snapshot(expenses: expenses, discreet: discreet, converter: converter)
+    static func update(expenses: [Expense], discreet: Bool, converter: CurrencyConverter, catalog: CategoryCatalog = .builtIn) {
+        let next = snapshot(expenses: expenses, discreet: discreet, converter: converter, catalog: catalog)
         pending?.task.cancel()
         let task = Task { [clock] in
             try? await clock.sleep(for: debounce)

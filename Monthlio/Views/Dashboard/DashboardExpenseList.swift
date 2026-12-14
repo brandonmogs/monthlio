@@ -3,7 +3,7 @@ import SwiftUI
 /// Compact expense list under the legend. Filters to the selected category.
 struct DashboardExpenseList: View {
     let expenses: [Expense]
-    let selectedCategory: ExpenseCategory?
+    let selectedCategory: CategoryDisplay?
     let onEdit: (Expense) -> Void
     let onDelete: (Expense) -> Void
 

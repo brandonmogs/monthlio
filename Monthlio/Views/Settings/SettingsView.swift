@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Screens inside Settings that other views can open directly.
 enum SettingsDestination: Hashable {
+    case categories
     case budgets
     case currency
     case backups
@@ -37,7 +38,10 @@ struct SettingsView: View {
             Form {
                 ProSection { openPaywall(for: .pro) }
                 IncomeSection()
-                Section("Budgets & currency") {
+                Section("Categories, budgets & currency") {
+                    NavigationLink(value: SettingsDestination.categories) {
+                        Label("Categories", systemImage: "tag")
+                    }
                     NavigationLink(value: SettingsDestination.budgets) {
                         Label("Category budgets", systemImage: "gauge.with.dots.needle.33percent")
                     }
@@ -57,6 +61,7 @@ struct SettingsView: View {
             }
             .navigationDestination(for: SettingsDestination.self) { destination in
                 switch destination {
+                case .categories: CustomCategoriesView()
                 case .budgets: BudgetEditorView()
                 case .currency: CurrencySettingsView()
                 case .backups: AutomaticBackupsView()

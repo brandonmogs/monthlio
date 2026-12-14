@@ -3,9 +3,9 @@ import SwiftUI
 /// Tappable legend rows with optional budget progress per category.
 struct CategoryLegend: View {
     let slices: [CategorySlice]
-    var budgets: [ExpenseCategory: Decimal] = [:]
-    let selectedCategory: ExpenseCategory?
-    let onSelect: (ExpenseCategory) -> Void
+    var budgets: [CategoryKey: Decimal] = [:]
+    let selectedCategory: CategoryKey?
+    let onSelect: (CategoryKey) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,7 +44,7 @@ struct CategoryLegend: View {
             CategorySlice(category: .food, amount: 520, percentage: 0.2, count: 1),
             CategorySlice(category: .subscriptions, amount: 42, percentage: 0.2, count: 3),
         ],
-        budgets: [.food: 600, .subscriptions: 30],
+        budgets: [.builtIn(.food): 600, .builtIn(.subscriptions): 30],
         selectedCategory: nil,
         onSelect: { _ in }
     )

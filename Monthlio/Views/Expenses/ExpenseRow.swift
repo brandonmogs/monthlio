@@ -4,13 +4,14 @@ import SwiftUI
 /// the monthly equivalent when the cadence isn't already monthly.
 struct ExpenseRow: View {
     @Environment(CurrencyStore.self) private var currencyStore
+    @Environment(\.categoryCatalog) private var catalog
     let expense: Expense
     var showsCategory = true
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             if showsCategory {
-                CategoryTile(color: expense.displayColor, symbol: expense.category.symbol)
+                CategoryTile(color: catalog.color(of: expense), symbol: catalog.display(for: expense).symbol)
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -31,7 +32,7 @@ struct ExpenseRow: View {
                         Image(systemName: "bell.slash")
                             .accessibilityHidden(true)
                     }
-                    Text(ExpenseRowDetail.text(for: expense, showsCategory: showsCategory, canNotify: !notificationsBlocked))
+                    Text(ExpenseRowDetail.text(for: expense, showsCategory: showsCategory, canNotify: !notificationsBlocked, catalog: catalog))
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)

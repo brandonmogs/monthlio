@@ -22,7 +22,7 @@ enum ExpenseSort: String, CaseIterable, Identifiable {
 /// One group in the expense list. `category` is nil for flat sorts.
 struct ExpenseListSection: Identifiable {
     let id: String
-    let category: ExpenseCategory?
+    let category: CategoryDisplay?
     let expenses: [Expense]
     let monthlyTotal: Decimal
 }
@@ -59,13 +59,13 @@ final class ExpenseListViewModel {
             .sorted { ($0.oneTimeDate ?? $0.createdAt) > ($1.oneTimeDate ?? $1.createdAt) }
     }
 
-    func sections(from expenses: [Expense], converter: CurrencyConverter, now: Date = .now) -> [ExpenseListSection] {
-        let found = filtered(expenses)
+    func sections(from expenses: [Expense], converter: CurrencyConverter, catalog: CategoryCatalog = .builtIn, now: Date = .now) -> [ExpenseListSection] {
+        let found = filtered(expenses, catalog: catalog)
         // Past one-time purchases are listed apart, unless a search names them.
         let matching = isSearching ? found : found.filter { !Self.isEarlierOneTime($0, now: now) }
         switch sort {
         case .category:
-            return groupedByCategory(matching, converter: converter)
+            return groupedByCategory(matching, converter: converter, catalog: catalog)
         case .monthlyCost, .name, .newest:
             guard !matching.isEmpty else { return [] }
             return [ExpenseListSection(
@@ -77,14 +77,14 @@ final class ExpenseListViewModel {
         }
     }
 
-    private func filtered(_ expenses: [Expense]) -> [Expense] {
+    private func filtered(_ expenses: [Expense], catalog: CategoryCatalog) -> [Expense] {
         let query = trimmedQuery
         guard !query.isEmpty else { return expenses }
         // Case and diacritics folded, as Finder and Mail search: "cafe"
         // finds Café. The case-only fold missed it.
         return expenses.filter {
             $0.name.localizedStandardContains(query)
-                || $0.category.title.localizedStandardContains(query)
+                || catalog.display(for: $0).title.localizedStandardContains(query)
                 || ($0.notes?.localizedStandardContains(query) ?? false)
         }
     }
@@ -101,12 +101,12 @@ final class ExpenseListViewModel {
     }
 
     /// Sections sort by their active monthly total descending; rows by monthly cost.
-    private func groupedByCategory(_ expenses: [Expense], converter: CurrencyConverter) -> [ExpenseListSection] {
-        Dictionary(grouping: expenses, by: \.category)
-            .map { category, items in
+    private func groupedByCategory(_ expenses: [Expense], converter: CurrencyConverter, catalog: CategoryCatalog) -> [ExpenseListSection] {
+        Dictionary(grouping: expenses) { catalog.key(for: $0) }
+            .map { key, items in
                 ExpenseListSection(
-                    id: category.rawValue,
-                    category: category,
+                    id: key.rawValue,
+                    category: catalog.display(for: key),
                     expenses: sorted(items, converter: converter),
                     monthlyTotal: ExpenseCalculator.monthlyTotal(items, converter: converter)
                 )

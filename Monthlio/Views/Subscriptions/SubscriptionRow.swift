@@ -5,6 +5,7 @@ import SwiftUI
 struct SubscriptionRow: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(CurrencyStore.self) private var currencyStore
+    @Environment(\.categoryCatalog) private var catalog
     @Bindable var expense: Expense
     let onEdit: () -> Void
 
@@ -12,7 +13,7 @@ struct SubscriptionRow: View {
         HStack(spacing: 12) {
             Button(action: onEdit) {
                 HStack(spacing: 12) {
-                    CategoryTile(color: expense.displayColor, symbol: expense.category.symbol)
+                    CategoryTile(color: catalog.color(of: expense), symbol: catalog.display(for: expense).symbol)
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {

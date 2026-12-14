@@ -7,6 +7,8 @@ struct ImportedExpense: Equatable {
     var amount: Decimal
     var currencyCode: String
     var category: ExpenseCategory
+    /// A category of the user's own whose name the category column held.
+    var customCategoryID: UUID?
     var cadence: Cadence
     var dueDay: Int?
     var isActive: Bool
@@ -56,7 +58,11 @@ enum CSVImporter {
 
     // MARK: Preview
 
-    static func preview(_ text: String, baseCurrency: String, existing: [Expense] = []) throws -> CSVImportPreview {
+    /// `categories` are the user's own: a category cell naming one of
+    /// them (as Monthlio's own export writes) is matched before the
+    /// built-in names and aliases.
+    static func preview(_ text: String, baseCurrency: String, existing: [Expense] = [], categories: [CategoryCatalog.Entry] = []) throws -> CSVImportPreview {
+        let customByName = Dictionary(categories.map { (normalize($0.name), $0.id) }, uniquingKeysWith: { first, _ in first })
         let rows = CSVParser.parseRows(text, delimiter: CSVParser.sniffDelimiter(text)).filter { row in row.fields.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty } }
         guard !rows.isEmpty else { throw CSVImportError.empty }
 
@@ -99,7 +105,8 @@ enum CSVImporter {
 
             var currency = cell(.currency).flatMap(parseCurrency) ?? parsedAmount.currency ?? baseCurrency
             var cadence = cell(.cadence).flatMap(parseCadence)
-            var category = cell(.category).flatMap(parseCategory)
+            let customCategoryID = cell(.category).flatMap { customByName[normalize($0)] }
+            var category = customCategoryID == nil ? cell(.category).flatMap(parseCategory) : nil
             var dueDay = cell(.dueDay).flatMap(parseDueDay)
             // "Next payment 2026-10-15" is a full date: it anchors a recurring
             // schedule and is the charge date of a one-time expense.
@@ -135,6 +142,7 @@ enum CSVImporter {
                 amount: amount,
                 currencyCode: currency,
                 category: category ?? .other,
+                customCategoryID: customCategoryID,
                 cadence: resolvedCadence,
                 dueDay: resolvedCadence == .oneTime ? nil : dueDay,
                 isActive: cell(.active).flatMap(parseActive) ?? true,
@@ -163,7 +171,8 @@ enum CSVImporter {
                 isActive: item.isActive,
                 notes: item.notes,
                 createdAt: item.createdAt ?? .now,
-                colorHex: item.colorHex
+                colorHex: item.colorHex,
+                customCategoryID: item.customCategoryID
             ))
         }
         try context.save()

@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 struct DataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(CurrencyStore.self) private var currencyStore
+    @Environment(\.categoryCatalog) private var catalog
     @Environment(ProStore.self) private var pro
     @Environment(LaunchState.self) private var launch
     @Environment(DeletedExpenseBuffer.self) private var deleted
@@ -47,7 +48,8 @@ struct DataSection: View {
                         fileName: "monthlio-expenses.csv",
                         container: modelContext.container,
                         ids: expenses.map(\.persistentModelID),
-                        converter: currencyStore.converter
+                        converter: currencyStore.converter,
+                        catalog: catalog
                     ),
                     preview: SharePreview("Monthlio expenses", image: Image(systemName: "tablecells"))
                 ) {
@@ -307,7 +309,7 @@ struct DataSection: View {
             return
         }
         do {
-            pendingImport = try CSVImporter.preview(text, baseCurrency: currencyStore.baseCode, existing: expenses)
+            pendingImport = try CSVImporter.preview(text, baseCurrency: currencyStore.baseCode, existing: expenses, categories: catalog.ordered)
         } catch {
             notice = DataNotice(title: String(localized: "Couldn't import"), message: Text(error.localizedDescription))
         }

@@ -17,6 +17,10 @@ enum RowCommit {
     }
 
     static func budget(cap value: Decimal?, category: ExpenseCategory, rows: [CategoryBudget], in context: ModelContext) throws -> Outcome {
+        try budget(cap: value, key: .builtIn(category), rows: rows, in: context)
+    }
+
+    static func budget(cap value: Decimal?, key: CategoryKey, rows: [CategoryBudget], in context: ModelContext) throws -> Outcome {
         guard MoneyLimits.isValidOrZero(value) else { return .invalid }
         let primary = rows.primary
         let target: Decimal? = (value ?? 0) > 0 ? value : nil
@@ -25,7 +29,7 @@ enum RowCommit {
             if let primary {
                 primary.cap = target
             } else {
-                context.insert(CategoryBudget(category: category, cap: target))
+                context.insert(CategoryBudget(key: key, cap: target))
             }
         }
         for row in rows where target == nil || row !== primary {

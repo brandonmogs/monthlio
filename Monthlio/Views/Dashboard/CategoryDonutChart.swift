@@ -6,7 +6,7 @@ import SwiftUI
 /// to a category and resets the binding.
 struct CategoryDonutChart: View {
     let slices: [CategorySlice]
-    let selectedCategory: ExpenseCategory?
+    let selectedCategory: CategoryKey?
     @Binding var selectedAngle: Double?
 
     var body: some View {
@@ -18,9 +18,9 @@ struct CategoryDonutChart: View {
                 angularInset: 1.5
             )
             .cornerRadius(5)
-            .foregroundStyle(slice.category.color)
+            .foregroundStyle(slice.display.color)
             .opacity(opacity(for: slice))
-            .accessibilityLabel(slice.category.title)
+            .accessibilityLabel(slice.display.title)
             .accessibilityValue(slice.amount.roundedForBase.currencyString)
         }
         .chartAngleSelection(value: $selectedAngle)
@@ -41,9 +41,9 @@ struct CategoryDonutChart: View {
     private var centerLabel: some View {
         VStack(spacing: 2) {
             if let selected = slices.first(where: { $0.category == selectedCategory }) {
-                Image(systemName: selected.category.symbol)
+                Image(systemName: selected.display.symbol)
                     .font(.title2)
-                    .foregroundStyle(selected.category.color)
+                    .foregroundStyle(selected.display.color)
                 Text(selected.percentage.formatted(.percent.precision(.fractionLength(0))))
                     .font(.title3.weight(.semibold))
                     .contentTransition(.numericText())
@@ -79,7 +79,7 @@ struct CategoryDonutChart: View {
             CategorySlice(category: .food, amount: 520, percentage: 0.2, count: 1),
             CategorySlice(category: .subscriptions, amount: 500, percentage: 0.2, count: 3),
         ],
-        selectedCategory: .food,
+        selectedCategory: .builtIn(.food),
         selectedAngle: .constant(nil)
     )
     .frame(height: 240)

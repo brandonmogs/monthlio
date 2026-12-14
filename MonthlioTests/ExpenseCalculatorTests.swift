@@ -59,7 +59,7 @@ final class ExpenseCalculatorTests: XCTestCase {
         XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2026, 8, 31), calendar: calendar), 100)
 
         let october = ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: day(2026, 10, 5), calendar: calendar)
-        XCTAssertEqual(october.map(\.category), [.housing])
+        XCTAssertEqual(october.map(\.category), [.builtIn(.housing)])
     }
 
     func testOneTimeWithoutChargeDateUsesCreatedAt() {
@@ -92,7 +92,7 @@ final class ExpenseCalculatorTests: XCTestCase {
 
         XCTAssertEqual(ExpenseCalculator.counted(expenses, now: december, calendar: calendar).map(\.amount), [1500, 15, 1200], "the gym and the new policy have not started; Netflix and the running policy renew")
         XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: december, calendar: calendar), 1615)
-        XCTAssertEqual(ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: december, calendar: calendar).map(\.category), [.housing, .insurance, .subscriptions])
+        XCTAssertEqual(ExpenseCalculator.categoryBreakdown(expenses, converter: usd, now: december, calendar: calendar).map(\.category), [.builtIn(.housing), .builtIn(.insurance), .builtIn(.subscriptions)])
         XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 1, 20), calendar: calendar), 1615, "January is still more than a month before the gym's first payment")
         XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2027, 2, 20), calendar: calendar), 1855, "a period before their first payments the gym and the new policy join")
         XCTAssertEqual(ExpenseCalculator.monthlyTotal(expenses, converter: usd, now: day(2028, 6, 1), calendar: calendar), 1855, "a start in the past changes nothing")
@@ -140,7 +140,7 @@ final class ExpenseCalculatorTests: XCTestCase {
         ]
         let breakdown = ExpenseCalculator.categoryBreakdown(expenses, converter: usd)
 
-        XCTAssertEqual(breakdown.map(\.category), [.housing, .insurance, .subscriptions])
+        XCTAssertEqual(breakdown.map(\.category), [.builtIn(.housing), .builtIn(.insurance), .builtIn(.subscriptions)])
         XCTAssertEqual(breakdown.map(\.amount), [1000, 50, 25])
         XCTAssertEqual(breakdown.map(\.count), [1, 1, 2])
     }
@@ -165,6 +165,6 @@ final class ExpenseCalculatorTests: XCTestCase {
             TestExpense(amount: 40, cadence: .monthly, category: .health),
         ]
         let breakdown = ExpenseCalculator.categoryBreakdown(expenses, converter: usd)
-        XCTAssertEqual(breakdown.map(\.category), [.health])
+        XCTAssertEqual(breakdown.map(\.category), [.builtIn(.health)])
     }
 }

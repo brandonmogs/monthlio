@@ -7,12 +7,17 @@ protocol ExpenseCosting {
     var currencyCode: String { get }
     var cadence: Cadence { get }
     var category: ExpenseCategory { get }
+    /// A category of the user's own, by id; `CategoryCatalog` resolves it.
+    var customCategoryID: UUID? { get }
     var isActive: Bool { get }
     var createdAt: Date { get }
     var chargeDate: Date? { get }
 }
 
 extension ExpenseCosting {
+    /// Only `Expense` carries one; a test's plain struct never does.
+    var customCategoryID: UUID? { nil }
+
     /// True monthly cost after cadence normalization, in the expense's own currency.
     var monthlyEquivalent: Decimal {
         cadence.monthlyEquivalent(of: amount)
@@ -56,13 +61,29 @@ extension ExpenseCosting {
 
 /// One wedge of the category donut.
 struct CategorySlice: Identifiable, Equatable {
-    let category: ExpenseCategory
+    let category: CategoryKey
+    /// The title, symbol and colour the wedge, its legend row and the
+    /// headline draw.
+    let display: CategoryDisplay
     let amount: Decimal
     /// Share of the monthly total, 0...1.
     let percentage: Double
     let count: Int
 
-    var id: ExpenseCategory { category }
+    init(category: CategoryKey, display: CategoryDisplay, amount: Decimal, percentage: Double, count: Int) {
+        self.category = category
+        self.display = display
+        self.amount = amount
+        self.percentage = percentage
+        self.count = count
+    }
+
+    /// A built-in category's wedge.
+    init(category: ExpenseCategory, amount: Decimal, percentage: Double, count: Int) {
+        self.init(category: .builtIn(category), display: CategoryDisplay(category), amount: amount, percentage: percentage, count: count)
+    }
+
+    var id: CategoryKey { category }
     var amountDouble: Double { amount.doubleValue }
 }
 
@@ -90,17 +111,20 @@ enum ExpenseCalculator {
 
     /// Spend per category for the month containing `now`, in the base
     /// currency, sorted descending. Categories with zero spend are omitted.
-    static func categoryBreakdown<E: ExpenseCosting>(_ expenses: [E], converter: CurrencyConverter, now: Date = .now, calendar: Calendar = .gregorianLocal) -> [CategorySlice] {
+    /// An expense in one of the user's own categories counts under it
+    /// while `catalog` knows it, else under its built-in category.
+    static func categoryBreakdown<E: ExpenseCosting>(_ expenses: [E], converter: CurrencyConverter, catalog: CategoryCatalog = .builtIn, now: Date = .now, calendar: Calendar = .gregorianLocal) -> [CategorySlice] {
         let active = counted(expenses, now: now, calendar: calendar)
         let total = monthlyTotal(active, converter: converter, now: now, calendar: calendar)
-        let grouped = Dictionary(grouping: active, by: \.category)
+        let grouped = Dictionary(grouping: active) { catalog.key(for: $0) }
 
         return grouped
-            .map { category, items in
+            .map { key, items in
                 let amount = items.reduce(Decimal.zero) { $0 + converter.monthlyCostInBase(of: $1) }
                 let share = total > 0 ? (amount / total).doubleValue : 0
                 return CategorySlice(
-                    category: category,
+                    category: key,
+                    display: catalog.display(for: key),
                     amount: amount,
                     percentage: share,
                     count: items.count
@@ -109,7 +133,7 @@ enum ExpenseCalculator {
             .filter { $0.amount > 0 }
             .sorted { lhs, rhs in
                 if lhs.amount != rhs.amount { return lhs.amount > rhs.amount }
-                return lhs.category.title < rhs.category.title
+                return lhs.display.title < rhs.display.title
             }
     }
 }

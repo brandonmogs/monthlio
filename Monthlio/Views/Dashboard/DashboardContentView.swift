@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardContentView: View {
     let expenses: [Expense]
     let income: Decimal
-    let budgets: [ExpenseCategory: Decimal]
+    let budgets: [CategoryKey: Decimal]
     let snapshots: [MonthSnapshot]
     @Bindable var viewModel: DashboardViewModel
     let onEdit: (Expense) -> Void
@@ -14,9 +14,10 @@ struct DashboardContentView: View {
     /// Opens Settings on the Currency screen, from the missing-rates banner.
     var onOpenCurrency: () -> Void = {}
     @Environment(CurrencyStore.self) private var currencyStore
+    @Environment(\.categoryCatalog) private var catalog
 
     var body: some View {
-        let summary = viewModel.summary(for: expenses, converter: currencyStore.converter)
+        let summary = viewModel.summary(for: expenses, converter: currencyStore.converter, catalog: catalog)
         let delta = SnapshotService.delta(currentTotal: summary.total, snapshots: snapshots, base: currencyStore.baseCode)
         let history = SnapshotService.history(from: snapshots, months: 12, base: currencyStore.baseCode)
         let missingRates = ExpenseCalculator.missingRateCodes(expenses, converter: currencyStore.converter)
@@ -58,8 +59,8 @@ struct DashboardContentView: View {
                 }
 
                 DashboardExpenseList(
-                    expenses: viewModel.visibleExpenses(from: expenses, converter: currencyStore.converter),
-                    selectedCategory: viewModel.selectedCategory,
+                    expenses: viewModel.visibleExpenses(from: expenses, converter: currencyStore.converter, catalog: catalog),
+                    selectedCategory: selectedSlice(in: summary)?.display,
                     onEdit: onEdit,
                     onDelete: onDelete
                 )

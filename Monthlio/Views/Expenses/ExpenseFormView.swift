@@ -8,6 +8,7 @@ struct ExpenseFormView: View {
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(ProStore.self) private var pro
     @Environment(DeletedExpenseBuffer.self) private var deleted
+    @Environment(\.categoryCatalog) private var catalog
 
     @State private var viewModel: ExpenseFormViewModel
     @State private var showingDeleteConfirmation = false
@@ -60,6 +61,12 @@ struct ExpenseFormView: View {
             .onAppear {
                 if !viewModel.isEditing { focusedField = .name }
                 codesInUse = Expense.currencyCodesInUse(in: modelContext, base: currencyStore.baseCode)
+                viewModel.reconcileCategory(with: catalog)
+            }
+            // The category was deleted on the Categories screen while
+            // this sheet was open: the picker shows the built-in one.
+            .onChange(of: catalog) { _, catalog in
+                viewModel.reconcileCategory(with: catalog)
             }
             .onChange(of: viewModel.reminderEnabled) { _, enabled in
                 guard enabled else { notificationsDenied = false; return }
@@ -116,15 +123,37 @@ struct ExpenseFormView: View {
 
             CurrencyPicker("Currency", selection: $viewModel.currencyCode, inUse: codesInUse)
 
-            Picker("Category", selection: $viewModel.category) {
-                ForEach(ExpenseCategory.allCases) { category in
-                    Label(category.title, systemImage: category.symbol).tag(category)
+            Picker("Category", selection: $viewModel.categoryKey) {
+                if !catalog.isEmpty {
+                    Section("Your categories") {
+                        ForEach(catalog.customDisplays) { category in
+                            Label(category.title, systemImage: category.symbol).tag(category.key)
+                        }
+                    }
+                    Section("Built in") {
+                        builtInCategories
+                    }
+                } else {
+                    builtInCategories
                 }
             }
+
+            NavigationLink {
+                CustomCategoriesView()
+            } label: {
+                Label("Custom categories", systemImage: "tag")
+            }
+            .accessibilityIdentifier("expense-categories")
         } footer: {
             if let error = viewModel.amountError {
                 Text(error).foregroundStyle(.red)
             }
+        }
+    }
+
+    private var builtInCategories: some View {
+        ForEach(ExpenseCategory.allCases) { category in
+            Label(category.title, systemImage: category.symbol).tag(CategoryKey.builtIn(category))
         }
     }
 
@@ -224,7 +253,7 @@ struct ExpenseFormView: View {
     private var colorSection: some View {
         Section {
             if pro.isEntitled {
-                ExpenseColorPicker(selection: $viewModel.colorHex, fallback: viewModel.category.color)
+                ExpenseColorPicker(selection: $viewModel.colorHex, fallback: catalog.display(for: viewModel.categoryKey).color)
             } else {
                 ProLockedRow(title: "Color", systemImage: "paintpalette") {
                     showingPaywall = true

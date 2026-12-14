@@ -122,15 +122,16 @@ struct UpcomingView: View {
 }
 
 private struct UpcomingChargeRow: View {
+    @Environment(\.categoryCatalog) private var catalog
     let charge: UpcomingCharge
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryTile(color: charge.expense.displayColor, symbol: charge.expense.category.symbol)
+            CategoryTile(color: catalog.color(of: charge.expense), symbol: catalog.display(for: charge.expense).symbol)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(charge.expense.name)
-                Text(charge.expense.cadence == .oneTime ? String(localized: "One-time") : charge.expense.category.title)
+                Text(charge.expense.cadence == .oneTime ? String(localized: "One-time") : catalog.display(for: charge.expense).title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

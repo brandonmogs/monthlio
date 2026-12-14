@@ -78,7 +78,7 @@ final class ExpenseListViewModelTests: XCTestCase {
     func testCategorySortGroupsBySectionTotalDescending() {
         let model = ExpenseListViewModel()
         let sections = model.sections(from: sampleExpenses(), converter: converter)
-        XCTAssertEqual(sections.map(\.category), [.housing, .insurance, .health])
+        XCTAssertEqual(sections.map { $0.category?.key }, [.builtIn(.housing), .builtIn(.insurance), .builtIn(.health)])
         XCTAssertEqual(sections.map(\.id), [ExpenseCategory.housing.rawValue, ExpenseCategory.insurance.rawValue, ExpenseCategory.health.rawValue])
         XCTAssertEqual(sections.map(\.monthlyTotal), [1500, 70, 45])
     }

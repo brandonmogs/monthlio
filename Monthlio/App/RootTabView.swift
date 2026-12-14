@@ -52,6 +52,7 @@ struct RootTabView: View {
             .motionAnimation(.snappy, value: deleted.pending)
             .environment(currencyStore)
             .environment(deleted)
+            .environment(\.categoryCatalog, catalog)
             // The shield window covers the screen, but assistive tech and
             // keyboard focus can still reach views underneath it.
             .accessibilityHidden(lock.isLocked)
@@ -199,6 +200,9 @@ struct RootTabView: View {
         }
     }
 
+    /// The user's own categories, as every row and picker resolves them.
+    private var catalog: CategoryCatalog { CategoryCatalog(customCategories) }
+
     private var rowCounts: String {
         "\(expenses.count)|\(settingsRows.count)|\(budgets.count)|\(snapshots.count)|\(rates.count)|\(customCategories.count)|\(priceChanges.count)"
     }
@@ -236,6 +240,13 @@ struct RootTabView: View {
             hasher.combine(expense.name)
             hasher.combine(expense.colorHex)
             hasher.combine(expense.reminderDate)
+            hasher.combine(expense.customCategoryID)
+        }
+        // A renamed or recoloured custom category changes the widget too.
+        for category in customCategories {
+            hasher.combine(category.id)
+            hasher.combine(category.symbol)
+            hasher.combine(category.colorHex)
         }
         return hasher.finalize()
     }
@@ -262,7 +273,7 @@ struct RootTabView: View {
         }
         // With the lock on, widgets and reminders hide names and amounts.
         let discreet = lock.isEnabled
-        WidgetSnapshotWriter.update(expenses: expenses, discreet: discreet, converter: converter)
+        WidgetSnapshotWriter.update(expenses: expenses, discreet: discreet, converter: converter, catalog: catalog)
         // A reminder set on another device arrives by sync and never asked
         // this device for the permission; ask once, the first time one is seen.
         if expenses.contains(where: { $0.isActive && $0.reminderDate != nil }) {

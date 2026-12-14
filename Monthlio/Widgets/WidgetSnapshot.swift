@@ -25,10 +25,16 @@ struct WidgetSnapshot: Codable, Equatable {
         var category: String
         /// A Pro user's custom color, "#RRGGBB"; nil means the category color.
         var colorHex: String?
+        /// The symbol of a category of the user's own; nil means the
+        /// built-in category's. Absent in files from before custom categories.
+        var symbol: String?
 
         var color: Color? {
             colorHex.flatMap { Color(hex: $0) }
         }
+
+        /// What the tile draws: the custom category's symbol, else the built-in's.
+        var symbolName: String { symbol ?? categoryValue.symbol }
 
         var amountValue: Decimal {
             Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX")) ?? 0

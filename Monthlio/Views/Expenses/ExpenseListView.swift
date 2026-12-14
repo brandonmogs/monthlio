@@ -7,6 +7,7 @@ struct ExpenseListView: View {
     @Query(sort: \Expense.createdAt) private var expenses: [Expense]
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(DeletedExpenseBuffer.self) private var deleted
+    @Environment(\.categoryCatalog) private var catalog
 
     @State private var viewModel = ExpenseListViewModel()
     @State private var showingAddSheet = false
@@ -54,7 +55,7 @@ struct ExpenseListView: View {
     }
 
     private var expenseList: some View {
-        let sections = viewModel.sections(from: expenses, converter: currencyStore.converter)
+        let sections = viewModel.sections(from: expenses, converter: currencyStore.converter, catalog: catalog)
         let earlier = viewModel.earlierOneTime(from: expenses)
 
         return List {
@@ -144,7 +145,7 @@ struct ExpenseListView: View {
 }
 
 private struct CategorySectionHeader: View {
-    let category: ExpenseCategory
+    let category: CategoryDisplay
     let monthlyTotal: Decimal
 
     var body: some View {

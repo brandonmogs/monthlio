@@ -36,7 +36,7 @@ struct MonthlyTotalHeader: View {
     }
 
     private var headline: String {
-        selectedSlice?.category.title ?? String(localized: "Per month")
+        selectedSlice?.display.title ?? String(localized: "Per month")
     }
 
     private var amount: Decimal {

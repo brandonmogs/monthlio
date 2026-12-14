@@ -13,7 +13,26 @@ final class ExpenseFormViewModel {
     /// can say why Save is off.
     var amountUnreadable = false
     var currencyCode: String
+    /// The built-in category: the one chosen, or the one kept underneath
+    /// a custom one for a device that doesn't have it.
     var category: ExpenseCategory
+    /// A category of the user's own, when one is chosen.
+    var customCategoryID: UUID?
+    /// What the picker binds to: the custom category while one is chosen,
+    /// else the built-in one. Picking a built-in category drops the
+    /// custom one; picking a custom category keeps the built-in underneath.
+    var categoryKey: CategoryKey {
+        get { customCategoryID.map { .custom($0) } ?? .builtIn(category) }
+        set {
+            switch newValue {
+            case .builtIn(let builtIn):
+                category = builtIn
+                customCategoryID = nil
+            case .custom(let id):
+                customCategoryID = id
+            }
+        }
+    }
     var cadence: Cadence
     var hasDueDay: Bool
     var dueDay: Int
@@ -68,6 +87,7 @@ final class ExpenseFormViewModel {
         amount = expense?.amount
         currencyCode = expense?.currencyCode ?? CurrencyFormat.baseCode
         category = expense?.category ?? .subscriptions
+        customCategoryID = expense?.customCategoryID
         cadence = expense?.cadence ?? .monthly
         // Charge dates are stored as civil days; the form works in the
         // device's calendar (`ChargeDay`).
@@ -130,6 +150,13 @@ final class ExpenseFormViewModel {
             return calendar.date(byAdding: .hour, value: 1, to: thisHour) ?? now
         }
         return atReminderHour(calendar.date(byAdding: .day, value: 1, to: now) ?? now)
+    }
+
+    /// A custom category the catalog no longer has (deleted on another
+    /// device, or on the Categories screen under this sheet) falls back to
+    /// the built-in one, as every row shows it.
+    func reconcileCategory(with catalog: CategoryCatalog) {
+        if let id = customCategoryID, !catalog.contains(id) { customCategoryID = nil }
     }
 
     /// Called when the user picks a date, so a later cadence change keeps it.
@@ -276,6 +303,7 @@ final class ExpenseFormViewModel {
             }
             existing.currencyCode = currencyCode
             existing.category = category
+            existing.customCategoryID = customCategoryID
             existing.cadence = cadence
             existing.dueDay = resolvedDueDay
             existing.chargeDate = storedChargeDate
@@ -305,7 +333,8 @@ final class ExpenseFormViewModel {
                 isActive: isActive,
                 notes: trimmedNotes.isEmpty ? nil : trimmedNotes,
                 colorHex: colorHex,
-                reminderDate: storedReminderDate
+                reminderDate: storedReminderDate,
+                customCategoryID: customCategoryID
             )
             context.insert(expense)
         }

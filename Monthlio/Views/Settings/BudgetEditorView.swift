@@ -1,27 +1,42 @@
 import SwiftData
 import SwiftUI
 
-/// One row per category with an optional monthly cap.
+/// One row per category, the user's own first, with an optional monthly cap.
 struct BudgetEditorView: View {
     @Query private var budgets: [CategoryBudget]
     @Query private var expenses: [Expense]
     @Environment(CurrencyStore.self) private var currencyStore
+    @Environment(\.categoryCatalog) private var catalog
 
     var body: some View {
         let spending = Dictionary(
-            uniqueKeysWithValues: ExpenseCalculator.categoryBreakdown(expenses, converter: currencyStore.converter)
+            uniqueKeysWithValues: ExpenseCalculator.categoryBreakdown(expenses, converter: currencyStore.converter, catalog: catalog)
                 .map { ($0.category, $0.amount) }
         )
 
         List {
+            if !catalog.isEmpty {
+                Section("Your categories") {
+                    ForEach(catalog.customDisplays) { category in
+                        BudgetRow(
+                            category: category,
+                            rows: budgets.filter { $0.key == category.key },
+                            spent: spending[category.key] ?? 0
+                        )
+                    }
+                }
+            }
             Section {
-                ForEach(ExpenseCategory.allCases) { category in
+                ForEach(ExpenseCategory.allCases) { builtIn in
+                    let category = CategoryDisplay(builtIn)
                     BudgetRow(
                         category: category,
-                        rows: budgets.filter { $0.category == category },
-                        spent: spending[category] ?? 0
+                        rows: budgets.filter { $0.key == category.key },
+                        spent: spending[category.key] ?? 0
                     )
                 }
+            } header: {
+                if !catalog.isEmpty { Text("Built in") }
             } footer: {
                 Text("Leave a category blank for no budget. Budgets compare against monthly-equivalent spending.")
             }
@@ -41,14 +56,14 @@ struct BudgetEditorView: View {
 /// screen.
 private struct BudgetRow: View {
     @Environment(\.modelContext) private var modelContext
-    let category: ExpenseCategory
+    let category: CategoryDisplay
     let rows: [CategoryBudget]
     let spent: Decimal
 
     @State private var draft: FieldDraft<Decimal?>
     @FocusState private var isFocused: Bool
 
-    init(category: ExpenseCategory, rows: [CategoryBudget], spent: Decimal) {
+    init(category: CategoryDisplay, rows: [CategoryBudget], spent: Decimal) {
         self.category = category
         self.rows = rows
         self.spent = spent
@@ -63,7 +78,7 @@ private struct BudgetRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryTile(category: category)
+            CategoryTile(color: category.color, symbol: category.symbol)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.title)
@@ -110,7 +125,7 @@ private struct BudgetRow: View {
     private func commit() {
         guard draft.isEdited else { return }
         do {
-            if try RowCommit.budget(cap: draft.value, category: category, rows: rows, in: modelContext) == .invalid {
+            if try RowCommit.budget(cap: draft.value, key: category.key, rows: rows, in: modelContext) == .invalid {
                 draft.reset(to: budget?.cap)
                 Haptics.warning()
             } else {

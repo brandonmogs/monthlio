@@ -16,10 +16,11 @@ enum ExpenseRowDetail {
     /// `canNotify` is whether this device may deliver the expense's
     /// reminder; when it can't, the line says so instead of promising a
     /// date.
-    static func text(for expense: Expense, showsCategory: Bool, canNotify: Bool = true, now: Date = .now, calendar: Calendar = .gregorianLocal) -> String {
-        let fingerprint = fingerprint(of: expense, showsCategory: showsCategory, canNotify: canNotify, now: now, calendar: calendar)
+    static func text(for expense: Expense, showsCategory: Bool, canNotify: Bool = true, catalog: CategoryCatalog = .builtIn, now: Date = .now, calendar: Calendar = .gregorianLocal) -> String {
+        let title = showsCategory ? catalog.display(for: expense).title : ""
+        let fingerprint = fingerprint(of: expense, title: title, canNotify: canNotify, now: now, calendar: calendar)
         if let entry = cache[expense.id], entry.fingerprint == fingerprint { return entry.text }
-        let text = build(for: expense, showsCategory: showsCategory, canNotify: canNotify, now: now, calendar: calendar)
+        let text = build(for: expense, showsCategory: showsCategory, canNotify: canNotify, catalog: catalog, now: now, calendar: calendar)
         // Deleted expenses leave their entry behind; a session never shows
         // this many, so the cap only guards against a runaway.
         if cache.count >= 2_000 { cache.removeAll() }
@@ -33,12 +34,12 @@ enum ExpenseRowDetail {
     }
 
     /// Everything `build` reads, and the day, since "Next" and "Notifies"
-    /// move with it.
-    private static func fingerprint(of expense: Expense, showsCategory: Bool, canNotify: Bool, now: Date, calendar: Calendar) -> Int {
+    /// move with it. `title` is the category line, or empty when it is
+    /// not shown: a renamed custom category changes it.
+    private static func fingerprint(of expense: Expense, title: String, canNotify: Bool, now: Date, calendar: Calendar) -> Int {
         var hasher = Hasher()
-        hasher.combine(showsCategory)
+        hasher.combine(title)
         hasher.combine(canNotify)
-        hasher.combine(expense.categoryRaw)
         hasher.combine(expense.cadenceRaw)
         hasher.combine(expense.dueDay)
         hasher.combine(expense.chargeDate)
@@ -48,9 +49,9 @@ enum ExpenseRowDetail {
         return hasher.finalize()
     }
 
-    static func build(for expense: Expense, showsCategory: Bool, canNotify: Bool = true, now: Date = .now, calendar: Calendar = .gregorianLocal) -> String {
+    static func build(for expense: Expense, showsCategory: Bool, canNotify: Bool = true, catalog: CategoryCatalog = .builtIn, now: Date = .now, calendar: Calendar = .gregorianLocal) -> String {
         var parts: [String] = []
-        if showsCategory { parts.append(expense.category.title) }
+        if showsCategory { parts.append(catalog.display(for: expense).title) }
         if let oneTimeDate = expense.oneTimeDate {
             parts.append(oneTimeDate.formatted(.dateTime.month(.abbreviated).day().year()))
         } else if expense.cadence == .monthly, let dueDay = expense.dueDay {

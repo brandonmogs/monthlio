@@ -7,11 +7,11 @@ struct CategoryLegendRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            CategoryTile(category: slice.category)
+            CategoryTile(color: slice.display.color, symbol: slice.display.symbol)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(slice.category.title)
+                    Text(slice.display.title)
                         .font(.body)
                     if let progress, progress.status == .over {
                         Text("Over budget")

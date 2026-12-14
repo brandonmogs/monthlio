@@ -13,9 +13,22 @@ extension MonthlioSchemaV1 {
             self.cap = cap
         }
 
+        /// A budget for one of the user's own categories keeps its key in
+        /// the same string column ("custom:<uuid>"), so it needs no field
+        /// of its own; a build from before custom categories reads such a
+        /// row as Other.
+        init(key: CategoryKey, cap: Decimal) {
+            self.categoryRaw = key.rawValue
+            self.cap = cap
+        }
+
         var category: ExpenseCategory {
             get { ExpenseCategory(rawValue: categoryRaw) ?? .other }
             set { categoryRaw = newValue.rawValue }
+        }
+
+        var key: CategoryKey {
+            CategoryKey(rawValue: categoryRaw) ?? .builtIn(.other)
         }
     }
 }
@@ -23,10 +36,15 @@ extension MonthlioSchemaV1 {
 typealias CategoryBudget = MonthlioSchemaV1.CategoryBudget
 
 extension Array where Element == CategoryBudget {
-    /// Quick lookup keyed by category. Duplicates (possible after a sync
-    /// merge) resolve to the larger cap.
+    /// Quick lookup keyed by built-in category. Duplicates (possible after
+    /// a sync merge) resolve to the larger cap.
     var byCategory: [ExpenseCategory: Decimal] {
-        Dictionary(map { ($0.category, $0.cap) }, uniquingKeysWith: { Swift.max($0, $1) })
+        Dictionary(filter { $0.key.builtIn != nil }.map { ($0.category, $0.cap) }, uniquingKeysWith: { Swift.max($0, $1) })
+    }
+
+    /// Every budget, the user's own categories included, by key.
+    var byKey: [CategoryKey: Decimal] {
+        Dictionary(map { ($0.key, $0.cap) }, uniquingKeysWith: { Swift.max($0, $1) })
     }
 
     /// The row `byCategory` takes its cap from when duplicates exist, so

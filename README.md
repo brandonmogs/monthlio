@@ -32,6 +32,11 @@ cost broken down by category.
 - iCloud sync (Monthlio Pro, a one-time purchase; free on every device
   for anyone who downloaded Monthlio before Pro existed)
 - Custom expense colors (Monthlio Pro), shown on every screen and in widgets
+- Categories of your own beside the sixteen built in (Settings › Categories,
+  or the link under the category picker): a name, a symbol and a colour,
+  with their own budgets, donut slices, list sections and widget tiles.
+  Each expense keeps a built-in category underneath, which is what a
+  device without the custom one shows
 - A code from the developer unlocks Pro on that device: on the Pro page,
   tap the "Monthlio Pro" title five times or hold it for a second and a
   code field appears (VoiceOver: the "Enter a code" action). It is not
@@ -259,7 +264,8 @@ Monthlio/
   App/          MonthlioApp (launch, store adoption), RootTabView, DeepLink
                 (monthlio:// links), LaunchArguments + LaunchOptions (DEBUG launch flags)
   Models/       Expense, AppSettings, CategoryBudget, MonthSnapshot, ExchangeRate,
-                CustomCategory, PriceChange, Cadence, ExpenseCategory,
+                CustomCategory, PriceChange, Cadence, ExpenseCategory, CategoryKey
+                (a built-in or custom category, and the catalog that resolves one),
                 MonthlioSchema (versioned schemas, migration plan)
   ViewModels/   DashboardViewModel (donut selection), ExpenseFormViewModel,
                 ExpenseListViewModel (search, sort)
@@ -268,7 +274,8 @@ Monthlio/
                   FieldDraft, the state of a Settings field that writes when left;
                   CurrencyPicker, the searchable currency list),
                 Settings/ (SettingsView plus one file per section; BackupRestore is
-                  the restore flow the Data section and RootTabView share)
+                  the restore flow the Data section and RootTabView share;
+                  CustomCategoriesView, the user's own categories)
   Services/     figures: ExpenseCalculator, UpcomingChargeCalculator, BudgetEvaluator,
                   SnapshotService
                 money: CurrencyConverter, CurrencyStore, BaseCurrencyChange,

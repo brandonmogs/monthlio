@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -202,6 +203,10 @@ private struct SmallWidgetView: View {
     }
 }
 
+/// The medium family is the interactive one: a refresh button when the
+/// snapshot is stale and an add button that opens the app on a new
+/// expense. The small family keeps to its one link; the lock screen
+/// families have no buttons.
 private struct MediumWidgetView: View {
     let content: WidgetEntryContent
 
@@ -215,6 +220,14 @@ private struct MediumWidgetView: View {
                             .widgetAccentable()
                         Text("Monthlio")
                             .font(.caption.weight(.semibold))
+                        Spacer(minLength: 0)
+                        Link(destination: WidgetLinks.add) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.body)
+                                .foregroundStyle(MonthlioBrand.green)
+                                .widgetAccentable()
+                        }
+                        .accessibilityLabel(Text("Add Expense"))
                     }
                     TotalBlock(content: content, font: .title)
                     Text("^[\(content.activeCount) active expense](inflect: true)")
@@ -222,9 +235,13 @@ private struct MediumWidgetView: View {
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     if content.isStale {
-                        Label { Text("Open to refresh") } icon: { Image(systemName: "arrow.clockwise") }
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                        Button(intent: RefreshWidgetIntent()) {
+                            Label { Text("Refresh") } icon: { Image(systemName: "arrow.clockwise") }
+                                .font(.caption2.weight(.semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                        .tint(MonthlioBrand.green)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

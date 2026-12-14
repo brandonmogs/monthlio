@@ -304,6 +304,7 @@
     "Rate needed": {},
     "Rate needed for %@": {},
     "Rates needed for %@": {},
+    "Rebuilds the widget from your expenses.": {},
     "Recently added": {},
     "Recover Old Data…": {},
     "Recover old data?": {},
@@ -312,6 +313,8 @@
     "Recurring per month": {},
     "Red": {},
     "Redeem": {},
+    "Refresh": {},
+    "Refresh Monthlio Widget": {},
     "Remind Me Tomorrow": {
       "comment": "Notification action: the same reminder again tomorrow"
     },

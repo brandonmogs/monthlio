@@ -14,7 +14,8 @@ enum DeepLink: Equatable {
     private static let addHost = "add"
 
     /// `monthlio://add`: the Expenses tab with a new expense's form up.
-    static let addURL = URL(string: "\(scheme)://\(addHost)")!
+    /// The widgets spell it in `WidgetLinks`.
+    static let addURL = WidgetLinks.add
 
     init?(url: URL) {
         guard url.scheme == Self.scheme, let host = url.host() else { return nil }

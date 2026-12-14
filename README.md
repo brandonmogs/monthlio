@@ -57,7 +57,9 @@ cost broken down by category.
   refreshed from the same pass as the widget snapshot and emptied while
   the lock is on; a result opens the expense
 - A Control Center and Lock Screen button (iOS 18) that opens Monthlio on
-  a new expense, through `monthlio://add`
+  a new expense, through `monthlio://add`; the medium widget has the same
+  add button and, once its snapshot is a day old, a Refresh button that
+  rebuilds it without opening the app
 - "What if…" on the Recurring tab: tick a few expenses, see what
   cancelling them would save a month and a year, and mark them cancelled
   in one tap (the Cancelled section's switches take any of it back)

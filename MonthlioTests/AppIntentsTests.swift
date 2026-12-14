@@ -29,7 +29,7 @@ final class AppIntentsTests: XCTestCase {
     }
 
     func testSiriAddsAnExpenseInTheBaseCurrencyAndRefreshes() async throws {
-        var intent = AddExpenseIntent()
+        let intent = AddExpenseIntent()
         intent.name = "  Netflix "
         intent.amount = 15.49
         intent.cadence = .monthly
@@ -45,7 +45,7 @@ final class AppIntentsTests: XCTestCase {
         XCTAssertTrue(saved.isActive)
         XCTAssertEqual(refreshes, 1, "the widget, Spotlight and the reminders follow")
 
-        var blank = AddExpenseIntent()
+        let blank = AddExpenseIntent()
         blank.name = " "
         blank.amount = 5
         do {
@@ -54,7 +54,7 @@ final class AppIntentsTests: XCTestCase {
         } catch let error as IntentError {
             XCTAssertEqual(error, .emptyName)
         }
-        var free = AddExpenseIntent()
+        let free = AddExpenseIntent()
         free.name = "Air"
         free.amount = 0
         do {
@@ -121,6 +121,20 @@ final class AppIntentsTests: XCTestCase {
     func testTheAddLinkOpensTheForm() {
         XCTAssertEqual(DeepLink(url: DeepLink.addURL), .add)
         XCTAssertEqual(DeepLink.addURL.absoluteString, "monthlio://add")
+        XCTAssertEqual(DeepLink(url: WidgetLinks.add), .add, "the widget's add button lands on the form")
         XCTAssertEqual(DeepLink(url: DeepLink.url(for: .upcoming)), .tab(.upcoming))
+    }
+
+    /// The widget's refresh button reaches the app's hook, which rebuilds
+    /// the snapshot; without a hook (the extension) it still returns.
+    func testTheWidgetRefreshButtonRunsTheAppsHook() async throws {
+        var runs = 0
+        WidgetIntents.refresh = { runs += 1 }
+        defer { WidgetIntents.refresh = nil }
+        _ = try await RefreshWidgetIntent().perform()
+        XCTAssertEqual(runs, 1)
+        WidgetIntents.refresh = nil
+        _ = try await RefreshWidgetIntent().perform()
+        XCTAssertEqual(runs, 1)
     }
 }

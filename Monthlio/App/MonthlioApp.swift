@@ -48,9 +48,10 @@ struct MonthlioApp: App {
         // through this closure, with or without a scene up.
         NotificationRouter.shared.install()
         // Siri and the Shortcuts app run the intents in this process, on
-        // this container.
+        // this container; the widget's refresh button lands here too.
         IntentStore.container = container
         let mainContext = container.mainContext
+        WidgetIntents.refresh = { await IntentStore.refreshAfterChange(mainContext) }
         NotificationRouter.shared.performAction = { action, expenseID in
             NotificationRouter.perform(action, on: expenseID, in: mainContext)
         }

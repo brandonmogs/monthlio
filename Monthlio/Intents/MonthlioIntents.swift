@@ -84,7 +84,7 @@ struct UpcomingChargesIntent: AppIntent {
             "\(charge.expense.name) \(charge.expense.amount.currencyString(in: charge.expense.currencyCode)) \(charge.date.formatted(.dateTime.weekday(.wide)))"
         }
         let more = charges.count - lines.count
-        let list = more > 0 ? lines.joined(separator: ", ") + " " + String(localized: "and ^[\(more) more](inflect: true)") : lines.joined(separator: ", ")
+        let list = more > 0 ? lines.joined(separator: ", ") + " " + inflected("and ^[\(more) more](inflect: true)") : lines.joined(separator: ", ")
         return .result(value: total.doubleValue, dialog: "^[\(charges.count) charge](inflect: true) in the next seven days, \(total.currencyString): \(list).")
     }
 }

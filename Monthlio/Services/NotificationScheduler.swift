@@ -181,10 +181,7 @@ final class NotificationScheduler {
                 let total = charges.reduce(Decimal.zero) { $0 + converter.toBase($1.expense.amount, from: $1.expense.currencyCode) }
                 let amount = total.rounded(for: converter.baseCode).currencyString(in: converter.baseCode)
                 let weekday = first.date.formatted(.dateTime.weekday(.wide))
-                // Through AttributedString, which inflects "charge"; a plain
-                // String(localized:) leaves the markup in the text.
-                let body = AttributedString(localized: "^[\(charges.count) charge](inflect: true) totalling \(amount), starting with \(first.expense.name) on \(weekday).")
-                content.body = String(body.characters)
+                content.body = inflected("^[\(charges.count) charge](inflect: true) totalling \(amount), starting with \(first.expense.name) on \(weekday).")
             }
             content.sound = .default
             content.userInfo = NotificationRouter.userInfo(opening: DeepLink.url(for: .upcoming))

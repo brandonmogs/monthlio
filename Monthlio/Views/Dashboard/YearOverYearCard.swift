@@ -61,7 +61,7 @@ struct YearOverYearCard: View {
     private var detail: String {
         let then = comparison.then.roundedForBase.currencyString
         let now = comparison.now.roundedForBase.currencyString
-        return String(localized: "\(then) a month then, \(now) now, across ^[\(comparison.count) expense](inflect: true) that were already running; ^[\(comparison.changed) of them changed](inflect: true) price.")
+        return inflected("\(then) a month then, \(now) now, across ^[\(comparison.count) expense](inflect: true) that were already running; ^[\(comparison.changed) of them changed](inflect: true) price.")
     }
 }
 

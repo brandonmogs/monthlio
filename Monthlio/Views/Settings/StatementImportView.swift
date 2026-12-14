@@ -49,9 +49,9 @@ struct StatementImportView: View {
     }
 
     private var summary: String {
-        var parts = [String(localized: "^[\(preview.transactions) charge](inflect: true) across ^[\(preview.merchants) merchant](inflect: true).")]
+        var parts = [inflected("^[\(preview.transactions) charge](inflect: true) across ^[\(preview.merchants) merchant](inflect: true).")]
         if preview.skipped > 0 {
-            parts.append(String(localized: "^[\(preview.skipped) row](inflect: true) skipped: credits, refunds or no usable date or amount."))
+            parts.append(inflected("^[\(preview.skipped) row](inflect: true) skipped: credits, refunds or no usable date or amount."))
         }
         parts.append(String(localized: "Untick anything that isn't yours to keep."))
         return parts.joined(separator: " ")
@@ -104,7 +104,7 @@ private struct CandidateRow: View {
 
     private var detail: String {
         let last = candidate.lastDate.formatted(date: .abbreviated, time: .omitted)
-        let base = String(localized: "^[\(candidate.count) charge](inflect: true), the last on \(last)")
+        let base = inflected("^[\(candidate.count) charge](inflect: true), the last on \(last)")
         return candidate.amountVaries ? base + " · " + String(localized: "the amount varies") : base
     }
 }

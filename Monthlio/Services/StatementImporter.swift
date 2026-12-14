@@ -378,7 +378,7 @@ enum StatementImporter {
                 cadence: candidate.cadence,
                 dueDay: candidate.dueDay,
                 chargeDate: candidate.chargeDate,
-                notes: String(AttributedString(localized: "From a statement: ^[\(candidate.count) charge](inflect: true), the last on \(candidate.lastDate.formatted(date: .abbreviated, time: .omitted)).").characters)
+                notes: inflected("From a statement: ^[\(candidate.count) charge](inflect: true), the last on \(candidate.lastDate.formatted(date: .abbreviated, time: .omitted)).")
             ))
         }
         try context.save()

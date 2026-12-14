@@ -50,6 +50,12 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- "Find Recurring Charges…" in Settings > Data: a bank or card statement
+  export (date, description, amount, or debit and credit columns) is
+  grouped by merchant, the charges that come back weekly, every two
+  weeks, monthly, quarterly or yearly are listed with a tick each, and
+  the ticked ones become expenses with the latest amount, the day they
+  land on and a guessed category; credits and refunds fall out
 - Four app icons (Classic, Mint, Graphite, Sunset) and six tints in
   Settings > Appearance, Pro perks; the icon is iOS's own setting and the
   tint stays on the device
@@ -314,6 +320,7 @@ Monthlio/
                 history: PriceHistory (the price changes, the sparkline series,
                   the year-on-year comparison)
                 search: SpotlightIndexer (the Core Spotlight items, from the sync pass)
+                statements: StatementImporter (merchants, intervals, candidates)
                 files: BackupDocument (and the .monthliobackup type), BackupService,
                   AutomaticBackups, CSVParser, CSVImporter, CSVAliases, CSVExporter
                 store: StoreOpener, StoreMaintenance, DataErasure, RowCommit, ModelContext+Save,

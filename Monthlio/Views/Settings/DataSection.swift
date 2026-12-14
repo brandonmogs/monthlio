@@ -25,6 +25,8 @@ struct DataSection: View {
     @State private var showingImportPicker = false
     @State private var pendingRestore: BackupDocument?
     @State private var pendingImport: CSVImportPreview?
+    @State private var showingStatementPicker = false
+    @State private var pendingStatement: StatementImporter.Preview?
     /// How many backups the app has written by itself, read when the section appears.
     @State private var backupCount = 0
     /// Data files the app kept instead of deleting, read when the section appears.
@@ -122,6 +124,19 @@ struct DataSection: View {
                 Button("Cancel", role: .cancel) { pendingImport = nil }
             } message: { preview in
                 importSummary(preview)
+            }
+
+            Button {
+                showingStatementPicker = true
+            } label: {
+                Label("Find Recurring Charges…", systemImage: "doc.text.magnifyingglass")
+            }
+            .accessibilityIdentifier("data-statement")
+            .fileImporter(isPresented: $showingStatementPicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .utf8TabSeparatedText, .plainText, .text]) { result in
+                handleStatementPick(result)
+            }
+            .sheet(item: $pendingStatement) { preview in
+                StatementImportView(preview: preview) { commitStatement($0) }
             }
 
             if keptFiles.contains(where: \.isRecoverable) {
@@ -321,6 +336,34 @@ struct DataSection: View {
             let count = try CSVImporter.commit(preview, into: modelContext)
             Haptics.success()
             notice = DataNotice(title: String(localized: "Import complete"), message: Text("Added ^[\(count) expense](inflect: true). Check their categories and due days in the Expenses tab."))
+        } catch {
+            modelContext.rollback()
+            Haptics.warning()
+            notice = DataNotice(title: String(localized: "Couldn't import"), message: Text(error.localizedDescription))
+        }
+    }
+
+    /// A bank or card statement: the charges that repeat, each offered
+    /// with a tick in a sheet of its own.
+    private func handleStatementPick(_ result: Result<URL, Error>) {
+        guard let data = readPickedFile(result) else { return }
+        guard let text = CSVImporter.text(from: data) else {
+            notice = DataNotice(title: String(localized: "Couldn't read the statement"), message: Text("The file isn't text."))
+            return
+        }
+        do {
+            pendingStatement = try StatementImporter.preview(text, baseCurrency: currencyStore.baseCode, existing: expenses)
+        } catch {
+            notice = DataNotice(title: String(localized: "Couldn't read the statement"), message: Text(error.localizedDescription))
+        }
+    }
+
+    private func commitStatement(_ candidates: [StatementImporter.Candidate]) {
+        pendingStatement = nil
+        do {
+            let count = try StatementImporter.commit(candidates, into: modelContext)
+            Haptics.success()
+            notice = DataNotice(title: String(localized: "Import complete"), message: Text("Added ^[\(count) recurring expense](inflect: true). Check their categories and due days in the Expenses tab."))
         } catch {
             modelContext.rollback()
             Haptics.warning()

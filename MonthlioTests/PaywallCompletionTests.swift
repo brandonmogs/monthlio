@@ -21,7 +21,7 @@ private final class SwitchableClient: ProStoreClient {
 
 @MainActor
 private final class Counter {
-    var count = 0
+    var value = 0
 }
 
 @MainActor
@@ -43,22 +43,22 @@ final class PaywallCompletionTests: XCTestCase {
 
         let unlocks = Counter()
         let window = UIWindow(frame: UIScreen.main.bounds)
-        let host = UIHostingController(rootView: PaywallBody(purpose: .sync) { unlocks.count += 1 }.environment(store))
+        let host = UIHostingController(rootView: PaywallBody(purpose: .sync) { unlocks.value += 1 }.environment(store))
         window.rootViewController = host
         window.makeKeyAndVisible()
         host.view.layoutIfNeeded()
         // Sleeping on the main actor leaves the main run loop free to run
         // SwiftUI's updates, which the view needs to notice the change.
         try? await Task.sleep(for: .milliseconds(200))
-        XCTAssertEqual(unlocks.count, 0, "nothing completes for a sheet that merely opened")
+        XCTAssertEqual(unlocks.value, 0, "nothing completes for a sheet that merely opened")
 
         client.entitled = true
         client.transactionArrived()
         let deadline = ContinuousClock.now + .seconds(3)
-        while unlocks.isEmpty, ContinuousClock.now < deadline {
+        while unlocks.value == 0, ContinuousClock.now < deadline {
             try? await Task.sleep(for: .milliseconds(50))
         }
-        XCTAssertEqual(unlocks.count, 1, "the completion ran, once")
+        XCTAssertEqual(unlocks.value, 1, "the completion ran, once")
         XCTAssertTrue(store.isEntitled)
         XCTAssertTrue(SyncPreference.isEnabled(defaults), "sync was turned on, as a purchase made here would have")
         window.isHidden = true

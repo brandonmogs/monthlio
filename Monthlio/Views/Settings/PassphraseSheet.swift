@@ -64,7 +64,7 @@ struct PassphraseSheet: View {
 
     private var footer: String {
         switch purpose {
-        case .seal: String(localized: "At least ^[\(BackupCipher.minimumPassphraseLength) character](inflect: true). Keep it somewhere safe: the file can't be opened without it, and Monthlio doesn't store it.")
+        case .seal: String(localized: "At least \(BackupCipher.minimumPassphraseLength) characters. Keep it somewhere safe: the file can't be opened without it, and Monthlio doesn't store it.")
         case .open: String(localized: "The passphrase this backup was sealed with.")
         }
     }

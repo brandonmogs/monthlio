@@ -41,7 +41,7 @@ enum BackupCipher {
             case .unsupportedVersion: String(localized: "This backup was sealed by a newer version of Monthlio. Update the app to open it.")
             case .wrongPassphrase: String(localized: "That passphrase doesn't open this backup.")
             case .damaged: String(localized: "The sealed backup is damaged and can't be opened.")
-            case .passphraseTooShort: String(localized: "The passphrase needs at least ^[\(BackupCipher.minimumPassphraseLength) character](inflect: true).")
+            case .passphraseTooShort: String(localized: "The passphrase needs at least \(BackupCipher.minimumPassphraseLength) characters.")
             }
         }
     }

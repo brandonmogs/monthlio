@@ -29,4 +29,17 @@ final class DiagnosticsLogTests: XCTestCase {
         log.clear()
         XCTAssertTrue(log.reports().isEmpty)
     }
+
+    /// MetricKit hands over several payloads at once, and payloads delivered
+    /// together often share an end time to the millisecond; with the time
+    /// alone as the name, the later write replaced the earlier report.
+    func testTwoReportsWithOneTimestampAreBothKept() throws {
+        let log = DiagnosticsLog(directory: directory)
+        let moment = Date(timeIntervalSince1970: 1_700_000_000)
+        log.store(Data("crash".utf8), at: moment)
+        log.store(Data("hang".utf8), at: moment)
+        let kept = log.reports()
+        XCTAssertEqual(kept.count, 2)
+        XCTAssertEqual(Set(try kept.map { try String(contentsOf: $0, encoding: .utf8) }), ["crash", "hang"])
+    }
 }

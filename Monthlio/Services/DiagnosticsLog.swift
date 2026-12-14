@@ -39,11 +39,15 @@ final class DiagnosticsLog: NSObject, MXMetricManagerSubscriber {
     }
 
     /// One file per payload, newest kept, oldest pruned beyond the cap.
+    /// Payloads delivered together often share an end time to the
+    /// millisecond, so the name carries a random tail as well; with the
+    /// time alone the atomic write replaced the earlier report.
     func store(_ data: Data, at date: Date = .now) {
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let stamp = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().time(includingFractionalSeconds: true).dateSeparator(.dash).timeSeparator(.omitted))
-            let url = directory.appending(path: "diagnostic-\(stamp).json")
+            let tail = UUID().uuidString.prefix(8).lowercased()
+            let url = directory.appending(path: "diagnostic-\(stamp)-\(tail).json")
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             let extra = reports().dropFirst(Self.maxReports)
             for old in extra { try? FileManager.default.removeItem(at: old) }

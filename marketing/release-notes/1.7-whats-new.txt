@@ -1,0 +1,13 @@
+Recurring, not Subscriptions: the tab for everything that repeats is now called Recurring, and past one-time purchases fold away under one heading with a count. Search still finds them.
+
+Reminders show while Monthlio is open, a tap opens the expense, and the notification offers Remind Me Tomorrow and Mark Cancelled. Weekly reminders are scheduled further ahead, and a reminder that arrived from another device asks for permission once; until then its row says Notifications off.
+
+Widgets: a new large size lists the next 30 days, the symbols follow the tinted Home Screen, and the days after a month rolls over show next month's total. The inline Lock Screen widget hides your total under the lock like the other sizes.
+
+Currencies: pick a currency from a searchable list, with the ones you already use first. Exchange rates are typed into a plain field that leaves your typing alone, and the Expenses tab says when a total was summed without a rate.
+
+Backups and data: a backup is written every week and before every restore, visible in Files; backup files open straight into Monthlio from Mail, Messages, AirDrop and Files; an older data file found on the device can be recovered or deleted from Settings; and Erase All Data clears everything after you type ERASE, with a copy saved first.
+
+CSV: negative amounts, comma decimals, .tsv files and Excel's UTF-16 export import as the file means them, and the Monthly Equivalent column is blank for paused expenses.
+
+Fixed: charge dates read the same day in every time zone; a recurring charge that starts in a later month counts from that month; month totals survive a relaunch unchanged; the history chart fills in the months the app wasn't opened; an amount typed with the other locale's decimal separator is refused instead of misread; a budget or income changed on another device isn't overwritten by a field left open; the app lock's grace period can't be stretched by changing the clock; the blur shield stays off the app's own share sheet and Files pickers; search finds Café when you type cafe; the category symbol grows with Dynamic Type; the undo strip sits in the new tab bar; and a purchase approved later through Ask to Buy finishes unlocking Pro.

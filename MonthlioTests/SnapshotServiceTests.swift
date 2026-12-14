@@ -230,4 +230,31 @@ final class SnapshotServiceTests: XCTestCase {
         XCTAssertEqual(delta?.amount, -10)
         XCTAssertEqual(delta?.isIncrease, false)
     }
+
+    /// Every other history test stays inside one year; the window, the
+    /// span, the delta and the backfill all step months and must cross a
+    /// December.
+    @MainActor
+    func testTheWindowTheSpanAndTheBackfillCrossAYearBoundary() throws {
+        let rows = [
+            MonthSnapshot(year: 2025, month: 11, total: 3000, updatedAt: date(2025, 11, 20), currencyCode: "USD"),
+            MonthSnapshot(year: 2025, month: 12, total: 3100, updatedAt: date(2025, 12, 20), currencyCode: "USD"),
+            MonthSnapshot(year: 2026, month: 2, total: 3300, updatedAt: date(2026, 2, 20), currencyCode: "USD"),
+        ]
+        XCTAssertEqual(SnapshotService.history(from: rows, months: 4, now: date(2026, 2), calendar: calendar).map(\.key), ["2025-11", "2025-12", "2026-02"])
+        XCTAssertEqual(SnapshotService.history(from: rows, months: 2, now: date(2026, 1), calendar: calendar).map(\.key), ["2025-12"], "January has no row; December is one month back")
+        XCTAssertEqual(SnapshotService.monthSpan(of: rows, calendar: calendar), 4, "November to February")
+        XCTAssertEqual(SnapshotService.delta(currentTotal: 3300, snapshots: rows, now: date(2026, 1), calendar: calendar)?.amount, 200, "January's previous month is December")
+
+        let container = try TestContainer.make()
+        let context = container.mainContext
+        for row in rows { context.insert(row) }
+        try context.save()
+        let rent = Expense(name: "Rent", amount: 1500, currencyCode: "USD", category: .housing, cadence: .monthly, dueDay: 1)
+        let added = SnapshotService.backfill(expenses: [rent], snapshots: rows, converter: CurrencyConverter(baseCode: "USD"), in: context, now: date(2026, 3, 10), calendar: calendar)
+        XCTAssertEqual(added, ["2026-01"], "the month missing between December and February")
+        let january = try XCTUnwrap(try context.fetch(FetchDescriptor<MonthSnapshot>()).first { $0.key == "2026-01" })
+        XCTAssertEqual(january.total, 1500)
+        XCTAssertEqual(january.updatedAt, calendar.date(from: DateComponents(year: 2026, month: 1, day: 31, hour: 23, minute: 59, second: 59)))
+    }
 }

@@ -19,6 +19,21 @@ final class NotificationSchedulerTests: XCTestCase {
     // `enabled` is the day-before reminders setting, so `enabled: false`
     // leaves only the notifications the expenses asked for themselves.
 
+    /// A charge day is a civil day (noon UTC), so the day-before lead is a
+    /// day in whichever zone reads it: a yearly premium saved in Tokyo for
+    /// the 1st reminds at nine on the 30th in Los Angeles too. Stored as
+    /// the instant it was saved at, it read as the 30th there and reminded
+    /// on the 29th.
+    func testTheDayBeforeLeadIsOneDayInAnotherZone() {
+        var tokyo = Calendar(identifier: .gregorian)
+        tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        let savedInTokyo = tokyo.date(from: DateComponents(year: 2026, month: 10, day: 1, hour: 0, minute: 30))!
+        let premium = Expense(name: "Premium", amount: 840, currencyCode: "USD", category: .insurance, cadence: .yearly, chargeDate: ChargeDay.stored(savedInTokyo, calendar: tokyo))
+        let requests = NotificationScheduler.allRequests(for: [premium], enabled: true, now: date(2026, 9, 20), discreet: false, calendar: calendar)
+        let trigger = requests.compactMap { $0.trigger as? UNCalendarNotificationTrigger }.map(\.dateComponents).first
+        XCTAssertEqual([trigger?.month, trigger?.day, trigger?.hour], [9, 30, 9])
+    }
+
     func testReminderStillScheduledBeforeNineOnTheReminderDay() {
         // Charge on Oct 1, reminder at 9 AM Sep 30. Opening the app at 8 AM Sep 30 must keep it.
         let requests = NotificationScheduler.allRequests(for: [rent], enabled: true, now: date(2026, 9, 30, 8), discreet: false, calendar: calendar)

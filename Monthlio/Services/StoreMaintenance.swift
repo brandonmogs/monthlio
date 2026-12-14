@@ -27,9 +27,12 @@ enum StoreMaintenance {
         var snapshotsRemoved = 0
         var settingsRemoved = 0
         var ratesRemoved = 0
+        var categoriesRemoved = 0
+        var priceChangesRemoved = 0
 
         var isEmpty: Bool {
             expensesRemoved == 0 && budgetsRemoved == 0 && snapshotsRemoved == 0 && settingsRemoved == 0 && ratesRemoved == 0
+                && categoriesRemoved == 0 && priceChangesRemoved == 0
         }
     }
 
@@ -87,6 +90,35 @@ enum StoreMaintenance {
                 for row in rows where newest.updatedAt.timeIntervalSince(row.updatedAt) > timestampTolerance {
                     context.delete(row)
                     report.ratesRemoved += 1
+                }
+            }
+        }
+
+        // Custom categories: one row per UUID, as expenses.
+        if let categories = try? context.fetch(FetchDescriptor<CustomCategory>()) {
+            for rows in Dictionary(grouping: categories, by: \.id).values where rows.count > 1 {
+                guard let oldest = rows.map(\.createdAt).min() else { continue }
+                for row in rows where row.createdAt.timeIntervalSince(oldest) > timestampTolerance {
+                    context.delete(row)
+                    report.categoriesRemoved += 1
+                }
+            }
+        }
+
+        // Price changes: one row per UUID, and one row per change. Two
+        // devices that each turned a legacy `previousAmount` into history
+        // wrote the same change under two ids; the row with the smaller id
+        // stays, a choice every device makes the same way from synced
+        // values. Rows are never edited, so any copy is as good as another.
+        if let changes = try? context.fetch(FetchDescriptor<PriceChange>()) {
+            var kept: [String: PriceChange] = [:]
+            for row in changes.sorted(by: { $0.id.uuidString < $1.id.uuidString }) {
+                let key = "\(row.expenseID)|\(row.changedAt.timeIntervalSince1970)|\(row.previousAmount)|\(row.newAmount)|\(row.currencyCode)"
+                if kept[key] == nil {
+                    kept[key] = row
+                } else {
+                    context.delete(row)
+                    report.priceChangesRemoved += 1
                 }
             }
         }

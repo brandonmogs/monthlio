@@ -1,8 +1,9 @@
 import Foundation
 import SwiftData
 
-/// Erase All Data: every expense, budget, exchange rate and month of
-/// history goes, and income and base currency go back to their defaults.
+/// Erase All Data: every expense, budget, exchange rate, month of history,
+/// custom category and price change goes, and income and base currency go
+/// back to their defaults.
 /// Starting over, or removing the iCloud copy before handing a device on,
 /// used to mean restoring an empty backup with Replace. The settings row
 /// stays, reset and stamped, so a synced device's older row cannot bring
@@ -24,6 +25,8 @@ enum DataErasure {
         var budgets = 0
         var rates = 0
         var snapshots = 0
+        var categories = 0
+        var priceChanges = 0
     }
 
     /// Deletes every row and resets the settings in one save; on failure
@@ -44,6 +47,12 @@ enum DataErasure {
             let snapshots = try context.fetch(FetchDescriptor<MonthSnapshot>())
             for row in snapshots { context.delete(row) }
             summary.snapshots = snapshots.count
+            let categories = try context.fetch(FetchDescriptor<CustomCategory>())
+            for row in categories { context.delete(row) }
+            summary.categories = categories.count
+            let priceChanges = try context.fetch(FetchDescriptor<PriceChange>())
+            for row in priceChanges { context.delete(row) }
+            summary.priceChanges = priceChanges.count
             for settings in try context.fetch(FetchDescriptor<AppSettings>()) {
                 settings.monthlyIncome = 0
                 settings.baseCurrencyCode = ""

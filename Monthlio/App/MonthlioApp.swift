@@ -12,7 +12,7 @@ struct MonthlioApp: App {
     /// What launch found out; the views read it from the environment.
     @State private var launch: LaunchState
 
-    static let schema = Schema(versionedSchema: MonthlioSchemaV5.self)
+    static let schema = Schema(versionedSchema: MonthlioSchemaV6.self)
 
     init() {
         let options = LaunchOptions.current

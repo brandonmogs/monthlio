@@ -29,6 +29,8 @@ final class DeletedExpenseBuffer {
         var amountChangedAt: Date?
         var colorHex: String?
         var reminderDate: Date?
+        var trialEndsAt: Date?
+        var customCategoryID: UUID?
 
         init(_ expense: Expense) {
             id = expense.id
@@ -46,6 +48,8 @@ final class DeletedExpenseBuffer {
             amountChangedAt = expense.amountChangedAt
             colorHex = expense.colorHex
             reminderDate = expense.reminderDate
+            trialEndsAt = expense.trialEndsAt
+            customCategoryID = expense.customCategoryID
         }
 
         /// A new row with the original identity and every field.
@@ -53,7 +57,7 @@ final class DeletedExpenseBuffer {
             let expense = Expense(
                 id: id, name: name, amount: amount, currencyCode: currencyCode, category: category, cadence: cadence,
                 dueDay: dueDay, chargeDate: chargeDate, isActive: isActive, notes: notes, createdAt: createdAt, colorHex: colorHex,
-                reminderDate: reminderDate
+                reminderDate: reminderDate, trialEndsAt: trialEndsAt, customCategoryID: customCategoryID
             )
             expense.previousAmount = previousAmount
             expense.amountChangedAt = amountChangedAt

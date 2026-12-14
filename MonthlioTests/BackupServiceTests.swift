@@ -98,6 +98,56 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(restored.expenses.count, 3)
     }
 
+    /// Custom categories go before the expenses that point at them, a
+    /// price change for an expense the backup doesn't carry is dropped,
+    /// and a backup from before version 6 carries neither and restores.
+    func testCustomCategoriesAndPriceHistoryTravelThroughABackup() throws {
+        let source = try makeContext()
+        let church = CustomCategory(name: "Church", symbol: "building.columns.fill", colorHex: "#5856D6", sortOrder: 2, createdAt: Date(timeIntervalSince1970: 1_700_000_000))
+        source.insert(church)
+        let tithe = Expense(name: "Tithe", amount: 200, currencyCode: "USD", category: .other, dueDay: 1, createdAt: Date(timeIntervalSince1970: 1_700_000_000), trialEndsAt: ChargeDay.stored(Date(timeIntervalSince1970: 1_800_000_000)), customCategoryID: church.id)
+        source.insert(tithe)
+        source.insert(PriceChange(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, expenseID: tithe.id, previousAmount: 150, newAmount: 200, currencyCode: "USD", changedAt: Date(timeIntervalSince1970: 1_750_000_000)))
+        source.insert(PriceChange(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, expenseID: UUID(), previousAmount: 1, newAmount: 2, currencyCode: "USD"))
+        try source.save()
+        let data = try BackupService.data(from: source)
+        let json = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(json.contains("\"customCategories\""))
+        XCTAssertTrue(json.contains("\"previousAmount\" : \"150\""), "history money is written as a string")
+
+        let target = try makeContext()
+        let summary = try BackupService.restore(try BackupService.decode(data), into: target, mode: .replace)
+        XCTAssertEqual(summary.categoriesAdded, 1)
+        XCTAssertEqual(summary.priceChangesAdded, 1, "the change for an expense nobody has is dropped")
+        XCTAssertEqual(CustomCategory.all(in: target).map(\.name), ["Church"])
+        let restored = try XCTUnwrap(try target.fetch(FetchDescriptor<Expense>()).first)
+        XCTAssertEqual(restored.customCategoryID, church.id)
+        XCTAssertEqual(restored.trialEndsAt, ChargeDay.stored(Date(timeIntervalSince1970: 1_800_000_000)))
+        XCTAssertEqual(try target.fetch(FetchDescriptor<PriceChange>()).map(\.newAmount), [200])
+        let exported = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(try BackupService.document(from: target, now: exported), try BackupService.document(from: source, now: exported), "the orphan change is not exported either")
+
+        let again = try BackupService.restore(try BackupService.decode(data), into: target, mode: .merge)
+        XCTAssertEqual(again.categoriesAdded, 0, "a category already there is kept")
+        XCTAssertEqual(again.priceChangesAdded, 0)
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<CustomCategory>()), 1)
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<PriceChange>()), 1)
+
+        // A 1.7 backup: no categories, no history, no trial.
+        var legacy = try BackupService.decode(data)
+        legacy.customCategories = nil
+        legacy.priceChanges = nil
+        legacy.expenses[0].trialEndsAt = nil
+        legacy.expenses[0].customCategoryID = nil
+        let old = try BackupService.decode(BackupDocument.makeEncoder().encode(legacy))
+        XCTAssertNil(old.customCategories)
+        let replaced = try BackupService.restore(old, into: target, mode: .replace)
+        XCTAssertEqual(replaced.expensesAdded, 1)
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<CustomCategory>()), 0, "replace removes what the backup doesn't know")
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<PriceChange>()), 0)
+        XCTAssertNil(try target.fetch(FetchDescriptor<Expense>()).first?.customCategoryID)
+    }
+
     func testReplaceClearsExistingRowsAndMergeKeepsThem() throws {
         let source = try makeContext()
         try seed(source)

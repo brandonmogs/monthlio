@@ -14,6 +14,8 @@ struct RestoreSummary: Equatable {
     var budgetsAdded = 0
     var ratesAdded = 0
     var snapshotsAdded = 0
+    var categoriesAdded = 0
+    var priceChangesAdded = 0
 }
 
 /// Full JSON backup and restore over the SwiftData store.
@@ -48,8 +50,19 @@ enum BackupService {
                 previousAmount: $0.previousAmount?.backupString,
                 amountChangedAt: $0.amountChangedAt,
                 colorHex: $0.colorHex,
-                reminderDate: $0.reminderDate
+                reminderDate: $0.reminderDate,
+                trialEndsAt: $0.trialEndsAt,
+                customCategoryID: $0.customCategoryID
             )
+        }
+        let categories = CustomCategory.all(in: context).map {
+            BackupDocument.CustomCategoryRecord(id: $0.id, name: $0.name, symbol: $0.symbol, colorHex: $0.colorHex, sortOrder: $0.sortOrder, createdAt: $0.createdAt)
+        }
+        // History of an expense that is gone (deleted on another device
+        // while this one wrote a change) stays out, as the restore drops it.
+        let expenseIDs = Set(expenses.map(\.id))
+        let priceChanges = try context.fetch(FetchDescriptor<PriceChange>(sortBy: [SortDescriptor(\.changedAt)])).filter { expenseIDs.contains($0.expenseID) }.map {
+            BackupDocument.PriceChangeRecord(id: $0.id, expenseID: $0.expenseID, previousAmount: $0.previousAmount.backupString, newAmount: $0.newAmount.backupString, currencyCode: $0.currencyCode, changedAt: $0.changedAt)
         }
         let budgets = try context.fetch(FetchDescriptor<CategoryBudget>(sortBy: [SortDescriptor(\.categoryRaw)])).map {
             BackupDocument.BudgetRecord(category: $0.categoryRaw, cap: $0.cap.backupString)
@@ -70,7 +83,9 @@ enum BackupService {
             expenses: expenses,
             budgets: budgets,
             exchangeRates: rates,
-            snapshots: snapshots
+            snapshots: snapshots,
+            customCategories: categories,
+            priceChanges: priceChanges
         )
     }
 
@@ -120,10 +135,11 @@ enum BackupService {
         let budgets = (try? context.fetchCount(FetchDescriptor<CategoryBudget>())) ?? 0
         let rates = (try? context.fetchCount(FetchDescriptor<ExchangeRate>())) ?? 0
         let snapshots = (try? context.fetchCount(FetchDescriptor<MonthSnapshot>())) ?? 0
+        let categories = (try? context.fetchCount(FetchDescriptor<CustomCategory>())) ?? 0
         let settings = AppSettings.existing(in: context)
         let income = settings?.monthlyIncome ?? 0
         let chosenBase = !(settings?.baseCurrencyCode.isEmpty ?? true)
-        return expenses == 0 && budgets == 0 && rates == 0 && snapshots == 0 && income == 0 && !chosenBase
+        return expenses == 0 && budgets == 0 && rates == 0 && snapshots == 0 && categories == 0 && income == 0 && !chosenBase
     }
 
     /// Replace rewrites the rows the backup knows rather than deleting and
@@ -136,6 +152,37 @@ enum BackupService {
     static func restore(_ document: BackupDocument, into context: ModelContext, mode: RestoreMode) throws -> RestoreSummary {
         var summary = RestoreSummary()
         let replacing = mode == .replace
+
+        // The user's own categories, by id, before the expenses that point
+        // at them. A backup from before they existed carries none: replace
+        // then removes the ones here, as it removes every other row the
+        // backup doesn't know.
+        let categories = try context.fetch(FetchDescriptor<CustomCategory>())
+        var categoryByID: [UUID: CustomCategory] = [:]
+        for category in categories where categoryByID[category.id] == nil { categoryByID[category.id] = category }
+        var seenCategories = Set<UUID>()
+        for record in document.customCategories ?? [] {
+            let name = MoneyLimits.clampedName(record.name)
+            guard !name.isEmpty, seenCategories.insert(record.id).inserted else { continue }
+            let symbol = CustomCategory.symbols.contains(record.symbol) ? record.symbol : CustomCategory.defaultSymbol
+            let colorHex = ExpenseColor.canonicalHex(record.colorHex) ?? CustomCategory.defaultColorHex
+            if let existing = categoryByID[record.id] {
+                guard replacing else { continue }
+                if existing.name != name { existing.name = name }
+                if existing.symbol != symbol { existing.symbol = symbol }
+                if existing.colorHex != colorHex { existing.colorHex = colorHex }
+                if existing.sortOrder != record.sortOrder { existing.sortOrder = record.sortOrder }
+                if existing.createdAt != record.createdAt { existing.createdAt = record.createdAt }
+            } else {
+                context.insert(CustomCategory(id: record.id, name: name, symbol: symbol, colorHex: colorHex, sortOrder: record.sortOrder, createdAt: record.createdAt))
+            }
+            summary.categoriesAdded += 1
+        }
+        if replacing {
+            for category in categories where !seenCategories.contains(category.id) || categoryByID[category.id] !== category {
+                context.delete(category)
+            }
+        }
 
         // Expenses, by id. A backup that itself carries a duplicated row
         // restores it once; duplicates already in the store collapse too.
@@ -164,6 +211,29 @@ enum BackupService {
         if replacing {
             for expense in expenses where !seenExpenses.contains(expense.id) || expenseByID[expense.id] !== expense {
                 context.delete(expense)
+            }
+        }
+
+        // Price history, by id, for the expenses the backup knows. Rows are
+        // never edited: a change happened or it didn't.
+        let priceChanges = try context.fetch(FetchDescriptor<PriceChange>())
+        var priceChangeByID: [UUID: PriceChange] = [:]
+        for change in priceChanges where priceChangeByID[change.id] == nil { priceChangeByID[change.id] = change }
+        var seenPriceChanges = Set<UUID>()
+        for record in document.priceChanges ?? [] where seenExpenses.contains(record.expenseID) {
+            guard let previous = Decimal(backupString: record.previousAmount), MoneyLimits.isValidOrZero(previous),
+                  let new = Decimal(backupString: record.newAmount), MoneyLimits.isValidOrZero(new),
+                  seenPriceChanges.insert(record.id).inserted else { continue }
+            if priceChangeByID[record.id] == nil {
+                context.insert(PriceChange(id: record.id, expenseID: record.expenseID, previousAmount: previous, newAmount: new, currencyCode: record.currencyCode, changedAt: record.changedAt))
+            } else if !replacing {
+                continue
+            }
+            summary.priceChangesAdded += 1
+        }
+        if replacing {
+            for change in priceChanges where !seenPriceChanges.contains(change.id) || priceChangeByID[change.id] !== change {
+                context.delete(change)
             }
         }
 
@@ -287,5 +357,7 @@ enum BackupService {
         set(\.amountChangedAt, record.amountChangedAt)
         set(\.colorHex, ExpenseColor.canonicalHex(record.colorHex))
         set(\.reminderDate, record.reminderDate)
+        set(\.trialEndsAt, record.trialEndsAt)
+        set(\.customCategoryID, record.customCategoryID)
     }
 }

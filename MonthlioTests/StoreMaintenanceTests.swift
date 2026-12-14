@@ -33,6 +33,36 @@ final class StoreMaintenanceTests: XCTestCase {
         XCTAssertEqual(survivors[1].createdAt, Date(timeIntervalSince1970: 1_000), "the oldest copy is the original")
     }
 
+    /// Two devices that restored one backup hold the same category twice;
+    /// two that each turned a legacy `previousAmount` into history hold
+    /// the same change under two ids.
+    func testCustomCategoriesAndPriceChangesCollapse() throws {
+        let context = try makeContext()
+        let id = UUID()
+        context.insert(CustomCategory(id: id, name: "Church", createdAt: Date(timeIntervalSince1970: 1_000)))
+        context.insert(CustomCategory(id: id, name: "Church", createdAt: Date(timeIntervalSince1970: 2_000)))
+        context.insert(CustomCategory(name: "Alimony"))
+        let expense = UUID()
+        let changed = Date(timeIntervalSince1970: 1_700_000_000)
+        let low = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        let high = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+        context.insert(PriceChange(id: high, expenseID: expense, previousAmount: 15, newAmount: 18, currencyCode: "USD", changedAt: changed))
+        context.insert(PriceChange(id: low, expenseID: expense, previousAmount: 15, newAmount: 18, currencyCode: "USD", changedAt: changed))
+        context.insert(PriceChange(expenseID: expense, previousAmount: 18, newAmount: 20, currencyCode: "USD", changedAt: changed.addingTimeInterval(86_400)))
+        try context.save()
+
+        let report = StoreMaintenance.deduplicate(in: context)
+
+        XCTAssertEqual(report.categoriesRemoved, 1)
+        XCTAssertEqual(report.priceChangesRemoved, 1)
+        let categories = try context.fetch(FetchDescriptor<CustomCategory>())
+        XCTAssertEqual(categories.map(\.name).sorted(), ["Alimony", "Church"])
+        XCTAssertEqual(categories.first { $0.id == id }?.createdAt, Date(timeIntervalSince1970: 1_000), "the oldest copy is the original")
+        let changes = try context.fetch(FetchDescriptor<PriceChange>(sortBy: [SortDescriptor(\.changedAt)]))
+        XCTAssertEqual(changes.map(\.newAmount), [18, 20])
+        XCTAssertEqual(changes.first?.id, low, "the smaller id stays, the same choice on every device")
+    }
+
     func testBudgetsSnapshotsAndSettingsCollapseToTheRowInUse() throws {
         let context = try makeContext()
         context.insert(CategoryBudget(category: .food, cap: 500))

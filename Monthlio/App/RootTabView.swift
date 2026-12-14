@@ -10,6 +10,8 @@ struct RootTabView: View {
     @Query private var rates: [ExchangeRate]
     @Query private var budgets: [CategoryBudget]
     @Query private var snapshots: [MonthSnapshot]
+    @Query private var customCategories: [CustomCategory]
+    @Query private var priceChanges: [PriceChange]
     @Environment(AppLockService.self) private var lock
     @State private var currencyStore = CurrencyStore()
     @State private var shield = PrivacyShield()
@@ -198,7 +200,7 @@ struct RootTabView: View {
     }
 
     private var rowCounts: String {
-        "\(expenses.count)|\(settingsRows.count)|\(budgets.count)|\(snapshots.count)|\(rates.count)"
+        "\(expenses.count)|\(settingsRows.count)|\(budgets.count)|\(snapshots.count)|\(rates.count)|\(customCategories.count)|\(priceChanges.count)"
     }
 
     private var currencyFingerprint: String {

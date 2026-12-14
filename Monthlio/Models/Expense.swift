@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// Every property has a default and nothing is `.unique` because the store
 /// is CloudKit-backed; CloudKit can't enforce uniqueness across devices.
-extension MonthlioSchemaV3 {
+extension MonthlioSchemaV6 {
     @Model
     final class Expense {
         var id: UUID = UUID()
@@ -35,6 +35,7 @@ extension MonthlioSchemaV3 {
         var notes: String?
         var createdAt: Date = Date.now
         /// Amount before the most recent edit, for price-increase tracking.
+        /// The full history is in `PriceChange` rows since schema version 6.
         var previousAmount: Decimal?
         var amountChangedAt: Date?
         /// "#RRGGBB" chosen by a Monthlio Pro user; nil shows the category's
@@ -44,6 +45,16 @@ extension MonthlioSchemaV3 {
         /// this moment; a recurring expense repeats it with its schedule.
         /// Added in schema version 3.
         var reminderDate: Date?
+        /// The day a free trial ends, stored as a civil day like `chargeDate`;
+        /// the first paid charge falls on it, and nothing is charged before.
+        /// Nil for an expense that never had a trial. Added in schema version 6.
+        var trialEndsAt: Date?
+        /// A category of the user's own (`CustomCategory.id`), when one was
+        /// chosen. `categoryRaw` keeps a built-in category underneath, which
+        /// is what shows when the custom one can't be found: deleted on
+        /// another device, or a backup restored where it never existed.
+        /// Added in schema version 6.
+        var customCategoryID: UUID?
 
         init(
             id: UUID = UUID(),
@@ -58,7 +69,9 @@ extension MonthlioSchemaV3 {
             notes: String? = nil,
             createdAt: Date = .now,
             colorHex: String? = nil,
-            reminderDate: Date? = nil
+            reminderDate: Date? = nil,
+            trialEndsAt: Date? = nil,
+            customCategoryID: UUID? = nil
         ) {
             self.id = id
             self.name = name
@@ -73,8 +86,12 @@ extension MonthlioSchemaV3 {
             self.createdAt = createdAt
             self.colorHex = colorHex
             self.reminderDate = reminderDate
+            self.trialEndsAt = trialEndsAt
+            self.customCategoryID = customCategoryID
         }
 
+        /// The built-in category: the one chosen, or the one underneath a
+        /// custom category. `CategoryCatalog` resolves the custom one.
         var category: ExpenseCategory {
             get { ExpenseCategory(rawValue: categoryRaw) ?? .other }
             set { categoryRaw = newValue.rawValue }
@@ -85,7 +102,9 @@ extension MonthlioSchemaV3 {
             set { cadenceRaw = newValue.rawValue }
         }
 
-        /// The custom color if one is set and valid, else the category's.
+        /// The custom color if one is set and valid, else the built-in
+        /// category's. A custom category's color comes through
+        /// `CategoryCatalog`, which knows the category rows.
         var displayColor: Color {
             colorHex.flatMap { Color(hex: $0) } ?? category.color
         }
@@ -108,15 +127,19 @@ extension MonthlioSchemaV3 {
 
         /// Records an amount change so subscriptions can flag price increases.
         /// Within `correctionWindow` of creation the change leaves no trace.
-        func updateAmount(_ newAmount: Decimal, at date: Date = .now) {
-            guard newAmount != amount else { return }
+        /// Returns whether a change was recorded, so the caller can add it to
+        /// the price history (`PriceChange`).
+        @discardableResult
+        func updateAmount(_ newAmount: Decimal, at date: Date = .now) -> Bool {
+            guard newAmount != amount else { return false }
             if date.timeIntervalSince(createdAt) < Self.correctionWindow {
                 amount = newAmount
-                return
+                return false
             }
             previousAmount = amount
             amountChangedAt = date
             amount = newAmount
+            return true
         }
 
         /// Forgets the last price change: the user says it wasn't one, or the
@@ -128,7 +151,7 @@ extension MonthlioSchemaV3 {
     }
 }
 
-typealias Expense = MonthlioSchemaV3.Expense
+typealias Expense = MonthlioSchemaV6.Expense
 
 extension Expense: ExpenseCosting {}
 
@@ -163,6 +186,36 @@ extension Expense {
             changed = true
         }
         if changed { context.saveReporting("the charge dates") }
+    }
+}
+
+extension MonthlioSchemaV3 {
+    /// The expense as shipped in 1.5 through 1.7, kept only so those stores
+    /// can migrate. Never used by the app itself.
+    @Model
+    final class Expense {
+        var id: UUID = UUID()
+        var name: String = ""
+        var amount: Decimal = 0
+        var currencyCode: String = ""
+        var categoryRaw: String = ExpenseCategory.other.rawValue
+        var cadenceRaw: String = Cadence.monthly.rawValue
+        var dueDay: Int?
+        var chargeDate: Date?
+        var isActive: Bool = true
+        var notes: String?
+        var createdAt: Date = Date.now
+        var previousAmount: Decimal?
+        var amountChangedAt: Date?
+        var colorHex: String?
+        var reminderDate: Date?
+
+        init(name: String, amount: Decimal, category: ExpenseCategory, reminderDate: Date? = nil) {
+            self.name = name
+            self.amount = amount
+            self.categoryRaw = category.rawValue
+            self.reminderDate = reminderDate
+        }
     }
 }
 

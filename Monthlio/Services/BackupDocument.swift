@@ -26,6 +26,12 @@ struct BackupDocument: Codable, Equatable {
     var budgets: [BudgetRecord]
     var exchangeRates: [ExchangeRateRecord]
     var snapshots: [SnapshotRecord]
+    /// The user's own categories; absent in backups from before schema
+    /// version 6, and ignored by the versions before it.
+    var customCategories: [CustomCategoryRecord]?
+    /// Every recorded price change; absent in backups from before schema
+    /// version 6.
+    var priceChanges: [PriceChangeRecord]?
 
     /// The two fields read before the rest, so a file from a newer format
     /// that drops or renames a field the current struct needs is reported
@@ -62,6 +68,28 @@ struct BackupDocument: Codable, Equatable {
         var colorHex: String?
         /// The expense's own notification; absent in backups from before 1.5.
         var reminderDate: Date?
+        /// The last day of a free trial; absent before schema version 6.
+        var trialEndsAt: Date?
+        /// A category of the user's own, by its id; absent before schema version 6.
+        var customCategoryID: UUID?
+    }
+
+    struct CustomCategoryRecord: Codable, Equatable {
+        var id: UUID
+        var name: String
+        var symbol: String
+        var colorHex: String
+        var sortOrder: Int
+        var createdAt: Date
+    }
+
+    struct PriceChangeRecord: Codable, Equatable {
+        var id: UUID
+        var expenseID: UUID
+        var previousAmount: String
+        var newAmount: String
+        var currencyCode: String
+        var changedAt: Date
     }
 
     struct BudgetRecord: Codable, Equatable {

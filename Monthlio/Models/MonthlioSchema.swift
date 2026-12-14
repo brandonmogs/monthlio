@@ -59,9 +59,23 @@ enum MonthlioSchemaV5: VersionedSchema {
     }
 }
 
+/// V6 adds `Expense.trialEndsAt` (a free trial's last day) and
+/// `Expense.customCategoryID`, and two models: `CustomCategory`, the user's
+/// own categories, and `PriceChange`, the full price history of an expense.
+/// CloudKit needs `CD_trialEndsAt` and `CD_customCategoryID` on `CD_Expense`
+/// and the `CD_CustomCategory` and `CD_PriceChange` record types deployed to
+/// the Production schema before this ships.
+enum MonthlioSchemaV6: VersionedSchema {
+    static let versionIdentifier = Schema.Version(6, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [Expense.self, MonthlioSchemaV5.AppSettings.self, MonthlioSchemaV1.CategoryBudget.self, MonthlioSchemaV4.MonthSnapshot.self, MonthlioSchemaV1.ExchangeRate.self, CustomCategory.self, PriceChange.self]
+    }
+}
+
 enum MonthlioMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [MonthlioSchemaV1.self, MonthlioSchemaV2.self, MonthlioSchemaV3.self, MonthlioSchemaV4.self, MonthlioSchemaV5.self]
+        [MonthlioSchemaV1.self, MonthlioSchemaV2.self, MonthlioSchemaV3.self, MonthlioSchemaV4.self, MonthlioSchemaV5.self, MonthlioSchemaV6.self]
     }
 
     static var stages: [MigrationStage] {
@@ -70,6 +84,7 @@ enum MonthlioMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: MonthlioSchemaV2.self, toVersion: MonthlioSchemaV3.self),
             .lightweight(fromVersion: MonthlioSchemaV3.self, toVersion: MonthlioSchemaV4.self),
             .lightweight(fromVersion: MonthlioSchemaV4.self, toVersion: MonthlioSchemaV5.self),
+            .lightweight(fromVersion: MonthlioSchemaV5.self, toVersion: MonthlioSchemaV6.self),
         ]
     }
 }

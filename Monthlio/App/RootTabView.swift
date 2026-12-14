@@ -34,6 +34,7 @@ struct RootTabView: View {
     @AppStorage(DeviceSettings.remindersEnabledKey, store: SyncPreference.standard) private var remindersEnabled = false
     @AppStorage(DeviceSettings.reminderHourKey, store: SyncPreference.standard) private var reminderHour = DeviceSettings.defaultReminderHour
     @AppStorage(DeviceSettings.weeklyDigestKey, store: SyncPreference.standard) private var weeklyDigest = false
+    @AppStorage(DeviceSettings.tintKey, store: SyncPreference.standard) private var tintValue = AppTint.green.rawValue
 
     enum Tab: String, CaseIterable {
         case dashboard, expenses, subscriptions, upcoming
@@ -63,6 +64,9 @@ struct RootTabView: View {
             .environment(currencyStore)
             .environment(deleted)
             .environment(\.categoryCatalog, catalog)
+            // The chosen tint, for the controls and the few painted accents.
+            .tint(tint.color)
+            .environment(\.monthlioTint, tint.color)
             // The shield window covers the screen, but assistive tech and
             // keyboard focus can still reach views underneath it.
             .accessibilityHidden(lock.isLocked)
@@ -218,6 +222,8 @@ struct RootTabView: View {
 
     /// The user's own categories, as every row and picker resolves them.
     private var catalog: CategoryCatalog { CategoryCatalog(customCategories) }
+
+    private var tint: AppTint { AppTint(rawValue: tintValue) ?? .green }
 
     private var rowCounts: String {
         "\(expenses.count)|\(settingsRows.count)|\(budgets.count)|\(snapshots.count)|\(rates.count)|\(customCategories.count)|\(priceChanges.count)"

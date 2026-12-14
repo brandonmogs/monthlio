@@ -12,6 +12,7 @@ enum PaywallPurpose {
 /// One-time purchase sheet for Monthlio Pro.
 struct PaywallView: View {
     @Environment(ProStore.self) private var pro
+    @Environment(\.monthlioTint) private var tint
     @Environment(\.dismiss) private var dismiss
     var purpose: PaywallPurpose = .pro
     /// Runs after a successful purchase, restore or code, once sync has
@@ -65,6 +66,7 @@ struct PaywallContent: View {
 /// and navigation containers so ImageRenderer can draw it: the in-app
 /// purchase review screenshot comes from a test that renders this view.
 struct PaywallBody: View {
+    @Environment(\.monthlioTint) private var tint
     @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
     var purpose: PaywallPurpose = .pro
@@ -105,7 +107,7 @@ struct PaywallBody: View {
                                 .font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 5)
-                                .background(Color.accentColor.opacity(0.12), in: Capsule())
+                                .background(tint.opacity(0.12), in: Capsule())
                                 .accessibilityLabel(Text("One-time purchase, \(product.displayPrice)"))
                         }
                     }

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Monthly totals for the trailing window, current month emphasized.
 struct HistoryBarChart: View {
+    @Environment(\.monthlioTint) private var tint
     let snapshots: [MonthSnapshot]
 
     private var currentKey: String { WidgetSnapshot.monthKey(for: .now) }
@@ -24,7 +25,7 @@ struct HistoryBarChart: View {
                     y: .value("Total", snapshot.total.doubleValue)
                 )
                 .cornerRadius(4)
-                .foregroundStyle(snapshot.key == currentKey ? Color.accentColor : Color.accentColor.opacity(0.35))
+                .foregroundStyle(snapshot.key == currentKey ? tint : tint.opacity(0.35))
                 .accessibilityLabel(snapshot.monthStart.formatted(.dateTime.month(.wide).year()))
                 .accessibilityValue(snapshot.total.roundedForBase.currencyString)
             }

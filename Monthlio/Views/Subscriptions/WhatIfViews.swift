@@ -5,6 +5,7 @@ import SwiftUI
 struct WhatIfRow: View {
     @Environment(CurrencyStore.self) private var currencyStore
     @Environment(\.categoryCatalog) private var catalog
+    @Environment(\.monthlioTint) private var tint
     let expense: Expense
     let isSelected: Bool
     let onToggle: () -> Void
@@ -14,7 +15,7 @@ struct WhatIfRow: View {
             HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isSelected ? tint : Color.secondary)
                     .accessibilityHidden(true)
                 CategoryTile(color: catalog.color(of: expense), symbol: catalog.display(for: expense).symbol)
                 Text(expense.name)

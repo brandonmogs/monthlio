@@ -50,6 +50,9 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- Four app icons (Classic, Mint, Graphite, Sunset) and six tints in
+  Settings > Appearance, Pro perks; the icon is iOS's own setting and the
+  tint stays on the device
 - Siri and Shortcuts: "Add an expense in Monthlio", "What's my monthly
   total in Monthlio" and "What's coming up in Monthlio" (App Intents in
   `Monthlio/Intents`); the answers stay silent while the app lock is on
@@ -331,6 +334,8 @@ MonthlioTests/  unit tests, one file per service, model, view model and migratio
 MonthlioUITests/ UI smoke tests; launch flags come from Monthlio/App/LaunchArguments.swift
 Scripts/        asc.py (App Store Connect), sandbox-check.sh, cloudkit-schema.sh,
                 release-lint.py, sync-string-catalog.py, xcresult-report.py,
+                make-icon-themes.swift (the three alternate icons and the four
+                  picker previews from the light icon)
                 make-icon-variants.swift (the dark and tinted icon appearances
                 from the light 1024, after the icon is redrawn)
 StoreKit/       local StoreKit configuration for testing purchases

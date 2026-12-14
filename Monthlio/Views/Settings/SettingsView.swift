@@ -53,6 +53,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                AppearanceSection { openPaywall(for: .pro) }
                 SecuritySection()
                 RemindersSection()
                 SyncSection(syncEnabled: $syncEnabled) { openPaywall(for: .sync) }

@@ -4,6 +4,7 @@ import SwiftUI
 /// everyone who hasn't bought it, a thank-you for everyone who has.
 struct ProSection: View {
     @Environment(ProStore.self) private var pro
+    @Environment(\.monthlioTint) private var tint
     /// Opens the paywall.
     var onUpgrade: () -> Void
 
@@ -15,7 +16,7 @@ struct ProSection: View {
             } else {
                 Button(action: onUpgrade) {
                     HStack(spacing: 12) {
-                        CategoryTile(color: .accentColor, symbol: "sparkles", glyph: .white, font: .subheadline.weight(.semibold))
+                        CategoryTile(color: tint, symbol: "sparkles", glyph: .white, font: .subheadline.weight(.semibold))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Get Monthlio Pro")
                                 .font(.headline)
@@ -40,7 +41,7 @@ struct ProSection: View {
     }
 
     private var pitch: String {
-        let pitch = String(localized: "iCloud sync, custom colors, CSV export and Family Sharing.")
+        let pitch = String(localized: "iCloud sync, custom colors, icons and tints, CSV export and Family Sharing.")
         guard let product = pro.product else { return pitch }
         return pitch + " " + String(localized: "One-time purchase, \(product.displayPrice).")
     }

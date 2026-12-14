@@ -2,12 +2,13 @@ import SwiftUI
 
 /// The small "Pro" capsule on rows that open the Pro page for free users.
 struct ProBadge: View {
+    @Environment(\.monthlioTint) private var tint
     var body: some View {
         Text("Pro")
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(Color.accentColor.opacity(0.15), in: Capsule())
+            .background(tint.opacity(0.15), in: Capsule())
     }
 }
 

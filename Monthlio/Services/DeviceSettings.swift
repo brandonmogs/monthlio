@@ -20,6 +20,8 @@ enum DeviceSettings {
     static let reminderHourKey = "reminders.hour"
     /// The Sunday-evening look at the week ahead.
     static let weeklyDigestKey = "reminders.weeklyDigest"
+    /// The tint the controls take (`AppTint`).
+    static let tintKey = "appearance.tint"
     /// The period the dashboard headline is shown per (`TotalPeriod`).
     static let totalPeriodKey = "dashboard.period"
     static let migrationKey = "device.migrationVersion"

@@ -8,6 +8,9 @@ extension UTType {
     /// AirDrop opens in Monthlio instead of only through the picker, whose
     /// JSON filter showed every JSON file on the device.
     static let monthlioBackup = UTType(exportedAs: "com.monthlio.backup", conformingTo: .json)
+    /// A backup sealed with a passphrase (`BackupCipher`): a JSON envelope
+    /// under its own extension, declared beside the plain one.
+    static let monthlioSealedBackup = UTType(exportedAs: "com.monthlio.backup.sealed", conformingTo: .json)
 }
 
 /// Versioned, self-describing JSON backup of everything the app stores.
@@ -142,17 +145,18 @@ struct BackupDocument: Codable, Equatable {
     /// The extension `UTType.monthlioBackup` is declared with. Backups made
     /// before 1.7 end in `.json`; the picker still accepts those.
     static let fileExtension = "monthliobackup"
+    static let sealedFileExtension = "monthliosealed"
 
     /// Filename like "Monthlio Backup 2026-09-24.monthliobackup", or with
     /// the time, "Monthlio Backup 2026-09-24 19-45-03.monthliobackup", for
     /// the automatic backups, of which a day can hold several.
-    static func fileName(for date: Date = .now, withTime: Bool = false) -> String {
+    static func fileName(for date: Date = .now, withTime: Bool = false, sealed: Bool = false) -> String {
         var stamp = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
         if withTime {
             let parts = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
             stamp += String(format: " %02d-%02d-%02d", parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)
         }
-        return "Monthlio Backup \(stamp).\(fileExtension)"
+        return "Monthlio Backup \(stamp).\(sealed ? sealedFileExtension : fileExtension)"
     }
 }
 

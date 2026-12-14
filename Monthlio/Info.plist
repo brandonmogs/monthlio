@@ -18,6 +18,16 @@
 				<string>com.monthlio.backup</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Monthlio Sealed Backup</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.monthlio.backup.sealed</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
@@ -90,6 +100,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>monthliobackup</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Monthlio Sealed Backup</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.monthlio.backup.sealed</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>monthliosealed</string>
 				</array>
 			</dict>
 		</dict>

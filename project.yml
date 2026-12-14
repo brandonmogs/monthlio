@@ -60,11 +60,23 @@ targets:
             UTTypeTagSpecification:
               public.filename-extension:
                 - monthliobackup
+          # The same backup sealed with a passphrase (BackupCipher).
+          - UTTypeIdentifier: com.monthlio.backup.sealed
+            UTTypeDescription: Monthlio Sealed Backup
+            UTTypeConformsTo:
+              - public.json
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - monthliosealed
         CFBundleDocumentTypes:
           - CFBundleTypeName: Monthlio Backup
             LSHandlerRank: Owner
             LSItemContentTypes:
               - com.monthlio.backup
+          - CFBundleTypeName: Monthlio Sealed Backup
+            LSHandlerRank: Owner
+            LSItemContentTypes:
+              - com.monthlio.backup.sealed
     entitlements:
       path: Monthlio/Monthlio.entitlements
       properties:

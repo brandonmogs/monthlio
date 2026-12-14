@@ -25,6 +25,7 @@ struct RootTabView: View {
     /// A backup file opened from Mail, Messages, AirDrop or Files, waiting
     /// on replace or merge, and the outcome.
     @State private var pendingRestore: BackupDocument?
+    @State private var lockedRestore: Data?
     @State private var dataNotice: DataNotice?
     /// The expense a tapped reminder asked for.
     @State private var linkedExpense: Expense?
@@ -137,7 +138,7 @@ struct RootTabView: View {
             } message: {
                 Text("This device has no passcode, so Monthlio can't lock. Set a passcode in the Settings app, then turn the lock back on in Monthlio's Settings.")
             }
-            .restoreBackupFlow(pending: $pendingRestore, notice: $dataNotice)
+            .restoreBackupFlow(pending: $pendingRestore, locked: $lockedRestore, notice: $dataNotice)
             .dataNoticeAlert($dataNotice)
     }
 
@@ -178,7 +179,7 @@ struct RootTabView: View {
         Task {
             // The dialog can't be presented while a sheet is still going away.
             if hadSheet { try? await Task.sleep(for: .milliseconds(600)) }
-            apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, notice: $dataNotice)
+            apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, locked: $lockedRestore, notice: $dataNotice)
         }
     }
 

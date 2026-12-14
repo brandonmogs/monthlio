@@ -24,6 +24,8 @@ struct DataSection: View {
     @State private var showingRestorePicker = false
     @State private var showingImportPicker = false
     @State private var pendingRestore: BackupDocument?
+    @State private var lockedRestore: Data?
+    @State private var showingSealSheet = false
     @State private var pendingImport: CSVImportPreview?
     @State private var showingStatementPicker = false
     @State private var pendingStatement: StatementImporter.Preview?
@@ -74,12 +76,22 @@ struct DataSection: View {
             .fileExporter(
                 isPresented: Binding(get: { backupFile != nil }, set: { if !$0 { backupFile = nil } }),
                 document: backupFile,
-                contentType: .monthlioBackup,
-                defaultFilename: BackupDocument.fileName()
+                contentType: backupFile?.contentType ?? .monthlioBackup,
+                defaultFilename: BackupDocument.fileName(sealed: backupFile?.contentType == .monthlioSealedBackup)
             ) { result in
                 if case .failure(let error) = result {
                     notice = DataNotice(title: String(localized: "Backup failed"), message: Text(error.localizedDescription))
                 }
+            }
+
+            Button {
+                showingSealSheet = true
+            } label: {
+                Label("Back Up with Passphrase…", systemImage: "lock.doc")
+            }
+            .accessibilityIdentifier("data-backup-sealed")
+            .sheet(isPresented: $showingSealSheet) {
+                PassphraseSheet(purpose: .seal) { passphrase in sealBackup(with: passphrase) }
             }
 
             Button {
@@ -89,10 +101,10 @@ struct DataSection: View {
             }
             .accessibilityIdentifier("data-restore")
             // Backups made before the type was declared end in .json.
-            .fileImporter(isPresented: $showingRestorePicker, allowedContentTypes: [.monthlioBackup, .json]) { result in
+            .fileImporter(isPresented: $showingRestorePicker, allowedContentTypes: [.monthlioBackup, .monthlioSealedBackup, .json]) { result in
                 handleRestorePick(result)
             }
-            .restoreBackupFlow(pending: $pendingRestore, notice: $notice)
+            .restoreBackupFlow(pending: $pendingRestore, locked: $lockedRestore, notice: $notice)
 
             NavigationLink(value: SettingsDestination.backups) {
                 LabeledContent {
@@ -248,12 +260,35 @@ struct DataSection: View {
         }
     }
 
+    /// The backup under the passphrase. The key takes a moment to draw
+    /// from it, so that happens off the main thread, and the exporter
+    /// opens once the sheet has gone.
+    private func sealBackup(with passphrase: String) -> String? {
+        let plain: Data
+        do {
+            plain = try BackupService.data(from: modelContext)
+        } catch {
+            return error.localizedDescription
+        }
+        Task.detached(priority: .userInitiated) {
+            let result = Result { try BackupCipher.seal(plain, passphrase: passphrase) }
+            try? await Task.sleep(for: .milliseconds(600))
+            await MainActor.run {
+                switch result {
+                case .success(let sealed): backupFile = BackupFileDocument(data: sealed, contentType: .monthlioSealedBackup)
+                case .failure(let error): notice = DataNotice(title: String(localized: "Backup failed"), message: Text(error.localizedDescription))
+                }
+            }
+        }
+        return nil
+    }
+
     private func handleRestorePick(_ result: Result<URL, Error>) {
         switch result {
         case .failure(let error):
             notice = DataNotice(title: String(localized: "Couldn't open the file"), message: Text(error.localizedDescription))
         case .success(let url):
-            apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, notice: $notice)
+            apply(BackupRestore.offer(url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, locked: $lockedRestore, notice: $notice)
         }
     }
 
@@ -436,17 +471,21 @@ extension View {
 
 /// Wraps backup JSON for `fileExporter`, which saves through the Files picker.
 struct BackupFileDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.monthlioBackup, .json] }
-    static var writableContentTypes: [UTType] { [.monthlioBackup] }
+    static var readableContentTypes: [UTType] { [.monthlioBackup, .monthlioSealedBackup, .json] }
+    static var writableContentTypes: [UTType] { [.monthlioBackup, .monthlioSealedBackup] }
 
     let data: Data
+    /// Plain, or sealed with a passphrase.
+    var contentType: UTType = .monthlioBackup
 
-    init(data: Data) {
+    init(data: Data, contentType: UTType = .monthlioBackup) {
         self.data = data
+        self.contentType = contentType
     }
 
     init(configuration: ReadConfiguration) throws {
         data = configuration.file.regularFileContents ?? Data()
+        contentType = BackupCipher.isSealed(data) ? .monthlioSealedBackup : .monthlioBackup
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {

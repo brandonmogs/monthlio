@@ -14,6 +14,9 @@ enum BackupRestore {
         /// Replace or merge is the user's call; the flow asks.
         case ask(BackupDocument)
         case failed(DataNotice)
+        /// Sealed with a passphrase: the flow asks for it, then
+        /// `offer(_:in:syncing:)` goes on with what it opened.
+        case locked(Data)
     }
 
     /// Reads and decodes the file. The question is skipped only for a store
@@ -26,6 +29,12 @@ enum BackupRestore {
         } catch {
             return .failed(DataNotice(title: String(localized: "Couldn't open the file"), message: Text(error.localizedDescription)))
         }
+        if BackupCipher.isSealed(data) { return .locked(data) }
+        return offer(data, in: context, syncing: syncing)
+    }
+
+    /// A backup's bytes, plain or just opened.
+    static func offer(_ data: Data, in context: ModelContext, syncing: Bool) -> Offer {
         do {
             let document = try BackupService.decode(data)
             if BackupService.isEmpty(context), !syncing {
@@ -103,26 +112,60 @@ enum BackupRestore {
     }
 }
 
-/// Asks replace or merge for `pending` and reports the outcome in `notice`.
+/// Asks the passphrase for `locked`, then replace or merge for `pending`,
+/// and reports the outcome in `notice`.
 struct RestoreBackupFlow: ViewModifier {
     @Environment(\.modelContext) private var modelContext
     @Environment(LaunchState.self) private var launch
     @Binding var pending: BackupDocument?
+    @Binding var locked: Data?
     @Binding var notice: DataNotice?
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(
-            "Restore this backup?",
-            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
-            titleVisibility: .visible,
-            presenting: pending
-        ) { document in
-            Button("Replace everything", role: .destructive) { restore(document, mode: .replace) }
-            Button("Merge with current data") { restore(document, mode: .merge) }
-            Button("Cancel", role: .cancel) { pending = nil }
-        } message: { document in
-            BackupRestore.warning(for: document, syncing: launch.isCloudSyncEnabled)
+        content
+            .sheet(isPresented: Binding(get: { locked != nil }, set: { if !$0 { locked = nil } })) {
+                PassphraseSheet(purpose: .open) { passphrase in unlock(with: passphrase) }
+            }
+            .confirmationDialog(
+                "Restore this backup?",
+                isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+                titleVisibility: .visible,
+                presenting: pending
+            ) { document in
+                Button("Replace everything", role: .destructive) { restore(document, mode: .replace) }
+                Button("Merge with current data") { restore(document, mode: .merge) }
+                Button("Cancel", role: .cancel) { pending = nil }
+            } message: { document in
+                BackupRestore.warning(for: document, syncing: launch.isCloudSyncEnabled)
+            }
+    }
+
+    /// A wrong passphrase keeps the sheet up with the message; anything
+    /// else goes on as a picked file does. The question, when there is
+    /// one, waits for the sheet to go away.
+    private func unlock(with passphrase: String) -> String? {
+        guard let data = locked else { return nil }
+        let plain: Data
+        do {
+            plain = try BackupCipher.open(data, passphrase: passphrase)
+        } catch BackupCipher.Error.wrongPassphrase {
+            return BackupCipher.Error.wrongPassphrase.localizedDescription
+        } catch {
+            locked = nil
+            notice = DataNotice(title: String(localized: "Couldn't restore"), message: Text(error.localizedDescription))
+            return nil
         }
+        locked = nil
+        let offer = BackupRestore.offer(plain, in: modelContext, syncing: launch.isCloudSyncEnabled)
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            switch offer {
+            case .restored(let result), .failed(let result): notice = result
+            case .ask(let document): pending = document
+            case .locked(let data): locked = data
+            }
+        }
+        return nil
     }
 
     private func restore(_ document: BackupDocument, mode: RestoreMode) {
@@ -132,15 +175,17 @@ struct RestoreBackupFlow: ViewModifier {
 }
 
 extension View {
-    func restoreBackupFlow(pending: Binding<BackupDocument?>, notice: Binding<DataNotice?>) -> some View {
-        modifier(RestoreBackupFlow(pending: pending, notice: notice))
+    func restoreBackupFlow(pending: Binding<BackupDocument?>, locked: Binding<Data?>, notice: Binding<DataNotice?>) -> some View {
+        modifier(RestoreBackupFlow(pending: pending, locked: locked, notice: notice))
     }
 
-    /// Applies a backup offer to a view's pending-restore and notice state.
-    func apply(_ offer: BackupRestore.Offer, pending: Binding<BackupDocument?>, notice: Binding<DataNotice?>) {
+    /// Applies a backup offer to a view's pending-restore, locked-file and
+    /// notice state.
+    func apply(_ offer: BackupRestore.Offer, pending: Binding<BackupDocument?>, locked: Binding<Data?>, notice: Binding<DataNotice?>) {
         switch offer {
         case .restored(let result), .failed(let result): notice.wrappedValue = result
         case .ask(let document): pending.wrappedValue = document
+        case .locked(let data): locked.wrappedValue = data
         }
     }
 }

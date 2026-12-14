@@ -50,6 +50,11 @@ cost broken down by category.
   short code in the set today once its holders have redeemed it
 - Weekly, biweekly, quarterly and yearly charges on the timeline, in
   reminders and in the widget once they have a next charge date
+- "Back Up with Passphrase…": the same backup sealed with AES-GCM under a
+  key drawn from a passphrase (PBKDF2 with a salt per file, then HKDF), as
+  a `.monthliosealed` file Mail and Files open in Monthlio; restoring one
+  asks for the passphrase first. Automatic backups stay plain, under the
+  device's own file protection
 - "Find Recurring Charges…" in Settings > Data: a bank or card statement
   export (date, description, amount, or debit and credit columns) is
   grouped by merchant, the charges that come back weekly, every two
@@ -321,7 +326,8 @@ Monthlio/
                   the year-on-year comparison)
                 search: SpotlightIndexer (the Core Spotlight items, from the sync pass)
                 statements: StatementImporter (merchants, intervals, candidates)
-                files: BackupDocument (and the .monthliobackup type), BackupService,
+                files: BackupDocument (and the .monthliobackup and .monthliosealed types),
+                  BackupCipher (the passphrase seal), BackupService,
                   AutomaticBackups, CSVParser, CSVImporter, CSVAliases, CSVExporter
                 store: StoreOpener, StoreMaintenance, DataErasure, RowCommit, ModelContext+Save,
                   SyncPreference, SyncStatusMonitor, ICloudAccount, DeviceSettings,

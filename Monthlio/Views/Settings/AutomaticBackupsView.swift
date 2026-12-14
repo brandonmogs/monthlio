@@ -8,6 +8,7 @@ struct AutomaticBackupsView: View {
     @Environment(LaunchState.self) private var launch
     @State private var files: [AutomaticBackups.File] = []
     @State private var pendingRestore: BackupDocument?
+    @State private var lockedRestore: Data?
     @State private var notice: DataNotice?
 
     var body: some View {
@@ -19,7 +20,7 @@ struct AutomaticBackupsView: View {
                 }
                 ForEach(files) { file in
                     Button {
-                        apply(BackupRestore.offer(file.url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, notice: $notice)
+                        apply(BackupRestore.offer(file.url, in: modelContext, syncing: launch.isCloudSyncEnabled), pending: $pendingRestore, locked: $lockedRestore, notice: $notice)
                     } label: {
                         LabeledContent {
                             Text(file.bytes.formatted(.byteCount(style: .file)))
@@ -37,7 +38,7 @@ struct AutomaticBackupsView: View {
         }
         .navigationTitle("Automatic Backups")
         .navigationBarTitleDisplayMode(.inline)
-        .restoreBackupFlow(pending: $pendingRestore, notice: $notice)
+        .restoreBackupFlow(pending: $pendingRestore, locked: $lockedRestore, notice: $notice)
         .dataNoticeAlert($notice)
         .onAppear(perform: refresh)
         // A restore writes a copy of what was there first; show it.

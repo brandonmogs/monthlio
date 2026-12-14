@@ -19,23 +19,46 @@ enum SampleData {
     #if DEBUG
     /// Seeds a realistic set of expenses on first launch of a DEBUG build.
     /// Pass `-MonthlioSkipSeed` as a launch argument to see the empty state.
+    /// Simulator only, and never into a store that syncs: a Debug run on a
+    /// phone signed in to iCloud with an empty local store would export the
+    /// sample set to the Development environment and on to every
+    /// development device on the account, where the dedupe can't take
+    /// expenses back out.
     static func seedIfNeeded(in context: ModelContext) {
-        guard !LaunchOptions.current.skipSeed else { return }
+        guard shouldSeed(LaunchOptions.current, syncing: SyncPreference.isEnabled(), simulator: isSimulator) else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Expense>())) ?? 0
         guard existing == 0 else { return }
 
         for expense in debugSeed() {
             context.insert(expense)
         }
+        // With sync off there is no import to race, so the settings row the
+        // supporting data fills is created here; seedSupportingData itself
+        // never adds one.
+        _ = AppSettings.current(in: context)
         seedSupportingData(in: context)
         context.saveReporting("the sample data")
     }
 
+    /// The seed's conditions, apart from the environment so a test can set them.
+    static func shouldSeed(_ options: LaunchOptions, syncing: Bool, simulator: Bool) -> Bool {
+        !options.skipSeed && !syncing && simulator
+    }
+
+    static let isSimulator: Bool = {
+        #if targetEnvironment(simulator)
+        true
+        #else
+        false
+        #endif
+    }()
+
     /// Income, a couple of budgets (one deliberately over), and eight months
-    /// of history so the dashboard has something to chart.
+    /// of history so the dashboard has something to chart. Fills the
+    /// settings row the store has and never inserts one: a second row is
+    /// what the dedupe at launch exists to undo.
     static func seedSupportingData(in context: ModelContext, now: Date = .now) {
-        let settings = AppSettings.current(in: context)
-        if settings.monthlyIncome == 0 { settings.monthlyIncome = 5200 }
+        if let settings = AppSettings.existing(in: context), settings.monthlyIncome == 0 { settings.monthlyIncome = 5200 }
 
         let budgetCount = (try? context.fetchCount(FetchDescriptor<CategoryBudget>())) ?? 0
         if budgetCount == 0 {

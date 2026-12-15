@@ -254,7 +254,7 @@ Before every submission, in this order:
    "Monthlio team", every build is available to it) on a real phone and
    walk: the paywall and Restore Purchases, the Pro code field, an expense
    notification, both widgets, the app lock.
-7. `Scripts/asc.py build` and `submit --confirm`.
+8. `Scripts/asc.py build` and `submit --confirm`.
 
 Things App Store Connect needs that the code can't do for you:
 

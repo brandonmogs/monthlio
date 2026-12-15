@@ -68,8 +68,11 @@ struct SubscriptionsView: View {
             }
             .navigationTitle("Recurring")
             .toolbar {
-                if !active.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
+                // The condition sits inside the item: an `if` at the top of
+                // the closure is ambiguous to Xcode 26's compiler, which
+                // can't tell the toolbar-content builder from the view one.
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !active.isEmpty {
                         Button(whatIf.isSelecting ? String(localized: "Done") : String(localized: "What if…")) {
                             withAnimation(Motion.animation()) { whatIf.toggleSelecting() }
                         }

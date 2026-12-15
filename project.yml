@@ -94,6 +94,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.monthlio.app
         DEVELOPMENT_TEAM: Y5866VXSB9
         TARGETED_DEVICE_FAMILY: "1,2"
+        # The iPad app on Apple silicon Macs ("Designed for iPad"): the Xcode
+        # default, written down because the App Store's "Make available on
+        # Mac" switch relies on it. README, Shipping checklist, item 7.
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -12,38 +12,44 @@ struct AppearanceSection: View {
     /// Opens the paywall.
     var onUpgrade: () -> Void
 
+    /// A Mac running the iPad app has no alternate icons, so it gets the
+    /// tint alone rather than a row of icons that only ever fails.
+    private var offersIcons: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("App icon")
-                    .font(.subheadline.weight(.medium))
-                HStack(alignment: .top, spacing: 18) {
-                    ForEach(AppIconOption.allCases) { option in
-                        Button {
-                            choose(option)
-                        } label: {
-                            VStack(spacing: 6) {
-                                Image(option.previewName)
-                                    .resizable()
-                                    .frame(width: 56, height: 56)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12.5, style: .continuous))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12.5, style: .continuous)
-                                            .strokeBorder(option == icon ? tint : .clear, lineWidth: 2.5)
-                                    )
-                                Text(option.title)
-                                    .font(.caption2)
-                                    .foregroundStyle(option == icon ? .primary : .secondary)
+            if offersIcons {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("App icon")
+                        .font(.subheadline.weight(.medium))
+                    HStack(alignment: .top, spacing: 18) {
+                        ForEach(AppIconOption.allCases) { option in
+                            Button {
+                                choose(option)
+                            } label: {
+                                VStack(spacing: 6) {
+                                    Image(option.previewName)
+                                        .resizable()
+                                        .frame(width: 56, height: 56)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12.5, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 12.5, style: .continuous)
+                                                .strokeBorder(option == icon ? tint : .clear, lineWidth: 2.5)
+                                        )
+                                    Text(option.title)
+                                        .font(.caption2)
+                                        .foregroundStyle(option == icon ? .primary : .secondary)
+                                }
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(option.title))
+                            .accessibilityAddTraits(option == icon ? .isSelected : [])
+                            .accessibilityIdentifier("icon-\(option.rawValue)")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(option.title))
-                        .accessibilityAddTraits(option == icon ? .isSelected : [])
-                        .accessibilityIdentifier("icon-\(option.rawValue)")
                     }
                 }
+                .padding(.vertical, 4)
             }
-            .padding(.vertical, 4)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Tint")
                     .font(.subheadline.weight(.medium))
@@ -77,7 +83,11 @@ struct AppearanceSection: View {
                 if !pro.isEntitled { ProBadge() }
             }
         } footer: {
-            Text("The icon and the tint stay on this device.")
+            if offersIcons {
+                Text("The icon and the tint stay on this device.")
+            } else {
+                Text("The tint stays on this device.")
+            }
         }
         .dataNoticeAlert($notice)
     }

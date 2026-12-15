@@ -4044,6 +4044,16 @@
         }
       }
     },
+    "The tint stays on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tono se queda en este dispositivo."
+          }
+        }
+      }
+    },
     "The week ahead": {
       "localizations": {
         "es": {

@@ -228,7 +228,15 @@ Before every submission, in this order:
    (`Scripts/asc.py iap --product-id com.monthlio.app.pro --name "Monthlio Pro"
    --description "…"`, 45 characters at most) must name the same benefits
    as the paywall's list in `PaywallView`.
-6. Archive and upload, signed in to Xcode (Settings > Accounts) or with
+6. Mac, once, before turning on "Make available on Mac" in App Store
+   Connect (Pricing and Availability): the build is the iPad app as it is
+   (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD` in project.yml; "My Mac
+   (Designed for iPad)" in Xcode's destinations), so the pass is through
+   the lock (Touch ID or the Mac password), the file pickers for backup,
+   restore, CSV and statements, the date and color pickers, and the
+   widgets in Notification Center. The icon picker hides itself on a Mac,
+   which has no alternate icons; the tint stays.
+7. Archive and upload, signed in to Xcode (Settings > Accounts) or with
    the API key (`-authenticationKeyPath`, `-authenticationKeyID` and
    `-authenticationKeyIssuerID` on both commands):
 

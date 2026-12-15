@@ -22,48 +22,16 @@ struct SubscriptionsView: View {
         let cancelled = subscriptions.filter { !$0.isActive }
         let increases = active.filter(\.hadPriceIncrease).count
 
+        // The screen is built from typed pieces: as one expression, Xcode 26
+        // reported it as an ambiguous toolbar(content:) and nothing else.
         NavigationStack {
             Group {
                 if subscriptions.isEmpty {
-                    ContentUnavailableView(
-                        "No recurring expenses yet",
-                        systemImage: "arrow.triangle.2.circlepath",
-                        description: Text("Anything that repeats shows up here.")
-                    )
+                    emptyState
                 } else {
-                    List {
-                        if whatIf.isSelecting {
-                            Section("Active") {
-                                ForEach(active) { expense in
-                                    WhatIfRow(expense: expense, isSelected: whatIf.contains(expense.id)) { whatIf.toggle(expense.id) }
-                                }
-                            }
-                        } else {
-                            summarySection(active: active, increases: increases)
-
-                            Section("Active") {
-                                ForEach(active) { expense in
-                                    SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
-                                }
-                            }
-
-                            if !cancelled.isEmpty {
-                                Section("Cancelled") {
-                                    ForEach(cancelled) { expense in
-                                        SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .listStyle(.insetGrouped)
-                    .safeAreaInset(edge: .bottom) {
-                        if whatIf.isSelecting {
-                            WhatIfBar(savings: whatIf.savings(in: active, converter: converter)) {
-                                withAnimation(Motion.animation()) { whatIf.markCancelled(in: active, context: modelContext) }
-                            }
-                        }
-                    }
+                    list(active: active, cancelled: cancelled, increases: increases)
+                        .listStyle(.insetGrouped)
+                        .safeAreaInset(edge: .bottom) { whatIfBar(active: active) }
                 }
             }
             .navigationTitle("Recurring")
@@ -73,6 +41,54 @@ struct SubscriptionsView: View {
             }
             .sheet(item: $editingExpense) { ExpenseFormView(expense: $0) }
         }
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView(
+            "No recurring expenses yet",
+            systemImage: "arrow.triangle.2.circlepath",
+            description: Text("Anything that repeats shows up here.")
+        )
+    }
+
+    private func list(active: [Expense], cancelled: [Expense], increases: Int) -> some View {
+        List {
+            if whatIf.isSelecting {
+                Section("Active") {
+                    ForEach(active) { expense in
+                        WhatIfRow(expense: expense, isSelected: whatIf.contains(expense.id)) { whatIf.toggle(expense.id) }
+                    }
+                }
+            } else {
+                summarySection(active: active, increases: increases)
+
+                Section("Active") {
+                    ForEach(active) { expense in
+                        SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
+                    }
+                }
+
+                if !cancelled.isEmpty {
+                    Section("Cancelled") {
+                        ForEach(cancelled) { expense in
+                            SubscriptionRow(expense: expense, history: PriceHistory.series(for: expense, changes: priceChanges)) { editingExpense = expense }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The savings bar while ticking, with the cancel that pauses the
+    /// ticked rows.
+    @ViewBuilder private func whatIfBar(active: [Expense]) -> some View {
+        if whatIf.isSelecting {
+            WhatIfBar(savings: whatIf.savings(in: active, converter: currencyStore.converter)) { cancelTicked(in: active) }
+        }
+    }
+
+    private func cancelTicked(in active: [Expense]) {
+        withAnimation(Motion.animation()) { _ = whatIf.markCancelled(in: active, context: modelContext) }
     }
 
     /// Whether there is anything to tick: a recurring expense still running.

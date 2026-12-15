@@ -40,8 +40,10 @@ struct CustomCategoriesView: View {
         .navigationTitle("Categories")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !catalog.isEmpty {
-                ToolbarItem(placement: .primaryAction) { EditButton() }
+            // The condition inside the item: Xcode 26 can't type an `if` at
+            // the top of a toolbar closure (SubscriptionsView has the same).
+            ToolbarItem(placement: .primaryAction) {
+                if !catalog.isEmpty { EditButton() }
             }
         }
         .sheet(isPresented: $adding) {

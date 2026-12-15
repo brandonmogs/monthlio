@@ -375,25 +375,40 @@ final class MonthlioUITests: XCTestCase {
     /// Presenting a Files picker moves the scene to inactive, and with the
     /// lock on the blur used to come up over the picker and drop its
     /// keyboard. The picker must stay usable and the app unlocked after it.
-    func testAFilesPickerIsUsableWithTheLockOn() {
+    /// A simulator that never presents the picker (CI's iOS 26.5 one did
+    /// not in 15 seconds) is told from a shield over it by opening the
+    /// picker once with the lock off first.
+    func testAFilesPickerIsUsableWithTheLockOn() throws {
+        let plain = launch([LaunchArgument.settings])
+        guard openBackupPicker(in: plain, timeout: 30) else {
+            throw XCTSkip("this simulator doesn't present the Files picker")
+        }
+        plain.buttons["Cancel"].firstMatch.tap()
+        plain.terminate()
+
         let app = launch([LaunchArgument.lockEnabled, LaunchArgument.lockGrace, "60", LaunchArgument.settings])
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
+        XCTAssertTrue(openBackupPicker(in: app, timeout: 30), "the Files picker is up")
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertFalse(app.staticTexts["Monthlio is locked"].exists, "no lock screen over the picker")
+        XCTAssertTrue(cancel.isHittable, "nothing covers the picker")
+        saveScreenshot(app, name: "picker-with-lock-on")
+        cancel.tap()
+        XCTAssertTrue(app.buttons["data-backup"].waitForExistence(timeout: 10), "back in Settings")
+        XCTAssertFalse(app.staticTexts["Monthlio is locked"].exists, "back from the picker, still unlocked")
+    }
+
+    /// Scrolls Settings to "Back Up to File…", taps it and waits for the
+    /// picker's Cancel.
+    private func openBackupPicker(in app: XCUIApplication, timeout: TimeInterval) -> Bool {
+        guard app.navigationBars["Settings"].waitForExistence(timeout: 15) else { return false }
         let form = app.collectionViews.firstMatch
         let backUp = app.buttons["data-backup"]
         for _ in 0..<5 where !backUp.exists {
             form.swipeUp()
         }
-        XCTAssertTrue(backUp.waitForExistence(timeout: 5))
+        guard backUp.waitForExistence(timeout: 5) else { return false }
         backUp.tap()
-
-        let cancel = app.buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 15), "the Files picker is up")
-        XCTAssertFalse(app.staticTexts["Monthlio is locked"].exists, "no lock screen over the picker")
-        XCTAssertTrue(cancel.isHittable, "nothing covers the picker")
-        saveScreenshot(app, name: "picker-with-lock-on")
-        cancel.tap()
-        XCTAssertTrue(backUp.waitForExistence(timeout: 10), "back in Settings")
-        XCTAssertFalse(app.staticTexts["Monthlio is locked"].exists, "back from the picker, still unlocked")
+        return app.buttons["Cancel"].firstMatch.waitForExistence(timeout: timeout)
     }
 
     func testDeepLinkOpensTheUpcomingTab() {

@@ -1,0 +1,21 @@
+Categories of your own: add them in Settings > Categories, with a symbol and a color, and budget by them like the built-in ones.
+
+Free trials: mark an expense "Free trial first" with the day the trial ends. Nothing counts until then, and Monthlio reminds you two days before the first charge.
+
+Price history: every price change is kept and drawn on the expense's row, and in January the dashboard compares the year with the one before.
+
+Tap the dashboard total to see it per month, per year or per day.
+
+What if…: on the Recurring tab, tick the expenses you're thinking of cancelling, see what you'd save, and cancel them in one go.
+
+A look at the week ahead: an optional Sunday-evening reminder of what's due, in Settings > Reminders.
+
+Siri and Shortcuts: "Add an expense in Monthlio", "What's my monthly total in Monthlio" and "What's coming up in Monthlio"; your expenses show up in Spotlight; and there's an Add Expense button for Control Center. The medium widget gets an add button and a refresh button.
+
+Four app icons and six tints in Settings > Appearance, as Pro perks beside custom colors.
+
+Find Recurring Charges: pick a bank or card statement (CSV) in Settings > Data, and Monthlio finds the charges that repeat and adds the ones you tick.
+
+Back Up with Passphrase: a backup file that only your passphrase opens, beside the plain one. Restoring it asks for the passphrase.
+
+Monthlio now speaks Spanish.

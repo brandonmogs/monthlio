@@ -109,7 +109,7 @@ final class MonthlioUITests: XCTestCase {
         upgrade.tap()
 
         XCTAssertTrue(app.staticTexts["Monthlio Pro"].waitForExistence(timeout: 10))
-        for benefit in ["iCloud sync", "Custom colors", "CSV export", "Family Sharing", "Private by design", "Buy once, keep forever"] {
+        for benefit in ["iCloud sync", "Colors, icons and tints", "CSV export", "Family Sharing", "Private by design", "Buy once, keep forever"] {
             XCTAssertTrue(app.staticTexts[benefit].waitForExistence(timeout: 5), "\(benefit) is listed")
         }
         XCTAssertTrue(app.buttons["Restore Purchases"].exists)
@@ -164,7 +164,7 @@ final class MonthlioUITests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 10), "the Color row opens the Pro page")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'iCloud sync is already yours'")).firstMatch.waitForExistence(timeout: 5), "an early supporter is told sync is free")
         XCTAssertFalse(title.waitForNonExistence(timeout: 3), "the Pro page stays open for an early supporter")
-        XCTAssertTrue(app.staticTexts["Custom colors"].exists)
+        XCTAssertTrue(app.staticTexts["Colors, icons and tints"].exists)
         saveScreenshot(app, name: "color-pro-page")
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(color.waitForExistence(timeout: 5), "back on the form")

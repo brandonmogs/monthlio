@@ -1351,6 +1351,16 @@
         }
       }
     },
+    "Colors, icons and tints": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colores, iconos y tonos"
+          }
+        }
+      }
+    },
     "Confirm to require %@ when opening Monthlio": {
       "localizations": {
         "es": {
@@ -1567,16 +1577,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color personalizado"
-          }
-        }
-      }
-    },
-    "Custom colors": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colores personalizados"
           }
         }
       }
@@ -2158,12 +2158,12 @@
         }
       }
     },
-    "Give any expense its own color: on every screen, in every list and in your widgets.": {
+    "Give any expense its own color, on every screen and in your widgets, and give the app the icon and tint you like.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dale a cualquier gasto su propio color: en todas las pantallas, en todas las listas y en tus widgets."
+            "value": "Dale a cualquier gasto su propio color, en todas las pantallas y en tus widgets, y dale a la app el icono y el tono que prefieras."
           }
         }
       }
@@ -5928,12 +5928,12 @@
         }
       }
     },
-    "iCloud sync is already yours for free as an early supporter. Pro adds custom colors and CSV export, and supports the app.": {
+    "iCloud sync is already yours for free as an early supporter. Pro adds custom colors, icons and tints, and CSV export, and supports the app.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La sincronización con iCloud ya es tuya gratis por apoyar la app desde el principio. Pro añade colores personalizados y exportación a CSV, y apoya la app."
+            "value": "La sincronización con iCloud ya es tuya gratis por apoyar la app desde el principio. Pro añade colores personalizados, iconos y tonos, y exportación a CSV, y apoya la app."
           }
         }
       }

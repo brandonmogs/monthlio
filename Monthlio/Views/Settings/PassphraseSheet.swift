@@ -46,20 +46,28 @@ struct PassphraseSheet: View {
                     }
                 }
             }
-            .navigationTitle(purpose == .seal ? String(localized: "Seal the backup") : String(localized: "Open the backup"))
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(purpose == .seal ? String(localized: "Back Up") : String(localized: "Restore")) { submit() }
+                    Button(submitTitle) { submit() }
                         .disabled(!canSubmit)
                         .accessibilityIdentifier("passphrase-submit")
                 }
             }
             .onAppear { focused = true }
         }
+    }
+
+    private var title: String {
+        purpose == .seal ? String(localized: "Seal the backup") : String(localized: "Open the backup")
+    }
+
+    private var submitTitle: String {
+        purpose == .seal ? String(localized: "Back Up") : String(localized: "Restore")
     }
 
     private var footer: String {

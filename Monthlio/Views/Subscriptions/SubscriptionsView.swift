@@ -67,25 +67,36 @@ struct SubscriptionsView: View {
                 }
             }
             .navigationTitle("Recurring")
-            .toolbar {
-                // The condition sits inside the item: an `if` at the top of
-                // the closure is ambiguous to Xcode 26's compiler, which
-                // can't tell the toolbar-content builder from the view one.
-                ToolbarItem(placement: .topBarTrailing) {
-                    if !active.isEmpty {
-                        Button(whatIf.isSelecting ? String(localized: "Done") : String(localized: "What if…")) {
-                            withAnimation(Motion.animation()) { whatIf.toggleSelecting() }
-                        }
-                        .accessibilityIdentifier("recurring-what-if")
-                        .accessibilityHint(Text("Tick expenses to see what cancelling them would save"))
-                    }
-                }
-            }
+            .toolbar { whatIfToolbar }
             .onChange(of: active.isEmpty) { _, empty in
                 if empty, whatIf.isSelecting { whatIf.toggleSelecting() }
             }
             .sheet(item: $editingExpense) { ExpenseFormView(expense: $0) }
         }
+    }
+
+    /// Whether there is anything to tick: a recurring expense still running.
+    private var hasActive: Bool { expenses.contains { $0.cadence.isRecurring && $0.isActive } }
+
+    private var whatIfTitle: String {
+        whatIf.isSelecting ? String(localized: "Done") : String(localized: "What if…")
+    }
+
+    /// The "What if…" button, typed here rather than inline: Xcode 26's
+    /// compiler could not resolve `toolbar(content:)` with the button
+    /// written in the closure, though Xcode 27 could.
+    @ToolbarContentBuilder private var whatIfToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            if hasActive {
+                Button(whatIfTitle) { toggleWhatIf() }
+                    .accessibilityIdentifier("recurring-what-if")
+                    .accessibilityHint(Text("Tick expenses to see what cancelling them would save"))
+            }
+        }
+    }
+
+    private func toggleWhatIf() {
+        withAnimation(Motion.animation()) { whatIf.toggleSelecting() }
     }
 
     private func summarySection(active: [Expense], increases: Int) -> some View {

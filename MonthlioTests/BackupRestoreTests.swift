@@ -45,7 +45,8 @@ final class BackupRestoreTests: XCTestCase {
         XCTAssertTrue(UTType.monthlioBackup.conforms(to: .json), "still JSON, so anything that reads JSON reads it")
         XCTAssertEqual(UTType.monthlioBackup.preferredFilenameExtension, BackupDocument.fileExtension, "the declaration in Info.plist and the code agree")
         XCTAssertEqual(BackupDocument.fileName(for: Date(timeIntervalSince1970: 1_800_000_000)).split(separator: ".").last.map(String.init), "monthliobackup")
-        XCTAssertEqual(BackupFileDocument.writableContentTypes, [.monthlioBackup])
+        XCTAssertEqual(BackupFileDocument.writableContentTypes, [.monthlioBackup, .monthlioSealedBackup], "plain, and sealed with a passphrase")
+        XCTAssertEqual(UTType.monthlioSealedBackup.preferredFilenameExtension, BackupDocument.sealedFileExtension)
         XCTAssertTrue(BackupFileDocument.readableContentTypes.contains(.json), "backups made before the type was declared end in .json")
     }
 

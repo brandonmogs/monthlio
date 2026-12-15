@@ -6,8 +6,15 @@ private struct CatalogUnit: Decodable {
     let value: String
 }
 
+/// A plural argument: `%#@name@` in the value, with its forms.
+private struct CatalogSubstitution: Decodable {
+    let argNum: Int?
+    let formatSpecifier: String
+}
+
 private struct CatalogLocalization: Decodable {
     let stringUnit: CatalogUnit?
+    let substitutions: [String: CatalogSubstitution]?
 }
 
 private struct CatalogEntry: Decodable {
@@ -20,7 +27,10 @@ private struct Catalog: Decodable {
 }
 
 /// The catalog is read from the source tree, so a key added without its
-/// Spanish fails here, in CI too, naming the keys.
+/// Spanish fails here, in CI too, naming the keys. Spanish plurals are
+/// the catalog's own plural forms (substitutions), not the inflection
+/// markup: Foundation's grammar engine inflects Spanish only where the
+/// language's assets are installed, which CI's simulators lack.
 final class LocalizationTests: XCTestCase {
     private static let resources = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
@@ -28,11 +38,13 @@ final class LocalizationTests: XCTestCase {
         .appending(path: "Monthlio/Resources")
 
     /// The placeholders of a format, without their positions, so a
-    /// translation may reorder them.
-    private static func placeholders(in text: String) -> [String] {
-        text.matches(of: /%(\d+\$)?(@|lld|ld|d|lu|f)|\$\{[a-zA-Z]+\}/)
+    /// translation may reorder them; a plural substitution counts as its
+    /// number.
+    private static func placeholders(in text: String, substitutions: [String: CatalogSubstitution]? = nil) -> [String] {
+        let plain = text.matches(of: /%(\d+\$)?(@|lld|ld|d|lu|f)|\$\{[a-zA-Z]+\}/)
             .map { String($0.output.0).replacing(/\d+\$/, with: "") }
-            .sorted()
+        let plural = (substitutions ?? [:]).values.map { "%" + $0.formatSpecifier }
+        return (plain + plural).sorted()
     }
 
     private func catalog(_ name: String) throws -> Catalog {
@@ -52,7 +64,11 @@ final class LocalizationTests: XCTestCase {
                 }
                 // The Info.plist keys are names, not formats; their English is the value.
                 let english = entry.localizations?["en"]?.stringUnit?.value ?? key
-                if Self.placeholders(in: english) != Self.placeholders(in: unit.value) { mismatched.append(key) }
+                let spanish = Self.placeholders(in: unit.value, substitutions: entry.localizations?["es"]?.substitutions)
+                if Self.placeholders(in: english) != spanish { mismatched.append(key) }
+                // Every plural form is referenced, and every reference has a form.
+                let referenced = Set(unit.value.matches(of: /%#@([a-z0-9]+)@/).map { String($0.output.1) })
+                if referenced != Set((entry.localizations?["es"]?.substitutions ?? [:]).keys) { mismatched.append(key) }
             }
             XCTAssertEqual(missing.sorted(), [], "\(name): every key needs a Spanish value in the catalog")
             XCTAssertEqual(mismatched.sorted(), [], "\(name): a Spanish value must keep the English placeholders")
@@ -60,8 +76,10 @@ final class LocalizationTests: XCTestCase {
     }
 
     /// The Spanish the app ships, through the bundle: the table resolves,
-    /// and the inflection markup gives Spanish plurals, agreement
-    /// included, rather than staying in the text or taking English rules.
+    /// and a key whose English inflects gives the Spanish plural forms,
+    /// agreement included, from the catalog rather than from the grammar
+    /// engine, so they come out the same on a simulator without Spanish
+    /// language assets.
     func testTheSpanishStringsResolveAndInflect() throws {
         let app = Bundle.allBundles.first { $0.bundleURL.pathExtension == "app" } ?? Bundle.main
         let path = try XCTUnwrap(app.path(forResource: "es", ofType: "lproj"), "the app bundle carries es.lproj")

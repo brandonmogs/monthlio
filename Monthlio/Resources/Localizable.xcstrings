@@ -16,7 +16,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ al mes entonces, %@ ahora, en ^[%lld gasto](inflect: true) que ya estaban en marcha; %lld con cambio de precio."
+            "value": "%1$@ al mes entonces, %2$@ ahora, en %#@arg3@ que ya estaban en marcha; %4$lld con cambio de precio."
+          },
+          "substitutions": {
+            "arg3": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -86,7 +108,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ de %@ · ^[%lld gasto](inflect: true)"
+            "value": "%1$@ de %2$@ · %#@arg3@"
+          },
+          "substitutions": {
+            "arg3": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -436,7 +480,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir ^[%lld gasto](inflect: true)"
+            "value": "Añadir %#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -526,7 +592,69 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadido: ^[%lld gasto](inflect: true), ^[%lld presupuesto](inflect: true) y ^[%lld mes](inflect: true) de historial."
+            "value": "Añadido: %#@arg1@, %#@arg2@ y %#@arg3@ de historial."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg presupuesto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg presupuestos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg3": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg mes"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg meses"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -536,7 +664,89 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadido: ^[%lld gasto](inflect: true), ^[%lld presupuesto](inflect: true), ^[%lld tipo](inflect: true) de cambio y ^[%lld mes](inflect: true) de historial."
+            "value": "Añadido: %#@arg1@, %#@arg2@, %#@arg3@ de cambio y %#@arg4@ de historial."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg presupuesto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg presupuestos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg3": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg tipo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg tipos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg4": {
+              "argNum": 4,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg mes"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg meses"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -546,7 +756,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadido: ^[%lld gasto](inflect: true). Revisa sus categorías y días de cobro en la pestaña Gastos."
+            "value": "Añadido: %#@arg1@. Revisa sus categorías y días de cobro en la pestaña Gastos."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -556,7 +788,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadido: ^[%lld gasto recurrente](inflect: true). Revisa sus categorías y días de cobro en la pestaña Gastos."
+            "value": "Añadido: %#@arg1@. Revisa sus categorías y días de cobro en la pestaña Gastos."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto recurrente"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos recurrentes"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -766,7 +1020,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia del %@ con ^[%lld gasto](inflect: true). Reemplazar borra antes todo lo que hay ahora en Monthlio."
+            "value": "Copia del %1$@ con %#@arg2@. Reemplazar borra antes todo lo que hay ahora en Monthlio."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -776,7 +1052,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia de Monthlio %@ del %@ con ^[%lld gasto](inflect: true). Reemplazar borra antes todo lo que hay ahora en Monthlio."
+            "value": "Copia de Monthlio %1$@ del %2$@ con %#@arg3@. Reemplazar borra antes todo lo que hay ahora en Monthlio."
+          },
+          "substitutions": {
+            "arg3": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -876,7 +1174,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelar ^[%lld gasto](inflect: true)"
+            "value": "Cancelar %#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1356,7 +1676,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Eliminar ^[%lld archivo antiguo](inflect: true) de datos?"
+            "value": "¿Eliminar %#@arg1@ de datos?"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg archivo antiguo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg archivos antiguos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1406,7 +1748,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld gasto eliminado](inflect: true)"
+            "value": "%#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto eliminado"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos eliminados"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1757,7 +2121,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "De un extracto: ^[%lld cobro](inflect: true), el último el %@."
+            "value": "De un extracto: %#@arg1@, el último el %2$@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1917,7 +2303,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar ^[%lld gasto](inflect: true)"
+            "value": "Importar %#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2017,7 +2425,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Historial de ^[%lld mes](inflect: true)"
+            "value": "Historial de %#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg mes"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg meses"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2188,7 +2618,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monthlio también conserva ^[%lld archivo antiguo](inflect: true) de datos (%@) en este dispositivo."
+            "value": "Monthlio también conserva %#@arg1@ de datos (%2$@) en este dispositivo."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg archivo antiguo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg archivos antiguos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2478,7 +2930,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximo cobro en ^[%lld día](inflect: true)"
+            "value": "Próximo cobro en %#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg día"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg días"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -3339,7 +3813,89 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminado: ^[%lld gasto](inflect: true), ^[%lld presupuesto](inflect: true), ^[%lld tipo](inflect: true) de cambio y ^[%lld mes](inflect: true) de historial."
+            "value": "Eliminado: %#@arg1@, %#@arg2@, %#@arg3@ de cambio y %#@arg4@ de historial."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg presupuesto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg presupuestos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg3": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg tipo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg tipos"
+                    }
+                  }
+                }
+              }
+            },
+            "arg4": {
+              "argNum": 4,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg mes"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg meses"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -3579,7 +4135,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartir ^[%lld informe](inflect: true) de fallos"
+            "value": "Compartir %#@arg1@ de fallos"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg informe"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg informes"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4169,7 +4747,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este mes suma %@ en ^[%lld gasto](inflect: true)."
+            "value": "Este mes suma %1$@ en %#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4689,7 +5289,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld gasto activo](inflect: true)"
+            "value": "%#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto activo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos activos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4699,7 +5321,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld gasto activo](inflect: true) · un día medio"
+            "value": "%#@arg1@ · un día medio"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto activo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos activos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4709,7 +5353,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld gasto activo](inflect: true) · doce meses del total de hoy"
+            "value": "%#@arg1@ · doce meses del total de hoy"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto activo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos activos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4719,7 +5385,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld cobro](inflect: true)"
+            "value": "%#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4729,7 +5417,49 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld cobro](inflect: true) en ^[%lld comercio](inflect: true)."
+            "value": "%#@arg1@ en %#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg comercio"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg comercios"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4739,7 +5469,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld cobro](inflect: true) en los próximos siete días, %@: %@."
+            "value": "%#@arg1@ en los próximos siete días, %2$@: %3$@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4749,7 +5501,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld cobro](inflect: true) por un total de %@, empezando con %@ el %@."
+            "value": "%#@arg1@ por un total de %2$@, empezando con %3$@ el %4$@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4759,7 +5533,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld cobro](inflect: true), el último el %@"
+            "value": "%#@arg1@, el último el %2$@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4769,7 +5565,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omitidas por duplicadas: ^[%lld fila](inflect: true)."
+            "value": "Omitidas por duplicadas: %#@arg1@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg fila"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg filas"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4779,7 +5597,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld gasto](inflect: true)"
+            "value": "%#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4789,7 +5629,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya existentes o ilegibles: ^[%lld gasto](inflect: true)."
+            "value": "Ya existentes o ilegibles: %#@arg1@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4799,7 +5661,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A añadir: ^[%lld gasto](inflect: true)."
+            "value": "A añadir: %#@arg1@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gasto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg gastos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4809,7 +5693,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld cobro](inflect: true) más"
+            "value": "%#@arg1@ más"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobro"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cobros"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4819,7 +5725,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld subida](inflect: true) de precio"
+            "value": "%#@arg1@ de precio"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg subida"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg subidas"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4829,7 +5757,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld fila](inflect: true) sin leer:"
+            "value": "%#@arg1@ sin leer:"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg fila"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg filas"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4839,7 +5789,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "^[%lld fila omitida](inflect: true): abonos, reembolsos o sin fecha o importe válidos."
+            "value": "%#@arg1@: abonos, reembolsos o sin fecha o importe válidos."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg fila omitida"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg filas omitidas"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4849,7 +5821,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "y ^[%lld fila](inflect: true) más."
+            "value": "y %#@arg1@ más."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg fila"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg filas"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4979,7 +5973,29 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "en ^[%lld día](inflect: true)"
+            "value": "en %#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg día"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg días"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

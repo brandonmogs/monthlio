@@ -174,11 +174,14 @@ The catalog carries English (the keys themselves) and Spanish. A new
 string needs its Spanish value written into the catalog by hand, under the
 key's `localizations.es.stringUnit`; the sync script lists the keys that
 have none, and `LocalizationTests` fails until every key has one, with the
-same `%@`, `%lld` and `${…}` placeholders as the English. Spanish plurals
-use the same inflection markup (`^[%lld gasto](inflect: true)`), which
-Foundation's grammar engine handles for Spanish, so a plural that needs
-agreement is written as a noun phrase (`^[%lld gasto activo](inflect:
-true)`) and a verb is kept out of the inflected span. The Siri phrases
+same `%@`, `%lld` and `${…}` placeholders as the English. A Spanish
+plural is written as the catalog's own plural forms: the value carries
+`%#@arg1@` and a `substitutions` entry gives `argNum`, `formatSpecifier`
+and the `one` and `other` forms (`%arg gasto`, `%arg gastos`), with the
+other placeholders positional (`%2$@`). Foundation's grammar engine, which
+the English `^[…](inflect: true)` markup relies on, inflects Spanish only
+where the language's assets are installed, which CI's simulators lack, so
+the Spanish does not depend on it. The Siri phrases
 live in `AppShortcuts.xcstrings` and the Face ID usage description in
 `InfoPlist.xcstrings`, both with their Spanish beside the English. The
 sync script adds a key as a bare entry (how Xcode stores a key whose
